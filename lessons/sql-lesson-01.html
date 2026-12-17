@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SQL Lesson 1: What a database is, and your first SELECT</title>
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<script>document.documentElement.classList.add('auth-pending');setTimeout(function(){document.documentElement.classList.remove('auth-pending');},6000);</script>
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
 <header class="site"><div class="inner">
 <a class="brand" href="../index.html">CODECRAFT</a>
-<nav><a href="../sql-lessons.html">All SQL lessons</a><a href="../index.html">Hub</a></nav>
+<nav><a href="../sql-lessons.html">All SQL lessons</a><a href="../index.html">Hub</a><a href="../login.html" data-signout>Sign out</a></nav>
 </div></header>
 <main class="wrap">
 
@@ -263,6 +264,7 @@ The data is the same, but the column headings in the result now read <code>anima
 </main>
 <script src="../assets/lesson.js" defer></script>
 <script src="../assets/supabase-config.js" defer></script>
+<script src="../assets/auth-guard.js" defer></script>
 <script src="../assets/submit.js" defer></script>
 </body>
 </html>

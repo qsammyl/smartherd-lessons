@@ -19,7 +19,6 @@
     <div id="loginView">
       <h1>Welcome back</h1>
       <p class="auth-sub">Sign in to continue your courses.</p>
-      <p class="auth-note">CODECRAFT is invite-only for now. Use the email and password from your invitation to sign in.</p>
       <form id="loginForm" novalidate>
         <div class="auth-field">
           <label for="email">Email</label>
@@ -31,7 +30,6 @@
         </div>
         <button type="submit" class="auth-btn" id="loginBtn">Sign in</button>
       </form>
-      <p class="auth-foot">No invitation yet? Ask your tutor for an invite &middot; <a href="index.html">Back to site</a></p>
     </div>
 
     <!-- Accept invitation / set a new password -->
@@ -89,28 +87,20 @@
   }
   if (hashError) setStatus(decodeURIComponent(hashError).replace(/\+/g, " ") + " Ask for a fresh invite link.", "err");
 
-  if (!configured) {
-    setStatus("Sign-in isn't switched on yet. The site owner needs to finish the Supabase setup (see README).", "err");
-    [loginBtn, inviteBtn].forEach(function (b) { if (b) b.disabled = true; });
-    return;
-  }
-
-  let sb;
-  try {
-    const mod = await import("https://esm.sh/@supabase/supabase-js@2");
-    sb = mod.createClient(CFG.url, CFG.anonKey);
-  } catch (e) {
-    setStatus("Could not load the sign-in library. Check your connection and refresh.", "err");
-    [loginBtn, inviteBtn].forEach(function (b) { if (b) b.disabled = true; });
-    return;
-  }
-
-  // Already signed in and not completing an invite -> go straight in.
-  if (flow !== "invite" && flow !== "recovery") {
+  // Load Supabase only when configured. No banner on load.
+  let sb = null;
+  if (configured) {
     try {
-      const { data } = await sb.auth.getSession();
-      if (data && data.session) { location.replace("index.html"); return; }
-    } catch (e) {}
+      const mod = await import("https://esm.sh/@supabase/supabase-js@2");
+      sb = mod.createClient(CFG.url, CFG.anonKey);
+    } catch (e) { sb = null; }
+    // Already signed in and not completing an invite -> go straight in.
+    if (sb && flow !== "invite" && flow !== "recovery") {
+      try {
+        const { data } = await sb.auth.getSession();
+        if (data && data.session) { location.replace("/index.html"); return; }
+      } catch (e) {}
+    }
   }
 
   loginForm.addEventListener("submit", async function (e) {
@@ -118,6 +108,7 @@
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
     if (!email || !password) { setStatus("Enter your email and password.", "err"); return; }
+    if (!sb) { setStatus("Sign-in is not available right now. Please try again shortly.", "err"); return; }
     loginBtn.disabled = true;
     setStatus("Signing you in…", "busy");
     const { error } = await sb.auth.signInWithPassword({ email: email, password: password });
@@ -126,7 +117,7 @@
       loginBtn.disabled = false;
     } else {
       setStatus("Signed in. Taking you in…", "ok");
-      location.replace("index.html");
+      location.replace("/index.html");
     }
   });
 
@@ -136,6 +127,7 @@
     const p2 = document.getElementById("newpass2").value;
     if (p1.length < 8) { setStatus("Use at least 8 characters.", "err"); return; }
     if (p1 !== p2) { setStatus("The two passwords don't match.", "err"); return; }
+    if (!sb) { setStatus("Sign-in is not available right now. Please try again shortly.", "err"); return; }
     inviteBtn.disabled = true;
     setStatus("Saving…", "busy");
     const { error } = await sb.auth.updateUser({ password: p1 });
@@ -144,7 +136,7 @@
       inviteBtn.disabled = false;
     } else {
       setStatus("All set. Taking you in…", "ok");
-      setTimeout(function () { location.replace("index.html"); }, 900);
+      setTimeout(function () { location.replace("/index.html"); }, 900);
     }
   });
 })();

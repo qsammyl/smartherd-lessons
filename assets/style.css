@@ -396,6 +396,11 @@ ol.stepper > li.done { color:var(--quiet); }
 .toast { position:fixed; left:50%; bottom:26px; transform:translate(-50%,16px); background:#17161c; color:#f4f4f6; padding:12px 18px; border-radius:12px; font:500 14px/1.4 "Poppins", system-ui, -apple-system, sans-serif; box-shadow:0 10px 34px rgba(0,0,0,.28); opacity:0; transition:opacity .25s ease, transform .25s ease; z-index:200; max-width:90vw; text-align:center; }
 .toast.show { opacity:1; transform:translate(-50%,0); }
 
+/* While the route guard checks the session, keep protected pages hidden to
+   avoid a flash of content before a redirect. The guard (or a failsafe timer)
+   removes .auth-pending. With JavaScript off, the class is never added. */
+html.auth-pending body { visibility: hidden; }
+
 /* ===================== Auth / login page ===================== */
 .appwrap.auth-wrap { display:flex; align-items:center; justify-content:center; padding:24px; }
 .auth-card { width:100%; max-width:410px; background:var(--panel); border:1px solid var(--edge); border-radius:var(--radius-md); padding:30px 28px; }

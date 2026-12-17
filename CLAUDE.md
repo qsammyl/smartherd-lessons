@@ -24,6 +24,7 @@ Sam works in hospital IT in Accra, Ghana. He's strong on servers, networking, Li
 - `lessons/`: one page per session. SmartHerd pages are `wNN-sN.html` (for example `w02-s1.html`); `lesson-01.html` holds all of Week 1. SQL pages are `sql-lesson-NN.html`. Never delete or rewrite a past page, except to fix a factual error.
 - `assets/style.css`: shared styles. Use its classes; don't add per-page CSS.
 - `assets/submit.js` + `assets/supabase-config.js`: the submission boxes (see below).
+- `login.html` + `assets/auth-guard.js`: invite-only sign-in and client-side route protection (see below).
 
 **The daily auto-publish task is SmartHerd-only** and unchanged: it still appends to `data/lessons.json` and adds a `lessons/wNN-sN.html` page. New SmartHerd pages must link back to `../lessons.html` (the SmartHerd curriculum), not `../index.html` (which is now the hub).
 
@@ -58,6 +59,15 @@ Every Session 3 ends with an interactive submission box so the learner can send 
 - Keep the two buttons (`data-sb-submit`, `data-sb-copy`), the `data-sb-status` span, and the `data-sb-saved` line.
 
 How it behaves (`assets/submit.js`, framework-free, progressive): typing auto-saves a draft in the browser; "Submit for review" POSTs to Supabase when a key is configured; "Copy my answers" copies a tidy text block. Submissions go to a Supabase project set in `assets/supabase-config.js` (`url`, `anonKey`, `table`). The anon key is safe to ship; server-side Row Level Security (insert-only for `anon`) is what protects the data. Until a real `anonKey` is pasted in, boxes still save locally and offer the copy button, so the site works either way. The `submissions` table and its RLS policy are documented in `README.md`.
+
+### Sign-in and protected pages
+
+Every page except `login.html` is a protected page. A protected page must:
+1. Put this in `<head>` (before the stylesheet) so it doesn't flash before the auth check: `<script>document.documentElement.classList.add('auth-pending');setTimeout(function(){document.documentElement.classList.remove('auth-pending');},6000);</script>`
+2. Load `assets/supabase-config.js` then `assets/auth-guard.js` (both already needed for submissions on lesson pages). Use `../assets/...` on lesson pages.
+3. Offer a sign-out: a link/button with the `data-signout` attribute (the guard wires it). App pages use the sidebar; lesson pages use the header nav.
+
+`assets/auth-guard.js` redirects to `/login.html` when there is no Supabase session, so new lesson pages are protected automatically once they include it. Gating is a no-op until the anon key is set (see README). This is soft, client-side gating — the static files are still publicly fetchable; note that if truly private content is ever needed. A new SmartHerd lesson page (including auto-generated ones) should copy these three things from `lessons/lesson-01.html`.
 
 ### Accuracy rules
 
