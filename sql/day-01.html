@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Day 1: What a database is, and the journey from a click to a table</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="inner">
+<a class="brand" href="index.html">SQL Server &amp; Systems Programming</a>
+<nav><a href="index.html">All SQL days</a><a href="../index.html">SmartHerd</a><a href="https://claude.ai/artifact/RXgAnXHkHk6Ciidc5PdFGn">Handbook</a></nav>
+</div></header>
+<main class="wrap">
+
+<p class="meta">Day 1 of 120 &middot; Module 1: Discovering your workplace technology &middot; Published 17 December 2026</p>
+<h1>Day 1: What a database is, and the journey from a click to a table</h1>
+<p class="lead">By the end of today you can explain what a database, a DBMS and SQL are in plain words, name every layer between a click in a web app and a row in SQL Server, and read a simple <code>SELECT</code> and predict what it returns.</p>
+
+<p><strong>Time:</strong> about 1.5 to 2 hours. <strong>You need:</strong> a web browser. Nothing to install today. SQL Server comes on Day 2.</p>
+<p><strong>How to use this page:</strong> every part starts with a drawing. Look at it first, then read the words under it. Do the exercises, then send your answers with the form at the bottom.</p>
+<div class="callout warn"><strong>The lab rule, from Day 1.</strong> All practice uses your own lab and public or synthetic data. Your workplace database is off limits for this programme, even read-only. At work you only observe what any normal user can see in the browser.</div>
+
+<div class="toc"><strong>On this page</strong><ol>
+<li><a href="#a">A database is a well-run records office</a></li>
+<li><a href="#b">How SQL Server is organised</a></li>
+<li><a href="#c">Relational: tables point at each other</a></li>
+<li><a href="#d">The journey of a click</a></li>
+<li><a href="#e">Clues versus proof</a></li>
+<li><a href="#f">Your first SQL: SELECT</a></li>
+<li><a href="#g">Common mistakes</a></li>
+<li><a href="#h">Mini app: your first database program</a></li>
+<li><a href="#i">Exercises and videos</a></li>
+<li><a href="#submit">Submit your answers</a></li>
+<li><a href="#words">Word list</a></li></ol></div>
+
+<h2 id="a">1. A database is a well-run records office</h2>
+<figure><svg viewBox="0 0 760 310" role="img" aria-label="Tables are cabinet drawers, rows are folders, columns are boxes on the form, the DBMS is the clerk, SQL is the request slip" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">Nobody rummages in the cabinets: you ask the clerk, in SQL</text>
+<rect x="40" y="60" width="180" height="210" rx="10" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1.25"/>
+<rect x="56" y="76" width="148" height="52" rx="6" style="fill:var(--card);stroke:var(--accent)" stroke-width="1.5"/>
+<text x="130" y="107" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--ink)">Employees</text>
+<rect x="56" y="138" width="148" height="52" rx="6" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="130" y="169" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--ink)">Departments</text>
+<rect x="56" y="200" width="148" height="52" rx="6" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="130" y="231" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--ink)">Orders</text>
+<text x="130" y="292" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--accent)">Each drawer = a TABLE</text>
+<path d="M204 102H246" style="stroke:var(--accent)" stroke-width="2"/><path d="M240 96L250 102L240 108z" style="fill:var(--accent)"/>
+<rect x="252" y="70" width="190" height="150" rx="8" style="fill:var(--card);stroke:var(--accent)" stroke-width="1.5"/>
+<text x="347" y="92" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--ink)">One folder = one ROW</text>
+<rect x="266" y="106" width="162" height="26" rx="4" style="fill:var(--bg);stroke:var(--edge)"/>
+<text x="276" y="124" font-size="12" style="fill:var(--ink)">EmployeeID: 101</text>
+<rect x="266" y="140" width="162" height="26" rx="4" style="fill:var(--bg);stroke:var(--edge)"/>
+<text x="276" y="158" font-size="12" style="fill:var(--ink)">FirstName: Ama</text>
+<rect x="266" y="174" width="162" height="26" rx="4" style="fill:var(--bg);stroke:var(--edge)"/>
+<text x="276" y="192" font-size="12" style="fill:var(--ink)">Department: Finance</text>
+<text x="347" y="242" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--good)">Each box on the form = a COLUMN</text>
+<rect x="500" y="60" width="230" height="70" rx="10" style="fill:var(--tint);stroke:var(--good)" stroke-width="1.5"/>
+<text x="615" y="88" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--ink)">Records clerk = the DBMS</text>
+<text x="615" y="110" text-anchor="middle" font-size="11.5" style="fill:var(--quiet)">SQL Server: checks, fetches, logs</text>
+<rect x="500" y="200" width="230" height="70" rx="10" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="615" y="228" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--ink)">You at the counter window</text>
+<text x="615" y="250" text-anchor="middle" font-size="11.5" style="fill:var(--quiet)">SSMS, a web app, a Python script</text>
+<path d="M560 198V136" style="stroke:var(--accent)" stroke-width="2"/><path d="M554 142L560 132L566 142z" style="fill:var(--accent)"/>
+<text x="552" y="172" text-anchor="end" font-size="12" font-weight="600" style="fill:var(--accent)">request slip = SQL</text>
+<path d="M670 132V194" style="stroke:var(--good)" stroke-width="2"/><path d="M664 188L670 198L676 188z" style="fill:var(--good)"/>
+<text x="680" y="172" font-size="12" font-weight="600" style="fill:var(--good)">results</text>
+<path d="M498 95H448" style="stroke:var(--good)" stroke-width="2" stroke-dasharray="5 4"/><path d="M454 89L444 95L454 101z" style="fill:var(--good)"/>
+<text x="471" y="84" text-anchor="middle" font-size="11.5" style="fill:var(--quiet)">fetches</text>
+</svg><figcaption>The records office picture: cabinet drawers are tables, folders are rows, the boxes on each form are columns. The clerk is the DBMS, and SQL is the language of the request slip.</figcaption></figure>
+<p>A <strong>database</strong> is an organised collection of data, stored so a computer can find, add and change it reliably. In database language: drawer = <strong>table</strong>, folder = <strong>row</strong> (also called a record), box on the form = <strong>column</strong> (also called a field).</p>
+<p>A <strong>DBMS</strong> (database management system) is the software that runs the office. It checks you're allowed in, fetches what you ask for, refuses folders with missing ID numbers, logs who changed what, and makes copies in case of fire (backups). <strong>SQL Server is a DBMS.</strong></p>
+<p><strong>SSMS is not the database.</strong> It's the counter window you talk through. Close SSMS and the database keeps running. A web app and a Python script are other windows onto the same clerk.</p>
+<p><strong>SQL</strong> (Structured Query Language) is the language of the request slips. You describe <em>what</em> you want and the DBMS works out <em>how</em> to fetch it. <strong>T-SQL</strong> (Transact-SQL) is Microsoft's version of SQL.</p>
+
+<h2 id="b">2. How SQL Server is organised</h2>
+<figure><svg viewBox="0 0 760 330" role="img" aria-label="Server contains instance, which contains databases, which contain schemas, which contain tables" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">Every table lives inside a schema, a database, an instance and a server</text>
+<rect x="20" y="46" width="720" height="270" rx="14" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="36" y="70" font-size="13" font-weight="600" style="fill:var(--ink)">1. Server: the machine (physical or virtual), e.g. SQLLAB01</text>
+<rect x="40" y="84" width="680" height="216" rx="12" style="fill:var(--card);stroke:var(--accent)" stroke-width="1.5"/>
+<text x="56" y="108" font-size="13" font-weight="600" style="fill:var(--accent)">2. Instance: one copy of the SQL Server engine (Windows service, default port 1433)</text>
+<rect x="60" y="124" width="420" height="160" rx="10" style="fill:var(--bg);stroke:var(--good)" stroke-width="1.5"/>
+<text x="76" y="148" font-size="13" font-weight="600" style="fill:var(--good)">3. Database: HarbourPointDB</text>
+<rect x="80" y="162" width="380" height="106" rx="8" style="fill:var(--tint);stroke:var(--warn)" stroke-width="1.5"/>
+<text x="96" y="184" font-size="13" font-weight="600" style="fill:var(--warn)">4. Schema: dbo</text>
+<rect x="96" y="200" width="110" height="52" rx="6" style="fill:var(--card);stroke:var(--edge)"/>
+<text x="151" y="230" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--ink)">Employees</text>
+<rect x="218" y="200" width="110" height="52" rx="6" style="fill:var(--card);stroke:var(--edge)"/>
+<text x="273" y="230" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--ink)">Departments</text>
+<rect x="340" y="200" width="104" height="52" rx="6" style="fill:var(--card);stroke:var(--edge)"/>
+<text x="392" y="230" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--ink)">Orders</text>
+<rect x="500" y="124" width="200" height="160" rx="10" style="fill:var(--bg);stroke:var(--edge)" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="600" y="148" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--ink)">System databases</text>
+<text x="600" y="176" text-anchor="middle" font-size="12" style="fill:var(--quiet)">master: server settings</text>
+<text x="600" y="200" text-anchor="middle" font-size="12" style="fill:var(--quiet)">model: template</text>
+<text x="600" y="224" text-anchor="middle" font-size="12" style="fill:var(--quiet)">msdb: jobs, backup history</text>
+<text x="600" y="248" text-anchor="middle" font-size="12" style="fill:var(--quiet)">tempdb: scratch space</text>
+<text x="444" y="184" text-anchor="end" font-size="12" font-weight="600" style="fill:var(--ink)">5. Tables inside it</text>
+</svg><figcaption>Biggest to smallest: server, instance, database, schema, table. A table's full address is <code>HarbourPointDB.dbo.Employees</code>.</figcaption></figure>
+<table><tr><th>Layer</th><th>What it is</th><th>Example</th></tr>
+<tr><td>Server</td><td>The physical or virtual machine</td><td><code>SQLLAB01</code></td></tr>
+<tr><td>Instance</td><td>One installed copy of the SQL Server engine, running as a Windows service. One server can run several.</td><td>Default instance <code>MSSQLSERVER</code>, reached as just <code>SQLLAB01</code>. A named instance looks like <code>SQLLAB01\SQLEXPRESS</code></td></tr>
+<tr><td>Database</td><td>Usually one per application. Every instance also has the system databases.</td><td><code>HarbourPointDB</code></td></tr>
+<tr><td>Schema</td><td>A named folder inside a database that groups objects. The default is <code>dbo</code>.</td><td><code>dbo</code>, <code>hr</code>, <code>sales</code></td></tr>
+<tr><td>Table</td><td>The rows and columns themselves</td><td><code>Employees</code></td></tr></table>
+<p><strong>Client and server.</strong> SQL Server sits and waits. Anything that wants data (SSMS, an ASP.NET app, a Python script) connects to it, sends T-SQL, and gets results back. They're all <strong>clients</strong>. They only differ in who's doing the typing.</p>
+
+<h2 id="c">3. Relational: tables point at each other</h2>
+<figure><svg viewBox="0 0 760 290" role="img" aria-label="Employees store a department ID that points at one row in Departments" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">Employees store a department ID, not the department's details</text>
+<text x="30" y="60" font-size="13" font-weight="600" style="fill:var(--ink)">Employees</text>
+<g font-size="12">
+<rect x="30" y="70" width="280" height="30" style="fill:var(--tint);stroke:var(--grid)"/>
+<rect x="230" y="70" width="80" height="120" style="fill:var(--accent)" fill-opacity="0.12"/>
+<text x="40" y="90" font-weight="600" style="fill:var(--ink)">EmployeeID</text><text x="140" y="90" font-weight="600" style="fill:var(--ink)">FirstName</text><text x="240" y="90" font-weight="600" style="fill:var(--accent)">DeptID</text>
+<rect x="30" y="100" width="280" height="90" fill="none" style="stroke:var(--grid)"/>
+<path d="M30 130H310M30 160H310" style="stroke:var(--grid)"/>
+<text x="40" y="120" style="fill:var(--ink)">101</text><text x="140" y="120" style="fill:var(--ink)">Ama</text><text x="262" y="120" font-weight="600" style="fill:var(--accent)">3</text>
+<text x="40" y="150" style="fill:var(--ink)">102</text><text x="140" y="150" style="fill:var(--ink)">Kofi</text><text x="262" y="150" font-weight="600" style="fill:var(--accent)">2</text>
+<text x="40" y="180" style="fill:var(--ink)">103</text><text x="140" y="180" style="fill:var(--ink)">Efua</text><text x="262" y="180" font-weight="600" style="fill:var(--accent)">3</text>
+<text x="420" y="60" font-size="13" font-weight="600" style="fill:var(--ink)">Departments</text>
+<rect x="420" y="70" width="320" height="30" style="fill:var(--tint);stroke:var(--grid)"/>
+<rect x="420" y="70" width="70" height="90" style="fill:var(--accent)" fill-opacity="0.12"/>
+<text x="430" y="90" font-weight="600" style="fill:var(--accent)">DeptID</text><text x="500" y="90" font-weight="600" style="fill:var(--ink)">Name</text><text x="580" y="90" font-weight="600" style="fill:var(--ink)">Floor</text><text x="640" y="90" font-weight="600" style="fill:var(--ink)">Head</text>
+<rect x="420" y="100" width="320" height="60" fill="none" style="stroke:var(--grid)"/>
+<path d="M420 130H740" style="stroke:var(--grid)"/>
+<text x="448" y="120" font-weight="600" style="fill:var(--accent)">2</text><text x="500" y="120" style="fill:var(--ink)">IT</text><text x="580" y="120" style="fill:var(--ink)">1st</text><text x="640" y="120" style="fill:var(--ink)">Mr Asare</text>
+<text x="448" y="150" font-weight="600" style="fill:var(--accent)">3</text><text x="500" y="150" style="fill:var(--ink)">Finance</text><text x="580" y="150" style="fill:var(--ink)">2nd</text><text x="640" y="150" style="fill:var(--ink)">Mrs Mensah</text>
+</g>
+<g fill="none" style="stroke:var(--accent)" stroke-width="1.6">
+<path d="M312 115C360 115 370 145 416 145"/><path d="M312 145C360 145 370 115 416 115"/><path d="M312 175C362 175 370 147 416 147"/></g>
+<path d="M410 140L420 145L410 150z" style="fill:var(--accent)"/><path d="M410 110L420 115L410 120z" style="fill:var(--accent)"/>
+<text x="380" y="226" text-anchor="middle" font-size="13" style="fill:var(--ink)">Each employee row stores only the department's ID number.</text>
+<text x="380" y="250" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--ink)">Finance gets a new head? Change one row, and every Finance employee is correct.</text>
+</svg><figcaption>Ama and Efua both point at department 3 (Finance). The details live in one place only.</figcaption></figure>
+<p><strong>Relational</strong> (as in RDBMS, relational database management system) means data is split into tables that link to each other by ID instead of repeating the same details everywhere. Those ID links are most of what you'll trace when you investigate a database you didn't build. You'll learn their proper names, primary and foreign keys, on Days 11 and 12.</p>
+
+<h2 id="d">4. The journey of a click</h2>
+<figure><svg viewBox="0 0 760 330" role="img" aria-label="Six steps from a click in the browser to SQL Server and back as a web page" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">One click travels through six steps before the page appears</text>
+<g font-size="11.5">
+<rect x="20" y="52" width="210" height="96" rx="10" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<circle cx="42" cy="76" r="13" style="fill:var(--accent)"/><text x="42" y="80" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--bg)">1</text>
+<text x="62" y="81" font-size="13" font-weight="600" style="fill:var(--ink)">Browser</text>
+<text x="32" y="108" style="fill:var(--quiet)">You click Staff List. It asks</text><text x="32" y="126" style="fill:var(--quiet)">the server for /HR/StaffList</text>
+<rect x="275" y="52" width="210" height="96" rx="10" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<circle cx="297" cy="76" r="13" style="fill:var(--accent)"/><text x="297" y="80" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--bg)">2</text>
+<text x="317" y="81" font-size="13" font-weight="600" style="fill:var(--ink)">ASP.NET app on IIS</text>
+<text x="287" y="108" style="fill:var(--quiet)">The C# code for that URL runs</text><text x="287" y="126" style="fill:var(--quiet)">(a controller or .aspx page)</text>
+<rect x="530" y="52" width="210" height="96" rx="10" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<circle cx="552" cy="76" r="13" style="fill:var(--accent)"/><text x="552" y="80" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--bg)">3</text>
+<text x="572" y="81" font-size="13" font-weight="600" style="fill:var(--ink)">Connection string</text>
+<text x="542" y="108" style="fill:var(--quiet)">Read from web.config or</text><text x="542" y="126" style="fill:var(--quiet)">appsettings.json: which DB</text>
+<rect x="530" y="210" width="210" height="96" rx="10" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<circle cx="552" cy="234" r="13" style="fill:var(--accent)"/><text x="552" y="238" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--bg)">4</text>
+<text x="572" y="239" font-size="13" font-weight="600" style="fill:var(--ink)">Data access code</text>
+<text x="542" y="266" style="fill:var(--quiet)">ADO.NET or Entity Framework</text><text x="542" y="284" style="fill:var(--quiet)">sends T-SQL to the server</text>
+<rect x="275" y="210" width="210" height="96" rx="10" style="fill:var(--tint);stroke:var(--good)" stroke-width="2"/>
+<circle cx="297" cy="234" r="13" style="fill:var(--good)"/><text x="297" y="238" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--bg)">5</text>
+<text x="317" y="239" font-size="13" font-weight="600" style="fill:var(--ink)">SQL Server</text>
+<text x="287" y="266" style="fill:var(--quiet)">Checks permissions, reads the</text><text x="287" y="284" style="fill:var(--quiet)">tables, sends rows back</text>
+<rect x="20" y="210" width="210" height="96" rx="10" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<circle cx="42" cy="234" r="13" style="fill:var(--accent)"/><text x="42" y="238" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--bg)">6</text>
+<text x="62" y="239" font-size="13" font-weight="600" style="fill:var(--ink)">Page appears</text>
+<text x="32" y="266" style="fill:var(--quiet)">The app turns rows into HTML</text><text x="32" y="284" style="fill:var(--quiet)">and the browser shows it</text>
+</g>
+<g style="stroke:var(--ink)" stroke-width="2"><path d="M232 100H268"/><path d="M487 100H523"/><path d="M635 150V203"/><path d="M528 258H492"/><path d="M273 258H237"/></g>
+<g style="fill:var(--ink)"><path d="M264 94L274 100L264 106z"/><path d="M519 94L529 100L519 106z"/><path d="M629 199L635 209L641 199z"/><path d="M496 252L486 258L496 264z"/><path d="M241 252L231 258L241 264z"/></g>
+</svg><figcaption>Steps 1 to 6 happen every time someone opens a page in a database-driven ASP.NET app. Step 5 is the only place the data actually lives.</figcaption></figure>
+<p>In MVC or ASP.NET Core, step 2 is a <strong>controller action</strong>. In Web Forms it's the <strong>code-behind</strong> of an <code>.aspx</code> page. Working out which one your workplace app uses is the job of Days 3 to 7, using only the browser.</p>
+<p>When someone says "the staff page is slow" or "it shows the wrong department", there are six places the problem could be. A systems programmer finds the right layer before touching anything.</p>
+
+<h2 id="e">5. Clues versus proof</h2>
+<figure><svg viewBox="0 0 760 300" role="img" aria-label="A page title is a clue; the data could come from a table, a view, a stored procedure or another database" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">A page name is a clue: four very different things could be behind it</text>
+<rect x="20" y="106" width="230" height="92" rx="10" style="fill:var(--tint);stroke:var(--warn)" stroke-width="1.5"/>
+<text x="135" y="134" text-anchor="middle" font-size="12" style="fill:var(--quiet)">Page title</text>
+<text x="135" y="154" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--ink)">Patient Admissions</text>
+<text x="135" y="178" text-anchor="middle" font-size="12" style="fill:var(--quiet)">iframe title: tblAdmissions</text>
+<g fill="none" style="stroke:var(--edge)" stroke-width="1.5" stroke-dasharray="5 4"><path d="M252 152L328 72"/><path d="M252 152L328 126"/><path d="M252 152L328 180"/><path d="M252 152L328 234"/></g>
+<g font-size="12.5">
+<rect x="330" y="50" width="410" height="44" rx="8" style="fill:var(--card);stroke:var(--edge)"/><text x="346" y="77" style="fill:var(--ink)">A table really called tblAdmissions</text>
+<rect x="330" y="104" width="410" height="44" rx="8" style="fill:var(--card);stroke:var(--edge)"/><text x="346" y="131" style="fill:var(--ink)">A view that joins several tables together</text>
+<rect x="330" y="158" width="410" height="44" rx="8" style="fill:var(--card);stroke:var(--edge)"/><text x="346" y="185" style="fill:var(--ink)">A stored procedure, e.g. usp_GetAdmissions</text>
+<rect x="330" y="212" width="410" height="44" rx="8" style="fill:var(--card);stroke:var(--edge)"/><text x="346" y="239" style="fill:var(--ink)">A table in a different database altogether</text>
+</g>
+<text x="380" y="286" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--accent)">Only the T-SQL that actually runs (step 4) proves which one it is.</text>
+</svg><figcaption>Developers often name pages after their data, but not always. Treat names as leads to follow, never as findings.</figcaption></figure>
+<p>Module 11 teaches you to see the real T-SQL, using a sample app in your own lab. Until then, write clues down in your discovery log and mark them "unconfirmed".</p>
+
+<h2 id="f">6. Your first SQL: SELECT</h2>
+<figure><svg viewBox="0 0 760 390" role="img" aria-label="The parts of a SELECT statement and the result it returns" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">SELECT names the columns, FROM names the table</text>
+<rect x="20" y="50" width="380" height="104" rx="10" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17">
+<text x="40" y="92"><tspan font-weight="700" style="fill:var(--accent)">SELECT</tspan><tspan style="fill:var(--good)"> FirstName, Department</tspan></text>
+<text x="40" y="128"><tspan font-weight="700" style="fill:var(--accent)">FROM</tspan><tspan style="fill:var(--ink)">   </tspan><tspan style="fill:var(--warn)">dbo</tspan><tspan style="fill:var(--ink)">.</tspan><tspan style="fill:var(--red)">Employees</tspan><tspan style="fill:var(--quiet)">;</tspan></text>
+</g>
+<g font-size="12.5">
+<rect x="430" y="60" width="14" height="14" rx="3" style="fill:var(--accent)"/><text x="454" y="72" style="fill:var(--ink)">Keywords: SELECT and FROM</text>
+<rect x="430" y="88" width="14" height="14" rx="3" style="fill:var(--good)"/><text x="454" y="100" style="fill:var(--ink)">Columns you want, commas between</text>
+<rect x="430" y="116" width="14" height="14" rx="3" style="fill:var(--warn)"/><text x="454" y="128" style="fill:var(--ink)">Schema: dbo</text>
+<rect x="430" y="144" width="14" height="14" rx="3" style="fill:var(--red)"/><text x="454" y="156" style="fill:var(--ink)">Table: Employees</text>
+<rect x="430" y="172" width="14" height="14" rx="3" style="fill:var(--quiet)"/><text x="454" y="184" style="fill:var(--ink)">Semicolon ends the statement</text>
+</g>
+<text x="20" y="214" font-size="13" font-weight="600" style="fill:var(--ink)">Result</text>
+<g font-size="12.5">
+<rect x="20" y="224" width="300" height="26" style="fill:var(--tint);stroke:var(--grid)"/>
+<text x="32" y="242" font-weight="600" style="fill:var(--good)">FirstName</text><text x="172" y="242" font-weight="600" style="fill:var(--good)">Department</text>
+<rect x="20" y="250" width="300" height="125" fill="none" style="stroke:var(--grid)"/>
+<path d="M20 275H320M20 300H320M20 325H320M20 350H320M160 224V375" style="stroke:var(--grid)"/>
+<text x="32" y="267" style="fill:var(--ink)">Ama</text><text x="172" y="267" style="fill:var(--ink)">Finance</text>
+<text x="32" y="292" style="fill:var(--ink)">Kofi</text><text x="172" y="292" style="fill:var(--ink)">IT</text>
+<text x="32" y="317" style="fill:var(--ink)">Efua</text><text x="172" y="317" style="fill:var(--ink)">HR</text>
+<text x="32" y="342" style="fill:var(--ink)">Yaw</text><text x="172" y="342" style="fill:var(--ink)">IT</text>
+<text x="32" y="367" style="fill:var(--ink)">Akosua</text><text x="172" y="367" style="fill:var(--ink)">Stores</text>
+</g>
+<text x="360" y="262" font-size="13" font-weight="600" style="fill:var(--ink)">5 rows, 2 columns.</text>
+<text x="360" y="286" font-size="12.5" style="fill:var(--quiet)">SSMS's Messages tab says (5 rows affected).</text>
+<text x="360" y="318" font-size="12.5" font-weight="600" style="fill:var(--red)">Without ORDER BY, row order is not guaranteed.</text>
+<text x="360" y="340" font-size="12.5" style="fill:var(--quiet)">It often looks sorted by ID. Don't rely on it.</text>
+</svg><figcaption>The query on the left reads two columns from the table <code>dbo.Employees</code> and returns the grid below it.</figcaption></figure>
+<p>The sample table, <code>dbo.Employees</code> in the fictional Harbour Point Supplies database:</p>
+<table><tr><th>EmployeeID</th><th>FirstName</th><th>LastName</th><th>Department</th><th>HireDate</th></tr>
+<tr><td>101</td><td>Ama</td><td>Owusu</td><td>Finance</td><td>2019-03-04</td></tr>
+<tr><td>102</td><td>Kofi</td><td>Mensah</td><td>IT</td><td>2021-07-19</td></tr>
+<tr><td>103</td><td>Efua</td><td>Asante</td><td>HR</td><td>2018-11-01</td></tr>
+<tr><td>104</td><td>Yaw</td><td>Boateng</td><td>IT</td><td>2023-01-09</td></tr>
+<tr><td>105</td><td>Akosua</td><td>Darko</td><td>Stores</td><td>2020-05-25</td></tr></table>
+<pre><code>SELECT FirstName, Department   -- the columns you want
+FROM   dbo.Employees;          -- the table they come from: schema.table</code></pre>
+<ul><li><code>--</code> starts a comment. SQL Server ignores everything after it on that line.</li>
+<li><code>SELECT *</code> means "every column". Fine on a 5-row practice table. On a table with 20 million rows it can slow the server for everyone.</li></ul>
+
+<h2 id="g">7. Common mistakes</h2>
+<table><tr><th>What you see</th><th>Why it happens</th><th>Fix</th></tr>
+<tr><td><em>Incorrect syntax near the keyword 'FROM'</em></td><td>A comma after the last column: <code>SELECT FirstName, FROM ...</code></td><td>Remove the last comma</td></tr>
+<tr><td><em>Invalid column name 'Frstname'</em></td><td>A misspelt column</td><td>Check the spelling against the table's columns</td></tr>
+<tr><td><em>Invalid object name 'dbo.Employees'</em> when the table exists</td><td>You're connected to the wrong database. SSMS often starts in <code>master</code>.</td><td>Pick the right database in the toolbar dropdown, or write <code>USE HarbourPointDB;</code> first</td></tr>
+<tr><td>Rows come back in a different order</td><td>No <code>ORDER BY</code></td><td>Add <code>ORDER BY</code> (Day 27)</td></tr>
+<tr><td>"SSMS crashed, so the database is down"</td><td>Mixing up the client with the DBMS</td><td>SSMS is just a window. Check the SQL Server service instead.</td></tr></table>
+<div class="callout"><strong>Security lens for Module 1.</strong> Error messages like the ones above tell whoever reads them your table and column names. That's harmless in your lab, but a live web app that shows raw SQL errors to visitors is handing attackers a map. Keep an eye out for it from now on.</div>
+
+<h2 id="h">8. Mini app: your first database program</h2>
+<p>If Python is on your machine, this runs with nothing extra to install. It uses SQLite, a tiny DBMS built into Python. It has the same shape as the ASP.NET journey above: connect, send SQL, get rows back.</p>
+<pre><code>import sqlite3
+
+# 1. Connect (creates a small practice database file if it isn't there)
+conn = sqlite3.connect("day1_practice.db")
+cur = conn.cursor()
+
+# 2. Create a table and fill it with a few fictional rows
+cur.execute("CREATE TABLE IF NOT EXISTS Employees "
+            "(EmployeeID INTEGER PRIMARY KEY, FirstName TEXT, Department TEXT)")
+cur.execute("DELETE FROM Employees")  # start fresh on every run
+cur.executemany("INSERT INTO Employees VALUES (?, ?, ?)",
+                [(101, "Ama", "Finance"), (102, "Kofi", "IT"), (103, "Efua", "HR")])
+conn.commit()
+
+# 3. Ask a question in SQL and print the answer
+for row in cur.execute("SELECT FirstName, Department FROM Employees"):
+    print(row)
+
+conn.close()</code></pre>
+<p>Expected output:</p>
+<pre><code>('Ama', 'Finance')
+('Kofi', 'IT')
+('Efua', 'HR')</code></pre>
+<p>Notice the <code>?</code> marks. They're <strong>parameters</strong>: the values travel separately from the SQL text. That single habit is the main defence against SQL injection, which gets two full weeks in Module 13.</p>
+
+<h2 id="i">9. Exercises and videos</h2>
+<ol>
+<li><strong>SQLBolt Lesson 1.</strong> Finish all 5 tasks at <a href="https://sqlbolt.com/lesson/select_queries_introduction">SQLBolt: SELECT queries 101</a>. It runs in your browser. Note any error you hit and what fixed it.</li>
+<li><strong>Watch (Microsoft Learn):</strong> <a href="https://learn.microsoft.com/en-us/shows/dbfundamentals/01">Database Fundamentals: Introducing Core Database Concepts</a>, from 05:15 to 15:47 (relational databases and common terms).</li>
+<li><strong>Watch (freeCodeCamp):</strong> the first two chapters, "What is a Database?" and "Tables &amp; Keys", of the course below. Use the chapter list in the video's description. It uses MySQL, but today's ideas are identical in SQL Server.</li>
+<li><strong>Workplace observation, browser only.</strong> Open your workplace app as a normal user. For 3 pages write down the page title (browser tab), the full URL and whether it ends in <code>.aspx</code>. Then press <strong>F12</strong>, open <strong>Elements</strong>, press <strong>Ctrl+F</strong>, search <code>&lt;iframe</code> and note each <code>title=</code> and <code>src=</code>. Don't click anything that saves or changes data. Don't screenshot patient details.</li>
+<li><strong>Optional:</strong> run the mini app above and paste its output in the form.</li>
+</ol>
+<div class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/HXV3zeQKqGY" title="SQL Tutorial - Full Database Course for Beginners" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p><strong>SQL Tutorial: Full Database Course for Beginners</strong> (freeCodeCamp, by Mike Dane). Watch only the first two chapters today. <a href="https://www.youtube.com/watch?v=HXV3zeQKqGY">Open on YouTube</a></p></div>
+
+<h2 id="submit">10. Submit your answers</h2>
+<p>Answer from memory first, then check the page if you need to. When you click <strong>Send to Claude</strong>, GitHub opens in a new tab with everything filled in as an issue on your <code>smartherd-lessons</code> repo. Click <strong>Create</strong> there, then tell me in chat. I read it, mark it, and update this site.</p>
+<div class="callout warn"><strong>Your repo is public</strong>, so submitted answers are visible to anyone. Never include passwords, connection strings, patient or staff details, or screenshots of your workplace app. Page titles and URLs are fine.</div>
+
+<form class="submit-form" data-issue-title="SQL Day 01 submission" novalidate>
+<fieldset><legend>Quiz</legend>
+<div class="q"><label for="q1">1. Which of these is the DBMS? (a) SSMS (b) SQL Server (c) HarbourPointDB (d) dbo.Employees. Say why.</label><textarea id="q1" required></textarea></div>
+<div class="q"><label for="q2">2. Put these in order from biggest container to smallest: table, server, schema, instance, database.</label><textarea id="q2" required></textarea></div>
+<div class="q"><label for="q3">3. Using the sample table, what does SELECT LastName, HireDate FROM dbo.Employees; return? How many rows and columns?</label><textarea id="q3" required></textarea></div>
+<div class="q"><label for="q4">4. What's wrong with SELECT FirstName, Department, FROM dbo.Employees; and what error would you expect?</label><textarea id="q4" required></textarea></div>
+<div class="q"><label for="q5">5. You run SELECT * FROM dbo.Employees; and get "Invalid object name 'dbo.Employees'", but the table exists. Most likely cause, and how do you check?</label><textarea id="q5" required></textarea></div>
+<div class="q"><label for="q6">6. Write a query that returns only EmployeeID and LastName from dbo.Employees.</label><textarea id="q6" class="code" required></textarea></div>
+<div class="q"><label for="q7">7. A page is titled "Patient Admissions" with an iframe titled tblAdmissions. A colleague says "so the data is in the tblAdmissions table". What do you reply, and what would prove it?</label><textarea id="q7" required></textarea></div>
+<div class="q"><label for="q8">8. In your own words: why store a department ID on each employee row instead of the full department details?</label><textarea id="q8" required></textarea></div>
+</fieldset>
+<fieldset><legend>Exercises</legend>
+<label class="check"><input type="checkbox" id="x1"> I finished all 5 SQLBolt Lesson 1 tasks</label>
+<label class="check"><input type="checkbox" id="x2"> I watched the Microsoft Learn video (05:15 to 15:47)</label>
+<label class="check"><input type="checkbox" id="x3"> I watched the first two freeCodeCamp chapters</label>
+<div class="q"><label for="x4">SQLBolt: any errors you hit, and what fixed them</label><textarea id="x4"></textarea></div>
+<div class="q"><label for="x5">Mini app output (optional)</label><textarea id="x5" class="code"></textarea></div>
+</fieldset>
+<fieldset><legend>Workplace observation (browser only)</legend>
+<div class="q"><label for="w1">Page 1: title, URL, ends in .aspx? iframe titles and src</label><textarea id="w1"></textarea></div>
+<div class="q"><label for="w2">Page 2: title, URL, ends in .aspx? iframe titles and src</label><textarea id="w2"></textarea></div>
+<div class="q"><label for="w3">Page 3: title, URL, ends in .aspx? iframe titles and src</label><textarea id="w3"></textarea></div>
+</fieldset>
+<fieldset><legend>Daily assignment</legend>
+<div class="q"><label for="a1">Your "journey of a click" for one real page: each of the 6 layers, with what you know and "?" where you don't yet</label><textarea id="a1"></textarea></div>
+<div class="q"><label for="a2">Ready for Day 2? Do you have admin rights on the PC (or a Hyper-V VM) where SQL Server will go?</label><input type="text" id="a2"></div>
+<div class="q"><label for="a3">Anything that confused you today?</label><textarea id="a3"></textarea></div>
+</fieldset>
+<div class="actions"><button type="submit" class="primary">Send to Claude</button><button type="button" data-copy>Copy answers instead</button><span class="count"></span></div>
+<p class="msg">Your answers are saved in this browser as you type, so you can come back later.</p>
+</form>
+
+<h3>Revision summary</h3>
+<ul><li>A database stores organised data. A DBMS (SQL Server) manages it. SQL is the language you ask in. SSMS is just a client.</li>
+<li>Nesting: server, instance, database, schema, table. Full address: <code>Database.schema.Table</code>.</li>
+<li>Tables hold rows (records) and columns (fields). Relational tables link by ID instead of repeating data.</li>
+<li>A click travels browser, app, connection string, data access code, SQL Server, and back as HTML.</li>
+<li>Page and iframe titles are clues. Only the T-SQL that runs is proof.</li>
+<li><code>SELECT columns FROM schema.table;</code> reads data. Row order isn't guaranteed without <code>ORDER BY</code>.</li></ul>
+<p><strong>Next: Day 2, building your lab.</strong> You'll install SQL Server 2025 Developer Edition and SSMS 22 and run your first T-SQL against your own server. Day 2 appears here the morning after you pass Day 1.</p>
+
+<h2 id="words">Word list</h2>
+<table><tr><th>Word</th><th>What it means</th></tr>
+<tr><td>Database</td><td>An organised collection of data a computer can search and change reliably</td></tr>
+<tr><td>DBMS</td><td>Database management system: the software that stores, protects and serves the data. SQL Server is one.</td></tr>
+<tr><td>RDBMS</td><td>Relational DBMS: one where tables link to each other by ID</td></tr>
+<tr><td>SQL / T-SQL</td><td>The language for asking a database for data. T-SQL is Microsoft's version.</td></tr>
+<tr><td>SSMS</td><td>SQL Server Management Studio: a client program for talking to SQL Server</td></tr>
+<tr><td>Table, row, column</td><td>A table holds one subject. Each row is one record. Each column is one field.</td></tr>
+<tr><td>Instance</td><td>One installed copy of the SQL Server engine, running as a Windows service</td></tr>
+<tr><td>Schema</td><td>A named folder inside a database that groups tables and other objects. Default: dbo.</td></tr>
+<tr><td>Client</td><td>Any program that connects to SQL Server and sends it requests</td></tr>
+<tr><td>Connection string</td><td>A setting that tells an app which server and database to use, and how to sign in</td></tr>
+<tr><td>Controller / code-behind</td><td>The C# that runs for a URL in MVC/Core apps (controller) or Web Forms apps (code-behind)</td></tr>
+<tr><td>View</td><td>A saved query that looks like a table</td></tr>
+<tr><td>Stored procedure</td><td>A saved, named block of T-SQL an app can call</td></tr>
+<tr><td>Parameter</td><td>A value sent separately from the SQL text, shown as ? or @name. Key defence against SQL injection.</td></tr></table>
+
+<h3>Sources</h3>
+<ul><li><a href="https://learn.microsoft.com/training/modules/explore-relational-data-offerings">Microsoft Learn: Explore fundamental relational data concepts</a></li>
+<li><a href="https://learn.microsoft.com/en-us/shows/dbfundamentals/01">Microsoft Learn: Database Fundamentals, Introducing Core Database Concepts</a></li>
+<li><a href="https://sqlbolt.com/lesson/select_queries_introduction">SQLBolt Lesson 1: SELECT queries 101</a></li>
+<li><a href="https://www.youtube.com/watch?v=HXV3zeQKqGY">freeCodeCamp: SQL Tutorial, Full Database Course for Beginners</a></li>
+<li>Programme handbook: <a href="https://claude.ai/artifact/RXgAnXHkHk6Ciidc5PdFGn">SQL Server and ASP.NET Systems Programmer: 120-Day Programme</a></li></ul>
+<p><a href="index.html">&larr; All SQL days</a></p>
+
+<footer>SQL Server &amp; Systems Programming, tutored by Claude. Part of Sam's learning site. Every day stays here as your record.</footer>
+</main>
+<script src="../assets/lesson.js" defer></script>
+<script src="../assets/submit.js" defer></script>
+</body>
+</html>

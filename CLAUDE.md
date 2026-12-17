@@ -50,3 +50,24 @@ Like a real person explaining to a smart friend over coffee: clear, direct, warm
 ## Commits
 
 One commit per published session, message `Add Week N Session S: <title>`, with the session's attribution trailer lines.
+
+# SQL Server & Systems Programming course (second course on this site)
+
+Sam's 120-day SQL Server, ASP.NET and systems programming programme (plus an optional advanced track, Days 121 to 150) lives under `sql/`. The full plan is the Claude doc "SQL Server and ASP.NET Systems Programmer: 120-Day Programme" (https://claude.ai/artifact/RXgAnXHkHk6Ciidc5PdFGn). The sidebar on `index.html` and `lessons.html` links to `sql/index.html`.
+
+## Files
+
+- `sql/index.html`: course home. Reads `data/sql-lessons.json`. Don't hand-edit the day list.
+- `data/sql-lessons.json`: `current` (day, title, status, next) and `entries` (one per published day, oldest first, with `status` and `score`). Never delete entries.
+- `sql/day-NN.html`: one page per day, two-digit number (`day-01.html`). Never rewrite a past day except to fix a factual error.
+- `assets/submit.js`: the answer form. Any `<form class="submit-form" data-issue-title="SQL Day NN submission" novalidate>` becomes a pre-filled GitHub issue on qsammyl/smartherd-lessons. Each `<fieldset>`'s `<legend>` becomes a heading; each field's `<label>` becomes the question. Quiz fields get `required`; SQL answers get `class="code"`.
+
+## Day page structure (copy sql/day-01.html)
+
+Header links to `index.html` (course home), `../index.html` (SmartHerd) and the handbook. Then: meta line (Day N of 120, module, published date), `<h1>`, `.lead`, time and needs, a `.toc`, teaching sections that each open with a drawing, the T-SQL syntax with expected output, common mistakes as a table, the module's security lens in a `.callout`, a mini app, exercises and a video, the submit form, a revision summary, the next day, a word list and Sources. Follow the drawing, video and writing-style rules above.
+
+## Rules for this course
+
+- All practice uses Sam's own lab and public or synthetic data (HarbourPointDB, Stack Overflow, generated telco records, Synthea, Contoso, PaySim, HammerDB). Never his workplace database, not even read-only. Workplace discovery is browser-only, as a normal user.
+- Submissions are public GitHub issues titled "SQL Day NN submission". Read them with `gh api "repos/qsammyl/smartherd-lessons/issues?state=all"`. Mark in chat; then set that entry's `status` ("Passed" or "Needs another try") and `score` in `data/sql-lessons.json`. Publish the next day only after a pass.
+- Commit message: `Add SQL Day N: <title>`.
