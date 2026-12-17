@@ -76,3 +76,30 @@ If you later need the lessons themselves to be truly private, the content has to
 5. **Invite yourself first.** Authentication → Users → **Invite user** → your email. Open the email, click the link, land on `login.html`, choose a password — you're in and can see the dashboard. Repeat **Invite user** for every learner you want to let in.
 
 The anon key only lets the browser *attempt* sign-in and read your own session; it cannot create accounts or read other people's. All account management stays in the Supabase dashboard.
+
+## Progress, course assignments and the admin console
+
+Each learner has their own progress, an admin assigns courses to people, and one super admin can see everyone. This is real per-user data in Postgres, protected by Row Level Security, so one learner cannot read another's rows even by calling the API directly.
+
+**How progress is counted:** a week counts as *done* once the learner submits it from that week's lesson page. There is no "mark complete" button and no separate progress table — progress is derived from the `submissions` table (distinct weeks submitted per course). For this to work, each submission is now sent as the signed-in user, so `submissions` gains a `user_id` column.
+
+**The pages:**
+- `progress.html` — the learner's own "My progress" page (bars + a grid of week chips per assigned course).
+- `admin.html` — the super-admin console. It is gated: `<body data-admin>` makes `auth-guard.js` bounce anyone who isn't an admin. It lists users, lets you assign/unassign courses, and shows each user's progress. The sidebar "Admin console" link only appears for admins (`auth-guard.js` adds `<html class="is-admin">`, and `.admin-only` is hidden otherwise).
+- The dashboard (`index.html`) now shows a learner only the courses assigned to them, with progress bars from their own submissions. An admin sees all courses.
+
+**Data model** (`db/progress-admin.sql`): `profiles` (one row per user, `role` = learner | admin), `enrollments` (which courses a user is assigned), and the new `submissions.user_id`. An `is_admin()` function and RLS policies let a learner see only their own rows while an admin sees all. A trigger creates a profile for each new sign-up; the migration backfills existing users.
+
+### Turn it on (one-time)
+
+1. **Run the migration.** In the Supabase project, open **SQL Editor** and run the whole of [`db/progress-admin.sql`](db/progress-admin.sql). It is safe to re-run. (Run it *after* the `submissions` table above already exists.)
+2. **Make yourself the super admin.** In the SQL Editor run, with your own email:
+
+   ```sql
+   update public.profiles set role = 'admin' where email = 'you@example.com';
+   ```
+
+   (This one line is kept out of the committed file so no email lives in the repo.)
+3. **Assign courses.** Sign in, open **Admin console** in the sidebar, pick a learner, and click a course to assign it. Learners then see it on their dashboard and their progress fills in as they submit.
+
+Until the migration is applied, the site degrades gracefully: the dashboard shows all courses to everyone (as before), progress reads as zero, and the admin console shows a "not set up yet" message instead of failing.

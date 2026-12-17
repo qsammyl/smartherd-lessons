@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin console &middot; CODECRAFT</title>
+<script>document.documentElement.classList.add('auth-pending');setTimeout(function(){document.documentElement.classList.remove('auth-pending');},6000);</script>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-admin>
+<div class="appwrap">
+<div class="app">
+
+  <h1 class="vh">Admin console</h1>
+
+  <aside class="sidebar">
+    <div class="logo"><span class="mark">C</span><b>CODECRAFT</b></div>
+    <nav class="nav">
+      <a href="index.html"><svg class="icn" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Dashboard</a>
+      <a href="index.html#courses"><svg class="icn" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 9h16"/></svg> Courses</a>
+      <a href="progress.html"><svg class="icn" viewBox="0 0 24 24"><path d="M5 19V9M10 19V5M15 19v-6M20 19v-9"/></svg> My progress</a>
+      <a class="active admin-only" href="admin.html"><svg class="icn" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg> Admin console</a>
+      <a class="soon" href="#"><svg class="icn" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5a3 3 0 0 1 0 6"/><path d="M19.5 20a6 6 0 0 0-3.2-5.3"/></svg> Community <span class="soon-tag">Soon</span></a>
+      <a class="soon" href="#"><svg class="icn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2 2M16.4 16.4l2 2M18.4 5.6l-2 2M7.6 16.4l-2 2"/></svg> Settings <span class="soon-tag">Soon</span></a>
+    </nav>
+    <div class="nav-bottom">
+      <a href="login.html" data-signout><svg class="icn" viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> Sign out</a>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="topbar">
+      <div class="sec-row"><h2 class="sec">Admin console</h2><span class="chip" id="chip">&nbsp;</span></div>
+    </div>
+    <p class="page-intro">Keep track of learners, assign courses, and see how far each person has gone. Progress is counted from the weeks a learner has submitted.</p>
+
+    <div class="adm-grid" id="grid" hidden>
+      <div class="adm-users" id="users"></div>
+      <div class="adm-detail" id="detail"></div>
+    </div>
+    <div class="adm-empty" id="msg">Loading&hellip;</div>
+  </main>
+</div>
+</div>
+
+<script src="assets/supabase-config.js"></script>
+<script src="assets/auth-guard.js" defer></script>
+<script type="module">
+(function(){
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  var gridEl=document.getElementById('grid'), usersEl=document.getElementById('users'),
+      detailEl=document.getElementById('detail'), chipEl=document.getElementById('chip'), msgEl=document.getElementById('msg');
+
+  var CLIENT=null, TABLE='submissions', ME=null;
+  var COURSES=[], CMAP={};          // course list + id->course
+  var USERS=[];                     // profiles
+  var ENR={};                       // userId -> { courseId: enrollmentId }
+  var SUBS={};                      // userId -> { courseId: { weekStr: 1 } }
+  var SEL=null, BUSY=false;
+
+  function initial(u){ var s=(u.full_name||u.email||'?').trim(); return s ? s[0].toUpperCase() : '?'; }
+  function nameOf(u){ return u.full_name || (u.email ? u.email.split('@')[0] : 'Learner'); }
+
+  function renderUsers(){
+    usersEl.innerHTML = USERS.map(function(u){
+      var on = SEL===u.id ? ' on' : '';
+      var role = u.role==='admin' ? '<span class="u-role">Admin</span>' : '';
+      return '<button class="adm-user'+on+'" data-uid="'+esc(u.id)+'">'+
+        '<span class="av">'+esc(initial(u))+'</span>'+
+        '<span><span class="u-name">'+esc(nameOf(u))+'</span><br><span class="u-mail">'+esc(u.email||'')+'</span></span>'+
+        role+'</button>';
+    }).join('');
+    [].forEach.call(usersEl.querySelectorAll('.adm-user'), function(b){
+      b.addEventListener('click', function(){ SEL=b.getAttribute('data-uid'); renderUsers(); renderDetail(); });
+    });
+  }
+
+  function progressBlock(uid){
+    var sub=SUBS[uid]||{}, enr=ENR[uid]||{};
+    var ids=Object.keys(enr);
+    if(!ids.length) return '<p class="adm-hint">No courses assigned yet. Use the buttons above to assign one.</p>';
+    return ids.map(function(cid){
+      var c=CMAP[cid]; if(!c) return '';
+      var total=c.totalWeeks||52, weeks=sub[cid]||{}, done=0, chips=[];
+      for(var n=1;n<=total;n++){ var d=!!weeks[String(n)]; if(d) done++; chips.push('<span class="wk'+(d?' done':'')+'">'+n+'</span>'); }
+      var pct= total ? Math.round(done/total*100) : 0;
+      return '<div class="prog-row"><div class="pr-head"><div class="pr-name">'+esc(c.name)+'</div>'+
+        '<div class="pr-count">'+done+' of '+total+' weeks · '+pct+'%</div></div>'+
+        '<div class="pr-bar"><i style="width:'+pct+'%"></i></div>'+
+        '<div class="prog-weeks">'+chips.join('')+'</div></div>';
+    }).join('');
+  }
+
+  function renderDetail(){
+    var u = USERS.filter(function(x){return x.id===SEL;})[0];
+    if(!u){ detailEl.innerHTML='<p class="adm-empty">Pick a learner on the left.</p>'; return; }
+    var enr=ENR[u.id]||{};
+    var chips=COURSES.map(function(c){
+      var on = !!enr[c.id];
+      return '<button class="assign-chip" data-cid="'+esc(c.id)+'" aria-pressed="'+(on?'true':'false')+'">'+
+        esc(c.name)+' <span class="x">'+(on?'✕':'+')+'</span></button>';
+    }).join('');
+    detailEl.innerHTML =
+      '<h3>'+esc(nameOf(u))+(u.role==='admin'?' <span class="u-role">Admin</span>':'')+'</h3>'+
+      '<p class="d-mail">'+esc(u.email||'')+'</p>'+
+      '<div class="adm-sec-lab">Assigned courses</div>'+
+      '<div class="assign-row">'+chips+'</div>'+
+      '<p class="adm-hint">Click a course to assign it; click again to remove it.</p>'+
+      '<div class="adm-sec-lab">Progress</div>'+
+      '<div class="prog-list">'+progressBlock(u.id)+'</div>';
+    [].forEach.call(detailEl.querySelectorAll('.assign-chip'), function(b){
+      b.addEventListener('click', function(){ toggleAssign(u.id, b.getAttribute('data-cid'), b); });
+    });
+  }
+
+  function toggleAssign(uid, cid, btn){
+    if(BUSY) return; BUSY=true; btn.disabled=true;
+    var enr=ENR[uid]=ENR[uid]||{};
+    var done=function(){ BUSY=false; renderDetail(); };
+    var fail=function(e){ BUSY=false; btn.disabled=false; alert('Could not save that change. '+((e&&e.message)||'')); };
+    if(enr[cid]){
+      var id=enr[cid];
+      CLIENT.from('enrollments').delete().eq('id', id).then(function(r){
+        if(r.error) return fail(r.error);
+        delete enr[cid]; done();
+      }, fail);
+    } else {
+      CLIENT.from('enrollments').insert({ user_id: uid, course_id: cid, assigned_by: ME })
+        .select('id').single().then(function(r){
+          if(r.error) return fail(r.error);
+          enr[cid] = r.data && r.data.id; done();
+        }, fail);
+    }
+  }
+
+  function showError(text){ gridEl.hidden=true; msgEl.hidden=false; msgEl.textContent=text; }
+
+  (window.HUB_READY || Promise.resolve(window.HUB||{})).then(function(HUB){
+    CLIENT = HUB && HUB.client; ME = HUB && HUB.user && HUB.user.id;
+    TABLE = (window.HUB_SUPABASE && window.HUB_SUPABASE.table) || 'submissions';
+    if(!CLIENT){ showError('Connect Supabase (add the key in assets/supabase-config.js) to use the admin console.'); return; }
+
+    return fetch('data/catalog.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(cat){
+      (cat.categories||[]).forEach(function(c){ (c.courses||[]).forEach(function(x){ x.subject=c.name; COURSES.push(x); CMAP[x.id]=x; }); });
+
+      return Promise.all([
+        CLIENT.from('profiles').select('id,email,full_name,role'),
+        CLIENT.from('enrollments').select('id,user_id,course_id'),
+        CLIENT.from(TABLE).select('user_id,course,lesson')
+      ]).then(function(res){
+        var pr=res[0], en=res[1], su=res[2];
+        if(pr.error){
+          showError('The admin tables are not set up yet. Run db/progress-admin.sql in Supabase, then make yourself an admin. ('+pr.error.message+')');
+          return;
+        }
+        USERS = (pr.data||[]).slice().sort(function(a,b){ return (nameOf(a)).localeCompare(nameOf(b)); });
+        (en && en.data || []).forEach(function(e){ (ENR[e.user_id]=ENR[e.user_id]||{})[e.course_id]=e.id; });
+        (su && su.data || []).forEach(function(s){
+          if(!s.user_id || !s.course) return;
+          var m=SUBS[s.user_id]=SUBS[s.user_id]||{};
+          (m[s.course]=m[s.course]||{})[String(s.lesson)]=1;
+        });
+
+        if(!USERS.length){ showError('No learners yet. Invite people from the Supabase dashboard (Authentication → Users → Invite).'); return; }
+        SEL = USERS[0].id;
+        chipEl.textContent = USERS.length + (USERS.length===1?' learner':' learners');
+        msgEl.hidden=true; gridEl.hidden=false;
+        renderUsers(); renderDetail();
+      }, function(e){ showError('Could not load admin data. '+((e&&e.message)||'')); });
+    });
+  }).catch(function(e){ showError('Could not load the admin console. '+((e&&e.message)||'')); });
+})();
+</script>
+</body>
+</html>

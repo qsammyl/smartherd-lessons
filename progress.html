@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My progress &middot; CODECRAFT</title>
+<script>document.documentElement.classList.add('auth-pending');setTimeout(function(){document.documentElement.classList.remove('auth-pending');},6000);</script>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="appwrap">
+<div class="app">
+
+  <h1 class="vh">My progress</h1>
+
+  <aside class="sidebar">
+    <div class="logo"><span class="mark">C</span><b>CODECRAFT</b></div>
+    <nav class="nav">
+      <a href="index.html"><svg class="icn" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Dashboard</a>
+      <a href="index.html#courses"><svg class="icn" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 9h16"/></svg> Courses</a>
+      <a class="active" href="progress.html"><svg class="icn" viewBox="0 0 24 24"><path d="M5 19V9M10 19V5M15 19v-6M20 19v-9"/></svg> My progress</a>
+      <a class="admin-only" href="admin.html"><svg class="icn" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg> Admin console</a>
+      <a class="soon" href="#"><svg class="icn" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5a3 3 0 0 1 0 6"/><path d="M19.5 20a6 6 0 0 0-3.2-5.3"/></svg> Community <span class="soon-tag">Soon</span></a>
+      <a class="soon" href="#"><svg class="icn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2 2M16.4 16.4l2 2M18.4 5.6l-2 2M7.6 16.4l-2 2"/></svg> Settings <span class="soon-tag">Soon</span></a>
+    </nav>
+    <div class="nav-bottom">
+      <a href="login.html" data-signout><svg class="icn" viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> Sign out</a>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="topbar">
+      <div class="sec-row"><h2 class="sec">My progress</h2><span class="chip" id="chip">&nbsp;</span></div>
+    </div>
+    <p class="page-intro" id="intro">A week counts as done once you submit it from the lesson page. Keep submitting to fill the bars.</p>
+    <div class="prog-list" id="plist"></div>
+  </main>
+</div>
+</div>
+
+<script src="assets/supabase-config.js"></script>
+<script src="assets/auth-guard.js" defer></script>
+<script type="module">
+(function(){
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  var listEl=document.getElementById('plist'), chipEl=document.getElementById('chip'), introEl=document.getElementById('intro');
+
+  function row(course, weeks){
+    var total=course.totalWeeks||52;
+    var done=0, chips=[];
+    for(var n=1;n<=total;n++){ var d=!!weeks[String(n)]; if(d) done++; chips.push('<span class="wk'+(d?' done':'')+'">'+n+'</span>'); }
+    var pct= total ? Math.round(done/total*100) : 0;
+    var href=course.curriculum||course.home||'index.html';
+    return '<div class="prog-row">'+
+      '<div class="pr-head"><div class="pr-name"><a href="'+esc(href)+'">'+esc(course.name)+'</a></div>'+
+      '<div class="pr-count">'+done+' of '+total+' weeks · '+pct+'%</div></div>'+
+      '<div class="pr-bar"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="prog-weeks">'+chips.join('')+'</div></div>';
+  }
+
+  function render(courses, byCourse){
+    if(!courses.length){
+      listEl.innerHTML='<div class="prog-row"><p class="prog-empty">No courses are assigned to you yet. Your admin will add some soon.</p></div>';
+      chipEl.textContent='0 courses';
+      return;
+    }
+    chipEl.textContent=courses.length+(courses.length===1?' course':' courses');
+    listEl.innerHTML=courses.map(function(c){ return row(c, byCourse[c.id]||{}); }).join('');
+  }
+
+  (window.HUB_READY || Promise.resolve(window.HUB||{})).then(function(HUB){
+    var ROLE=(HUB&&HUB.role)||'learner';
+    return fetch('data/catalog.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(cat){
+      var all=[];
+      (cat.categories||[]).forEach(function(c){ (c.courses||[]).forEach(function(x){ x.subject=c.name; all.push(x); }); });
+      var client=HUB&&HUB.client;
+      if(!client){
+        introEl.textContent='Sign in to see your progress. It fills in as you submit each week.';
+        render(all, {});
+        return;
+      }
+      var TABLE=(window.HUB_SUPABASE&&window.HUB_SUPABASE.table)||'submissions';
+      var enrolledIds=null, byCourse={};
+      var jobs=[];
+      if(ROLE!=='admin'){
+        jobs.push(client.from('enrollments').select('course_id').then(function(r){
+          if(r.error||!r.data){ enrolledIds=null; return; }
+          enrolledIds={}; r.data.forEach(function(e){ enrolledIds[e.course_id]=1; });
+        },function(){ enrolledIds=null; }));
+      }
+      jobs.push(client.from(TABLE).select('course,lesson').eq('user_id',HUB.user.id).then(function(r){
+        if(r.error||!r.data) return;
+        r.data.forEach(function(x){ var c=x.course; if(!c) return; (byCourse[c]=byCourse[c]||{})[String(x.lesson)]=1; });
+      },function(){}));
+      return Promise.all(jobs).then(function(){
+        var courses = (ROLE==='admin'||!enrolledIds) ? all : all.filter(function(c){ return enrolledIds[c.id]; });
+        if(ROLE==='admin') introEl.textContent='You are an admin. This shows your own submissions; use the Admin console to see everyone.';
+        render(courses, byCourse);
+      });
+    });
+  }).catch(function(){
+    listEl.innerHTML='<div class="prog-row"><p class="prog-empty">Could not load your progress. Please refresh.</p></div>';
+  });
+})();
+</script>
+</body>
+</html>

@@ -117,28 +117,37 @@
 
   function sendToSupabase(box) {
     var p = payloadOf(box);
+    // user_id is left off on purpose: the column defaults to auth.uid(), so the
+    // row is stamped with whoever is signed in. That attribution is what the
+    // dashboard and admin console read back as "progress".
     var body = {
       course: box.getAttribute("data-course") || "",
       lesson: String(box.getAttribute("data-lesson") || ""),
       learner: p.learner,
       payload: { title: box.getAttribute("data-title") || "", answers: p.answers }
     };
-    return fetch(CFG.url.replace(/\/$/, "") + "/rest/v1/" + (CFG.table || "submissions"), {
-      method: "POST",
-      headers: {
-        "apikey": CFG.anonKey,
-        "Authorization": "Bearer " + CFG.anonKey,
-        "Content-Type": "application/json",
-        "Prefer": "return=minimal"
-      },
-      body: JSON.stringify(body)
-    }).then(function (res) {
-      if (!res.ok) {
-        return res.text().then(function (t) {
-          throw new Error("HTTP " + res.status + (t ? ": " + t.slice(0, 160) : ""));
-        });
-      }
-      return true;
+    // Send the signed-in user's token so the insert runs as "authenticated"
+    // and auth.uid() is set. The auth guard puts the session on window.HUB.
+    var ready = window.HUB_READY || Promise.resolve(window.HUB || {});
+    return ready.then(function (HUB) {
+      var token = (HUB && HUB.session && HUB.session.access_token) || CFG.anonKey;
+      return fetch(CFG.url.replace(/\/$/, "") + "/rest/v1/" + (CFG.table || "submissions"), {
+        method: "POST",
+        headers: {
+          "apikey": CFG.anonKey,
+          "Authorization": "Bearer " + token,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify(body)
+      }).then(function (res) {
+        if (!res.ok) {
+          return res.text().then(function (t) {
+            throw new Error("HTTP " + res.status + (t ? ": " + t.slice(0, 160) : ""));
+          });
+        }
+        return true;
+      });
     });
   }
 

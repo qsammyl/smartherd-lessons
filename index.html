@@ -23,7 +23,8 @@
     <nav class="nav">
       <a class="active" href="index.html"><svg class="icn" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Dashboard</a>
       <a href="index.html#courses"><svg class="icn" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 9h16"/></svg> Courses</a>
-      <a class="soon" href="#"><svg class="icn" viewBox="0 0 24 24"><path d="M5 19V9M10 19V5M15 19v-6M20 19v-9"/></svg> My progress <span class="soon-tag">Soon</span></a>
+      <a href="progress.html"><svg class="icn" viewBox="0 0 24 24"><path d="M5 19V9M10 19V5M15 19v-6M20 19v-9"/></svg> My progress</a>
+      <a class="admin-only" href="admin.html"><svg class="icn" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg> Admin console</a>
       <a class="soon" href="#"><svg class="icn" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5a3 3 0 0 1 0 6"/><path d="M19.5 20a6 6 0 0 0-3.2-5.3"/></svg> Community <span class="soon-tag">Soon</span></a>
       <a class="soon" href="#"><svg class="icn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2 2M16.4 16.4l2 2M18.4 5.6l-2 2M7.6 16.4l-2 2"/></svg> Settings <span class="soon-tag">Soon</span></a>
     </nav>
@@ -78,7 +79,7 @@
 <script src="assets/supabase-config.js"></script>
 <script src="assets/auth-guard.js" defer></script>
 <script src="assets/ui.js" defer></script>
-<script>
+<script type="module">
 (function(){
   var G={
     bolt:'<svg class="icn" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
@@ -88,25 +89,19 @@
   var TINTS={peach:'peach',lilac:'lilac',sage:'sage'};
 
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  function weekNum(s){var m=String(s).match(/Lesson\s+(\d+)/i);return m?parseInt(m[1],10):(parseInt(s,10)||1);}
 
-  var COURSES=[], PROG={}, CURF='all', CURQ='';
+  var COURSES=[], PROG={}, CURF='all', CURQ='', ROLE='learner';
   var gridEl, statsEl, chipEl;
 
-  function currentFile(data){
-    var entries=(data&&data.entries)||[];
-    if(!entries.length) return null;
-    var cur=weekNum((data&&data.current&&data.current.title)||'Lesson 1');
-    var e=entries.filter(function(x){return weekNum(x.title)===cur;})[0] || entries[entries.length-1];
-    return e?e.file:null;
-  }
-
-  function courseCard(course, prog){
+  // PROG[courseId] = { done: <number of distinct weeks the user has submitted> }.
+  function courseCard(course){
+    var p=PROG[course.id]||{done:0};
     var total=course.totalWeeks||52;
-    var started=prog.published>0;
-    var pct=started ? Math.max(4, Math.round(prog.cur/total*100)) : 0;
-    var left = started ? ('Week '+prog.cur+' of '+total) : 'Not started';
-    var right = started ? (prog.published+(prog.published===1?' lesson':' lessons')) : (total+' weeks');
+    var done=p.done||0, started=done>0;
+    var pct= total ? Math.min(100, Math.round(done/total*100)) : 0;
+    if(started && pct<4) pct=4;
+    var left = started ? (done+' of '+total+' weeks done') : 'Not started';
+    var right = pct+'%';
     var tint=TINTS[course.tint]||'sage';
     var href=course.curriculum||course.home||'index.html';
     return '<a class="course-card '+tint+(started?'':' soon-course')+'" href="'+esc(href)+'">'+
@@ -123,15 +118,19 @@
 
   function renderGrid(){
     var list=COURSES.filter(function(c){
-      var prog=PROG[c.id]||{published:0,cur:0}, started=prog.published>0;
-      if(CURF==='progress' && !started) return false;
+      var done=(PROG[c.id]||{}).done||0, total=c.totalWeeks||52;
+      var started=done>0, complete=done>=total;
+      if(CURF==='progress' && !(started&&!complete)) return false;
       if(CURF==='new' && started) return false;
       if(CURQ){ var hay=(c.name+' '+(c.tagline||'')+' '+(c.subject||'')).toLowerCase(); if(hay.indexOf(CURQ)<0) return false; }
       return true;
     });
     gridEl.innerHTML = list.length
-      ? list.map(function(c){ return courseCard(c, PROG[c.id]||{published:0,cur:0}); }).join('')
-      : '<p class="dash-foot" style="color:var(--quiet)">No courses match. Try another filter or search.</p>';
+      ? list.map(courseCard).join('')
+      : '<p class="dash-foot" style="color:var(--quiet)">'+
+          (COURSES.length ? 'No courses match. Try another filter or search.'
+            : (ROLE==='admin' ? 'No courses in the catalog yet.'
+              : 'No courses are assigned to you yet. Your admin will add some soon.'))+'</p>';
   }
 
   function animateCount(el, to){
@@ -146,34 +145,46 @@
   }
 
   function renderStats(){
-    var totalCourses=COURSES.length, totalCats={}, totalPub=0, inProgress=0;
+    var totalCourses=COURSES.length, cats={}, weeksDone=0, inProgress=0;
     COURSES.forEach(function(c){
-      totalCats[c.subject]=1;
-      var p=PROG[c.id]||{published:0}; totalPub+=p.published; if(p.published>0) inProgress++;
+      cats[c.subject]=1;
+      var done=(PROG[c.id]||{}).done||0, total=c.totalWeeks||52;
+      weeksDone+=done; if(done>0 && done<total) inProgress++;
     });
-    var cats=Object.keys(totalCats).length;
     statsEl.innerHTML=
-      '<div class="stat peach"><div class="st-big" data-to="'+totalCourses+'">0</div><div class="st-lab">Courses</div></div>'+
-      '<div class="stat lilac"><div class="st-big" data-to="'+totalPub+'">0</div><div class="st-lab">Lessons published</div></div>'+
+      '<div class="stat peach"><div class="st-big" data-to="'+totalCourses+'">0</div><div class="st-lab">'+(ROLE==='admin'?'Courses':'Your courses')+'</div></div>'+
+      '<div class="stat lilac"><div class="st-big" data-to="'+weeksDone+'">0</div><div class="st-lab">Weeks completed</div></div>'+
       '<div class="stat sage"><div class="st-big" data-to="'+inProgress+'">0</div><div class="st-lab">In progress</div></div>'+
-      '<div class="stat plain"><div class="st-big" data-to="'+cats+'">0</div><div class="st-lab">Subjects</div></div>';
+      '<div class="stat plain"><div class="st-big" data-to="'+Object.keys(cats).length+'">0</div><div class="st-lab">Subjects</div></div>';
     [].forEach.call(statsEl.querySelectorAll('[data-to]'), function(el){ animateCount(el, parseInt(el.getAttribute('data-to'),10)||0); });
   }
 
   function setContinue(){
     var btn=document.getElementById('continueBtn'), txt=document.getElementById('continueText'), sub=document.getElementById('heroSub');
-    var started=COURSES.filter(function(c){ return (PROG[c.id]||{}).published>0; });
-    if(started.length){
-      var c=started[0], p=PROG[c.id];
-      var file=currentFile(p.data) || c.curriculum;
-      btn.setAttribute('href', file);
-      txt.textContent='Continue '+c.name;
-      sub.textContent='You are on Week '+p.cur+' of '+c.name+'. Jump back in, or browse your other courses below.';
-    } else if(COURSES.length){
-      btn.setAttribute('href', COURSES[0].curriculum||'index.html');
-      txt.textContent='Start '+COURSES[0].name;
-      sub.textContent='Choose a course below and open your first lesson.';
+    var inprog=COURSES.filter(function(c){ var d=(PROG[c.id]||{}).done||0, t=c.totalWeeks||52; return d>0 && d<t; });
+    var pick=inprog[0]||COURSES[0];
+    if(!pick){
+      btn.style.display='none';
+      sub.textContent = ROLE==='admin'
+        ? 'No courses in the catalog yet. Add one in data/catalog.json.'
+        : 'No courses are assigned to you yet. Your admin will add some soon.';
+      return;
     }
+    btn.setAttribute('href', pick.curriculum||pick.home||'index.html');
+    if(inprog.length){
+      var d=PROG[pick.id].done, t=pick.totalWeeks||52;
+      txt.textContent='Continue '+pick.name;
+      sub.textContent='You have finished '+d+' of '+t+' weeks of '+pick.name+'. Pick up where you left off, or browse your other courses below.';
+    } else {
+      txt.textContent='Start '+pick.name;
+      sub.textContent='Open '+pick.name+' and submit your first week to start tracking your progress.';
+    }
+  }
+
+  function afterData(){
+    var s={}; COURSES.forEach(function(c){ s[c.subject]=1; });
+    chipEl.textContent = Object.keys(s).length + ' subjects · ' + COURSES.length + (COURSES.length===1?' course':' courses');
+    renderStats(); setContinue(); renderGrid();
   }
 
   gridEl=document.getElementById('grid');
@@ -188,31 +199,51 @@
     });
   });
 
-  fetch('data/catalog.json',{cache:'no-store'})
-    .then(function(r){return r.json();})
-    .then(function(cat){
+  (window.HUB_READY || Promise.resolve(window.HUB||{})).then(function(HUB){
+    ROLE=(HUB&&HUB.role)||'learner';
+    return fetch('data/catalog.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(cat){
       document.title = cat.brand || 'CODECRAFT';
-      var name=(cat.learner&&cat.learner.name)||'';
-      document.getElementById('heroName').textContent = name ? ('Welcome back, '+name) : 'Welcome';
+      var all=[];
       (cat.categories||[]).forEach(function(c){
-        (c.courses||[]).forEach(function(x){
-          x.subject=c.name; x.subjectShort=c.short||c.name; COURSES.push(x);
-        });
+        (c.courses||[]).forEach(function(x){ x.subject=c.name; x.subjectShort=c.short||c.name; all.push(x); });
       });
-      chipEl.textContent = Object.keys((function(){var s={};COURSES.forEach(function(c){s[c.subject]=1;});return s;})()).length +
-        ' subjects · ' + COURSES.length + (COURSES.length===1?' course':' courses');
-      renderGrid();
-      return Promise.all(COURSES.map(function(c){
-        return fetch(c.lessons,{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
-          var entries=d.entries||[];
-          PROG[c.id]={published:entries.length, cur:weekNum((d.current&&d.current.title)||'Lesson 1'), data:d};
-        }).catch(function(){ PROG[c.id]={published:0,cur:0,data:null}; });
-      })).then(function(){ renderStats(); setContinue(); renderGrid(); });
-    })
-    .catch(function(){
-      gridEl.innerHTML='<p class="dash-foot" style="color:var(--quiet)">Could not load your courses. Please refresh.</p>';
-      document.getElementById('heroSub').textContent='Could not load your courses. Please refresh.';
+
+      var hero=document.getElementById('heroName');
+      if(hero){
+        if(HUB&&HUB.name) hero.textContent='Welcome back, '+HUB.name;
+        else { var nm=(cat.learner&&cat.learner.name)||''; hero.textContent = nm?('Welcome back, '+nm):'Welcome'; }
+      }
+
+      var client=HUB&&HUB.client;
+      if(!client){ COURSES=all; afterData(); return; } // not configured (local/dev)
+
+      var TABLE=(window.HUB_SUPABASE&&window.HUB_SUPABASE.table)||'submissions';
+      var enrolledIds=null; // null = don't filter (not set up yet); {} = filter
+      var jobs=[];
+
+      if(ROLE!=='admin'){
+        jobs.push(client.from('enrollments').select('course_id').then(function(r){
+          if(r.error || !r.data){ enrolledIds=null; return; } // table not there yet -> show all
+          enrolledIds={}; r.data.forEach(function(e){ enrolledIds[e.course_id]=1; });
+        }, function(){ enrolledIds=null; }));
+      }
+
+      jobs.push(client.from(TABLE).select('course,lesson').eq('user_id',HUB.user.id).then(function(r){
+        if(r.error || !r.data) return; // user_id column not there yet -> no progress
+        var seen={};
+        r.data.forEach(function(x){ var c=x.course, l=String(x.lesson); if(!c) return; (seen[c]=seen[c]||{})[l]=1; });
+        Object.keys(seen).forEach(function(c){ PROG[c]={done:Object.keys(seen[c]).length}; });
+      }, function(){}));
+
+      return Promise.all(jobs).then(function(){
+        COURSES = (ROLE==='admin'||!enrolledIds) ? all : all.filter(function(c){ return enrolledIds[c.id]; });
+        afterData();
+      });
     });
+  }).catch(function(){
+    gridEl.innerHTML='<p class="dash-foot" style="color:var(--quiet)">Could not load your courses. Please refresh.</p>';
+    var hs=document.getElementById('heroSub'); if(hs) hs.textContent='Could not load your courses. Please refresh.';
+  });
 })();
 </script>
 </body>

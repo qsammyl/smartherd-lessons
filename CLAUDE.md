@@ -25,6 +25,7 @@ Sam works in hospital IT in Accra, Ghana. He's strong on servers, networking, Li
 - `assets/style.css`: shared styles. Use its classes; don't add per-page CSS.
 - `assets/submit.js` + `assets/supabase-config.js`: the submission boxes (see below).
 - `login.html` + `assets/auth-guard.js`: invite-only sign-in and client-side route protection (see below).
+- `progress.html`: a learner's own "My progress" page. `admin.html`: the super-admin console (users, course assignments, everyone's progress). `db/progress-admin.sql`: the schema for both (see "Progress, roles and the admin console").
 
 **The daily auto-publish task is SmartHerd-only** and unchanged: it still appends to `data/lessons.json` and adds a `lessons/wNN-sN.html` page. New SmartHerd pages must link back to `../lessons.html` (the SmartHerd curriculum), not `../index.html` (which is now the hub).
 
@@ -68,6 +69,19 @@ Every page except `login.html` is a protected page. A protected page must:
 3. Offer a sign-out: a link/button with the `data-signout` attribute (the guard wires it). App pages use the sidebar; lesson pages use the header nav.
 
 `assets/auth-guard.js` redirects to `/login.html` when there is no Supabase session, so new lesson pages are protected automatically once they include it. Gating is a no-op until the anon key is set (see README). This is soft, client-side gating — the static files are still publicly fetchable; note that if truly private content is ever needed. A new SmartHerd lesson page (including auto-generated ones) should copy these three things from `lessons/lesson-01.html`.
+
+`auth-guard.js` also sets up the shared sign-in state every other script uses, so pages don't each make their own client:
+
+- `window.HUB` = `{ configured, client, session, user, profile, role, name }` and `window.HUB_READY`, a Promise that resolves to `window.HUB` after the auth and role check. Page scripts should do `window.HUB_READY.then(function (HUB) { ... })` and reuse `HUB.client` (a supabase-js client) rather than importing supabase-js again.
+- `submit.js` sends each submission as the signed-in user (it reads `HUB.session.access_token`), so the row is stamped with `user_id = auth.uid()`. That attribution is what the dashboard, `progress.html` and `admin.html` read back as progress. Don't revert it to the anon key.
+
+### Progress, roles and the admin console
+
+- **Progress is derived from submissions** (chosen model): a week is "done" once the learner has submitted it. There is no mark-complete button and no progress table. Don't add one; compute from distinct `(course, lesson)` rows in `submissions` for the user.
+- **Roles** live in the `profiles` table: `learner` or `admin`. There is one super admin (Sam). An admin gets `<html class="is-admin">`, which reveals `.admin-only` sidebar links; a page with `<body data-admin>` (only `admin.html`) is bounced for non-admins.
+- **Assignments** live in `enrollments` (`user_id`, `course_id` matching a `catalog.json` course id). Learners see only assigned courses on the dashboard and `progress.html`; the admin assigns them in `admin.html`.
+- The schema + RLS is `db/progress-admin.sql`, applied once in Supabase (see README). All of this degrades gracefully before the migration: queries that error are caught, the dashboard falls back to showing all courses, and the admin console shows a "not set up yet" message. Keep that fallback when editing these pages.
+- Keep `admin.html`/`progress.html` on the shared sidebar markup and the design-system classes in `style.css` (`.prog-row`, `.adm-*`, `.wk`, `.admin-only`). Don't add per-page CSS.
 
 ### Accuracy rules
 
