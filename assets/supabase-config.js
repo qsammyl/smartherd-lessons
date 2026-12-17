@@ -16,6 +16,6 @@
  */
 window.HUB_SUPABASE = {
   url: "https://uceghhgvoxqlubnjdcsi.supabase.co",
-  anonKey: "PASTE_ANON_KEY_HERE",
+  anonKey: "sb_publishable_03ywA3lvhK6kGO8L60TQUQ_237y8HZz",
   table: "submissions"
 };
