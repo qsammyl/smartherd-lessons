@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SmartHerd Learning Path</title>
+<title>CODECRAFT</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -13,18 +14,20 @@
 <div class="appwrap">
 <div class="app">
 
-  <h1 class="vh">SmartHerd Learning Path</h1>
+  <h1 class="vh">CODECRAFT dashboard</h1>
 
   <!-- ===== sidebar ===== -->
   <aside class="sidebar">
-    <div class="logo"><span class="mark">S</span><b>SmartHerd</b></div>
+    <div class="logo"><span class="mark">C</span><b>CODECRAFT</b></div>
     <nav class="nav">
-      <a class="active" href="index.html"><svg class="icn" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg> Home</a>
-      <a href="lessons.html"><svg class="icn" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 9h16"/></svg> Lessons</a>
-      <a href="index.html"><svg class="icn" viewBox="0 0 24 24"><path d="M5 19V9M10 19V5M15 19v-6M20 19v-9"/></svg> Progress</a>
+      <a class="active" href="index.html"><svg class="icn" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Dashboard</a>
+      <a href="index.html#courses"><svg class="icn" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 9h16"/></svg> Courses</a>
+      <a class="soon" href="#"><svg class="icn" viewBox="0 0 24 24"><path d="M5 19V9M10 19V5M15 19v-6M20 19v-9"/></svg> My progress <span class="soon-tag">Soon</span></a>
+      <a class="soon" href="#"><svg class="icn" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5a3 3 0 0 1 0 6"/><path d="M19.5 20a6 6 0 0 0-3.2-5.3"/></svg> Community <span class="soon-tag">Soon</span></a>
+      <a class="soon" href="#"><svg class="icn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2 2M16.4 16.4l2 2M18.4 5.6l-2 2M7.6 16.4l-2 2"/></svg> Settings <span class="soon-tag">Soon</span></a>
     </nav>
     <div class="nav-bottom">
-      <a href="https://claude.ai/artifact/B8A8WRH6DSd8m3Wu7zAoVH"><svg class="icn" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg> Full plan</a>
+      <a href="login.html"><svg class="icn" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg> Sign in</a>
     </div>
   </aside>
 
@@ -32,225 +35,181 @@
   <main class="content">
 
     <div class="topbar">
-      <div class="sec-row"><h2 class="sec">My Lessons</h2><span class="chip" id="enrollChip">&nbsp;</span></div>
+      <div class="sec-row"><h2 class="sec">Dashboard</h2><span class="chip" id="chip">&nbsp;</span></div>
       <div class="topbar-right">
         <div class="search"><svg class="icn" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
-          <input placeholder="Search lessons, parts, terms" aria-label="Search"></div>
+          <input id="q" placeholder="Search courses and subjects" aria-label="Search courses"></div>
         <div class="icons">
-          <button class="iconbtn" aria-label="Notifications"><span class="dot"></span><svg class="icn" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
-          <button class="iconbtn" aria-label="Filter"><svg class="icn" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button>
+          <button class="iconbtn soon" aria-label="Notifications" data-soon-label="Notifications"><span class="dot"></span><svg class="icn" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
         </div>
       </div>
     </div>
 
-    <div class="dash-top">
-
-      <!-- left column -->
-      <section class="area-main">
-
-        <div class="banner">
-          <div><b>Your own learning path</b><p>One cow tracker grows into a whole farm system: sensing, data, AI and robotics.</p></div>
-          <svg width="78" height="44" viewBox="0 0 78 44"><path d="M4 32 C16 32 16 14 28 14 S40 30 52 22 64 8 74 12" fill="none" stroke="var(--hero-ink)" stroke-width="2.4" stroke-linecap="round"/></svg>
-        </div>
-
-        <div id="tracks"></div>
-
-        <div class="block-head">
-          <h3>This week</h3>
-          <div class="tabs"><button class="on">Sessions</button><button>To-do</button><button>Notes</button></div>
-        </div>
-        <div id="thisweek"></div>
-      </section>
-
-      <!-- right column -->
-      <div class="right">
-        <div class="right-mid">
-          <section class="area-cal">
-            <div class="panel">
-              <div class="ph">New Events</div>
-              <div class="cal-head"><span class="m" id="calMonth">&nbsp;</span>
-                <div class="pager"><span>&#8249;</span><span>&#8250;</span></div></div>
-              <table class="cal"><thead><tr><th>SUN</th><th>MON</th><th>TUE</th><th>WED</th><th>THU</th><th>FRI</th><th>SAT</th></tr></thead>
-                <tbody id="calBody"></tbody></table>
-            </div>
-          </section>
-
-          <section class="area-prof">
-            <div class="profile">
-              <div class="photo">S</div>
-              <div class="nm">Sam</div>
-              <div class="ro">Learner &middot; Accra</div>
-              <div class="acts">
-                <span><svg class="icn" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
-                <span><svg class="icn" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3z"/></svg></span>
-                <span><svg class="icn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-              </div>
-              <a class="connect" id="continueBtn" href="index.html"><svg class="icn" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M5 12h14M13 6l6 6-6 6"/></svg> Continue lesson</a>
-            </div>
-          </section>
-        </div>
-
-        <section class="area-succ">
-          <div class="success">
-            <div class="s-head"><b>Your progress</b>
-              <svg class="icn" viewBox="0 0 24 24" style="color:var(--hero-ink)"><path d="M12 3v9l6 4"/><circle cx="12" cy="12" r="9"/></svg></div>
-            <div class="s-grid">
-              <div class="s-panel peach">
-                <div class="big" id="prog1">&nbsp;</div><div class="lab">Weeks on the path</div>
-                <svg class="chart" width="100%" height="46" viewBox="0 0 180 46" preserveAspectRatio="none">
-                  <path d="M2 34 C30 34 34 20 60 24 S104 34 128 18 160 14 178 20" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/></svg>
-              </div>
-              <div class="s-panel lilac">
-                <div class="big" id="prog2">&nbsp;</div><div class="lab">Lessons published</div>
-                <svg class="chart" width="100%" height="46" viewBox="0 0 180 46">
-                  <g fill="var(--ink)" opacity="0.28">
-                    <rect x="6" y="22" width="12" height="24" rx="3"/><rect x="31" y="14" width="12" height="32" rx="3"/>
-                    <rect x="81" y="26" width="12" height="20" rx="3"/><rect x="106" y="20" width="12" height="26" rx="3"/>
-                    <rect x="131" y="30" width="12" height="16" rx="3"/><rect x="156" y="24" width="12" height="22" rx="3"/></g>
-                  <rect x="56" y="6" width="12" height="40" rx="3" fill="var(--ink)"/>
-                </svg>
-              </div>
-            </div>
-            <p class="s-note">Weeks and lesson count are real. The two charts are illustrative placeholders until day-by-day activity is tracked.</p>
-          </div>
-        </section>
+    <section class="hero">
+      <div class="hero-main">
+        <div class="hero-kick">Welcome back</div>
+        <h3 id="heroName">&nbsp;</h3>
+        <p id="heroSub">Loading your courses&hellip;</p>
+        <a class="hero-btn" id="continueBtn" href="#"><svg class="icn" viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#fff"><path d="M5 12h14M13 6l6 6-6 6"/></svg> <span id="continueText">Continue learning</span></a>
       </div>
+      <div class="hero-art">
+        <svg width="120" height="70" viewBox="0 0 120 70" fill="none"><path d="M6 52 C26 52 26 20 46 20 S70 46 92 30 112 14 116 22" stroke="var(--hero-ink)" stroke-width="2.6" stroke-linecap="round"/><circle cx="46" cy="20" r="4" fill="var(--accent)"/><circle cx="92" cy="30" r="4" fill="var(--accent)"/></svg>
+      </div>
+    </section>
 
+    <div class="statrow" id="stats"></div>
+
+    <div class="block-head">
+      <h3 id="courses">Your courses</h3>
+      <div class="tabs" id="filters">
+        <button class="on" data-f="all">All</button>
+        <button data-f="progress">In progress</button>
+        <button data-f="new">Not started</button>
+      </div>
     </div>
+    <div class="hub-grid" id="grid"><noscript><p class="dash-foot">Turn on JavaScript to see your courses.</p></noscript></div>
 
-    <noscript><p class="dash-foot">Turn on JavaScript to see your lessons and progress.</p></noscript>
-    <p class="dash-foot">SmartHerd Learning Path, tutored by Claude. A new session is added each day; every earlier lesson stays as your record.</p>
-
+    <p class="dash-foot">One place for every course. Your progress, lessons and submissions live under each one.</p>
   </main>
 </div>
 </div>
 
+<script src="assets/ui.js" defer></script>
 <script>
 (function(){
-  var FULL_PLAN="https://claude.ai/artifact/B8A8WRH6DSd8m3Wu7zAoVH";
-  var MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
   var G={
     bolt:'<svg class="icn" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
-    chip:'<svg class="icn" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg>',
-    wave:'<svg class="icn" viewBox="0 0 24 24"><path d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/></svg>',
-    shield:'<svg class="icn" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg>',
-    battery:'<svg class="icn" viewBox="0 0 24 24"><rect x="3" y="8" width="16" height="8" rx="2"/><path d="M21 11v2"/><path d="M8 12h4"/></svg>',
-    brain:'<svg class="icn" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5 3 3 0 0 0 2 4 3 3 0 0 0 5 1V4z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 1 5 3 3 0 0 1-2 4 3 3 0 0 1-5 1"/></svg>',
-    gear:'<svg class="icn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2 2M16.4 16.4l2 2M18.4 5.6l-2 2M7.6 16.4l-2 2"/></svg>',
-    plus:'<svg class="icn" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
-    learn:'<svg class="icn" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h6v16H6a2 2 0 0 0-2 2z"/><path d="M20 5a2 2 0 0 0-2-2h-6v16h6a2 2 0 0 1 2 2z"/></svg>',
-    build:'<svg class="icn" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v6l9 4 9-4V7"/></svg>',
-    submit:'<svg class="icn" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>'
+    database:'<svg class="icn" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
+    gear:'<svg class="icn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2 2M16.4 16.4l2 2M18.4 5.6l-2 2M7.6 16.4l-2 2"/></svg>'
   };
-  var PHASE_GLYPH=[G.bolt,G.chip,G.wave,G.shield,G.battery,G.brain,G.gear];
-  var TINTS=["peach","lilac","sage"];
+  var TINTS={peach:'peach',lilac:'lilac',sage:'sage'};
 
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  function clip(s,n){s=String(s||"");return s.length>n?s.slice(0,n-1).replace(/\s\S*$/,"")+"…":s;}
-  function cls(s){return /pass/i.test(s)?'passed':(/wait|submit|review/i.test(s)?'waiting':'new');}
   function weekNum(s){var m=String(s).match(/Lesson\s+(\d+)/i);return m?parseInt(m[1],10):(parseInt(s,10)||1);}
-  function shortPhase(p){return String(p).replace(/^\d+\s*/,"").replace(/\band\b/i,"&");}
 
-  function buildPhases(weeks){
-    var out=[],by={};
-    weeks.forEach(function(w){
-      if(!/^\d/.test(w.phase)) return;            // skip Buffer and Review
-      if(!by[w.phase]){ by[w.phase]={name:w.phase, weeks:[]}; out.push(by[w.phase]); }
-      by[w.phase].weeks.push(w);
-    });
-    out.forEach(function(p){
-      p.first=p.weeks[0].week; p.last=p.weeks[p.weeks.length-1].week; p.count=p.weeks.length;
-    });
-    return out;
+  var COURSES=[], PROG={}, CURF='all', CURQ='';
+  var gridEl, statsEl, chipEl;
+
+  function currentFile(data){
+    var entries=(data&&data.entries)||[];
+    if(!entries.length) return null;
+    var cur=weekNum((data&&data.current&&data.current.title)||'Lesson 1');
+    var e=entries.filter(function(x){return weekNum(x.title)===cur;})[0] || entries[entries.length-1];
+    return e?e.file:null;
   }
 
-  function render(lessons, syl){
-    var weeks=(syl&&syl.weeks)||[];
-    var cur=weekNum((lessons.current&&lessons.current.title)||"Lesson 1");
-    var entries=lessons.entries||[];
-    var curEntry=entries.filter(function(e){return weekNum(e.title)===cur;})[0] || entries[entries.length-1];
-    var curFile=curEntry?curEntry.file:"index.html";
+  function courseCard(course, prog){
+    var total=course.totalWeeks||52;
+    var started=prog.published>0;
+    var pct=started ? Math.max(4, Math.round(prog.cur/total*100)) : 0;
+    var left = started ? ('Week '+prog.cur+' of '+total) : 'Not started';
+    var right = started ? (prog.published+(prog.published===1?' lesson':' lessons')) : (total+' weeks');
+    var tint=TINTS[course.tint]||'sage';
+    var href=course.curriculum||course.home||'index.html';
+    return '<a class="course-card '+tint+(started?'':' soon-course')+'" href="'+esc(href)+'">'+
+      '<div class="cc-top">'+
+        '<div><span class="cc-subject">'+esc(course.subjectShort||course.subject||'')+'</span>'+
+          '<div class="cc-name">'+esc(course.name)+'</div></div>'+
+        '<span class="cc-tile">'+(G[course.glyph]||G.gear)+'</span>'+
+      '</div>'+
+      '<div class="cc-tag">'+esc(course.tagline||'')+'</div>'+
+      '<div class="cc-foot"><div class="cc-bar"><i style="width:'+pct+'%"></i></div>'+
+        '<div class="cc-pct"><span>'+esc(left)+'</span><span>'+esc(right)+'</span></div></div>'+
+    '</a>';
+  }
 
-    // ---- enrolled phases (tracks) ----
-    var phases=buildPhases(weeks);
-    var active=-1;
-    phases.forEach(function(p,i){ if(cur>=p.first && cur<=p.last) active=i; });
-    if(active<0) active=0;
-    var start=Math.min(active, Math.max(0, phases.length-3));
-    var show=phases.slice(start, start+3);
-    var tHtml=show.map(function(p,i){
-      var idx=start+i, isActive=(idx===active), done=p.last<cur;
-      var sub = isActive ? ("Lesson "+cur+" in progress") : (done ? "Completed" : ("Opens Week "+p.first));
-      var doneWeeks=p.weeks.filter(function(w){return w.week<cur;}).length;
-      var pct=Math.round(doneWeeks/p.count*100); if(isActive) pct=Math.max(pct,8); if(done) pct=100;
-      var href = (isActive||done) ? curFile : FULL_PLAN;
-      return '<a class="track '+TINTS[i%3]+(isActive?'':' locked')+'" href="'+esc(href)+'">'+
-        '<div><div class="t-name">'+esc(shortPhase(p.name))+'</div><div class="t-sub">'+esc(sub)+'</div>'+
-        '<div class="t-bar"><i style="width:'+pct+'%"></i></div></div>'+
-        '<span class="tile">'+(PHASE_GLYPH[idx]||G.gear)+'</span></a>';
-    }).join('');
-    tHtml+='<a class="track enroll" href="'+FULL_PLAN+'">'+G.plus+' See all '+phases.length+' phases</a>';
-    document.getElementById('tracks').innerHTML=tHtml;
-    document.getElementById('enrollChip').textContent=phases.length+" phases · Week "+cur+" of 52";
+  function renderGrid(){
+    var list=COURSES.filter(function(c){
+      var prog=PROG[c.id]||{published:0,cur:0}, started=prog.published>0;
+      if(CURF==='progress' && !started) return false;
+      if(CURF==='new' && started) return false;
+      if(CURQ){ var hay=(c.name+' '+(c.tagline||'')+' '+(c.subject||'')).toLowerCase(); if(hay.indexOf(CURQ)<0) return false; }
+      return true;
+    });
+    gridEl.innerHTML = list.length
+      ? list.map(function(c){ return courseCard(c, PROG[c.id]||{published:0,cur:0}); }).join('')
+      : '<p class="dash-foot" style="color:var(--quiet)">No courses match. Try another filter or search.</p>';
+  }
 
-    // ---- this week (sessions from the syllabus week) ----
-    var wk=weeks.filter(function(w){return w.week===cur;})[0];
-    var tw="";
-    if(wk){
-      var rows=[
-        {c:"g", g:G.learn,  t:"Session 1 · Learn",  m:wk.learn},
-        {c:"l", g:G.build,  t:"Session 2 · Build",  m:wk.build},
-        {c:"p", g:G.submit, t:"Session 3 · Submit", m:wk.submit}
-      ];
-      tw=rows.map(function(r){
-        return '<a class="task '+r.c+'" href="'+esc(curFile)+'" style="text-decoration:none;color:inherit">'+
-          '<span class="av">'+r.g+'</span>'+
-          '<div><div class="t-title">'+esc(r.t)+'</div><div class="t-meta"><b>'+esc(shortPhase(wk.phase))+'</b> · '+esc(clip(r.m,58))+'</div></div></a>';
-      }).join('');
+  function animateCount(el, to){
+    var dur=750, t0=null;
+    function step(now){
+      if(t0===null) t0=now;
+      var p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,3);
+      el.textContent=Math.round(to*e);
+      if(p<1) requestAnimationFrame(step);
     }
-    document.getElementById('thisweek').innerHTML=tw;
-
-    // ---- progress + continue ----
-    document.getElementById('prog1').textContent=cur+" / 52";
-    document.getElementById('prog2').textContent=entries.length;
-    document.getElementById('continueBtn').setAttribute('href', curFile);
-
-    // ---- calendar (real current month) ----
-    renderCalendar(entries);
+    requestAnimationFrame(step);
   }
 
-  function renderCalendar(entries){
-    var now=new Date(), y=now.getFullYear(), m=now.getMonth(), today=now.getDate();
-    document.getElementById('calMonth').textContent=(MONTHS[m]+" "+y).toUpperCase();
-    // days in this month that a lesson was published
-    var pubDays={};
-    (entries||[]).forEach(function(e){
-      var mm=String(e.published||"").match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
-      if(mm && MONTHS[m].toLowerCase()===mm[2].toLowerCase() && String(y)===mm[3]) pubDays[parseInt(mm[1],10)]=true;
+  function renderStats(){
+    var totalCourses=COURSES.length, totalCats={}, totalPub=0, inProgress=0;
+    COURSES.forEach(function(c){
+      totalCats[c.subject]=1;
+      var p=PROG[c.id]||{published:0}; totalPub+=p.published; if(p.published>0) inProgress++;
     });
-    var first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate(), prev=new Date(y,m,0).getDate();
-    var cells=[]; for(var i=0;i<first;i++) cells.push({n:prev-first+1+i,mut:true});
-    for(var d=1;d<=days;d++) cells.push({n:d,mut:false});
-    var t=1; while(cells.length%7!==0) cells.push({n:t++,mut:true});
-    var html="";
-    for(var r=0;r<cells.length/7;r++){ html+="<tr>";
-      for(var c=0;c<7;c++){ var cell=cells[r*7+c], k=[];
-        if(cell.mut) k.push("mut");
-        if(!cell.mut && cell.n===today) k.push("today");
-        if(!cell.mut && pubDays[cell.n]) k.push("ring");
-        html+='<td class="'+k.join(' ')+'"><span class="day">'+cell.n+'</span></td>';
-      } html+="</tr>"; }
-    document.getElementById('calBody').innerHTML=html;
-
-    var tabs=document.querySelectorAll('.tabs button');
-    tabs.forEach(function(b){ b.addEventListener('click',function(){ tabs.forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); }); });
+    var cats=Object.keys(totalCats).length;
+    statsEl.innerHTML=
+      '<div class="stat peach"><div class="st-big" data-to="'+totalCourses+'">0</div><div class="st-lab">Courses</div></div>'+
+      '<div class="stat lilac"><div class="st-big" data-to="'+totalPub+'">0</div><div class="st-lab">Lessons published</div></div>'+
+      '<div class="stat sage"><div class="st-big" data-to="'+inProgress+'">0</div><div class="st-lab">In progress</div></div>'+
+      '<div class="stat plain"><div class="st-big" data-to="'+cats+'">0</div><div class="st-lab">Subjects</div></div>';
+    [].forEach.call(statsEl.querySelectorAll('[data-to]'), function(el){ animateCount(el, parseInt(el.getAttribute('data-to'),10)||0); });
   }
 
-  Promise.all([
-    fetch('data/lessons.json',{cache:'no-store'}).then(function(r){return r.json();}),
-    fetch('data/syllabus.json',{cache:'no-store'}).then(function(r){return r.json();})
-  ]).then(function(res){ render(res[0], res[1]); })
-    .catch(function(){ var tw=document.getElementById('thisweek'); if(tw) tw.innerHTML='<p class="t-meta" style="color:var(--quiet)">Could not load your data. Please refresh.</p>'; });
+  function setContinue(){
+    var btn=document.getElementById('continueBtn'), txt=document.getElementById('continueText'), sub=document.getElementById('heroSub');
+    var started=COURSES.filter(function(c){ return (PROG[c.id]||{}).published>0; });
+    if(started.length){
+      var c=started[0], p=PROG[c.id];
+      var file=currentFile(p.data) || c.curriculum;
+      btn.setAttribute('href', file);
+      txt.textContent='Continue '+c.name;
+      sub.textContent='You are on Week '+p.cur+' of '+c.name+'. Jump back in, or browse your other courses below.';
+    } else if(COURSES.length){
+      btn.setAttribute('href', COURSES[0].curriculum||'index.html');
+      txt.textContent='Start '+COURSES[0].name;
+      sub.textContent='Choose a course below and open your first lesson.';
+    }
+  }
+
+  gridEl=document.getElementById('grid');
+  statsEl=document.getElementById('stats');
+  chipEl=document.getElementById('chip');
+
+  document.getElementById('q').addEventListener('input', function(){ CURQ=this.value.trim().toLowerCase(); renderGrid(); });
+  [].forEach.call(document.querySelectorAll('#filters button'), function(b){
+    b.addEventListener('click', function(){
+      [].forEach.call(document.querySelectorAll('#filters button'), function(x){ x.classList.remove('on'); });
+      b.classList.add('on'); CURF=b.getAttribute('data-f'); renderGrid();
+    });
+  });
+
+  fetch('data/catalog.json',{cache:'no-store'})
+    .then(function(r){return r.json();})
+    .then(function(cat){
+      document.title = cat.brand || 'CODECRAFT';
+      var name=(cat.learner&&cat.learner.name)||'';
+      document.getElementById('heroName').textContent = name ? ('Welcome back, '+name) : 'Welcome';
+      (cat.categories||[]).forEach(function(c){
+        (c.courses||[]).forEach(function(x){
+          x.subject=c.name; x.subjectShort=c.short||c.name; COURSES.push(x);
+        });
+      });
+      chipEl.textContent = Object.keys((function(){var s={};COURSES.forEach(function(c){s[c.subject]=1;});return s;})()).length +
+        ' subjects · ' + COURSES.length + (COURSES.length===1?' course':' courses');
+      renderGrid();
+      return Promise.all(COURSES.map(function(c){
+        return fetch(c.lessons,{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+          var entries=d.entries||[];
+          PROG[c.id]={published:entries.length, cur:weekNum((d.current&&d.current.title)||'Lesson 1'), data:d};
+        }).catch(function(){ PROG[c.id]={published:0,cur:0,data:null}; });
+      })).then(function(){ renderStats(); setContinue(); renderGrid(); });
+    })
+    .catch(function(){
+      gridEl.innerHTML='<p class="dash-foot" style="color:var(--quiet)">Could not load your courses. Please refresh.</p>';
+      document.getElementById('heroSub').textContent='Could not load your courses. Please refresh.';
+    });
 })();
 </script>
 </body>

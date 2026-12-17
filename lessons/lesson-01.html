@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson 1: Electricity, parts and your first circuit</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
 <header class="site"><div class="inner">
-<a class="brand" href="../index.html">SmartHerd Learning Path</a>
-<nav><a href="../index.html">All lessons</a><a href="https://claude.ai/artifact/B8A8WRH6DSd8m3Wu7zAoVH">Full plan</a></nav>
+<a class="brand" href="../index.html">CODECRAFT</a>
+<nav><a href="../lessons.html">All lessons</a><a href="../index.html">Dashboard</a></nav>
 </div></header>
 <main class="wrap">
 
@@ -177,6 +178,50 @@
 <ol><li>Brown, black, red</li><li>Yellow, violet, brown</li><li>Orange, orange, brown</li></ol>
 <div class="callout"><strong>How I'll check it:</strong> the link must open and work. Your answers must be right and in your own words. Then I'll ask you to change one thing in your circuit without new instructions, and explain what happens. Pass all three and Lesson 2 starts on this site the next morning.</div>
 
+<p>You can send everything in chat, or fill it in here and press <strong>Submit for review</strong>. Your answers are saved on this device as you type, so you won't lose them.</p>
+
+<section class="submit-box" data-course="smartherd" data-lesson="1" data-title="SmartHerd Lesson 1: Electricity, parts and your first circuit">
+  <h3>Submit your work</h3>
+  <p class="sb-intro">Four parts: your circuit link, the concept questions, the Ohm's law problems, and the resistor readings.</p>
+
+  <div class="sb-field">
+    <label for="sh-name">Your name</label>
+    <input id="sh-name" data-key="name" type="text" autocomplete="name" value="Sam">
+  </div>
+
+  <div class="sb-field">
+    <label for="sh-wokwi">1. Your Wokwi link
+      <span class="hint">The share link for Build 2, the button circuit. Add the Build 3 link too if you did it.</span></label>
+    <input id="sh-wokwi" data-key="wokwi_link" type="url" placeholder="https://wokwi.com/projects/...">
+  </div>
+
+  <div class="sb-field">
+    <label for="sh-concepts">2. Concept questions
+      <span class="hint">In your own words: (1) voltage, current and resistance using the water picture; (2) why the LED stays dark wired backwards; (3) trace the current while the button is pressed, naming every pin from 3V3 to GND; (4) why wiring 3V3 to 1.l and the resistor to 1.r would not work as a switch; (5) which pin is GPIO 2 in Wokwi, and why never use the pin printed D2; (6) what Wokwi showed in Experiment 2 and what real parts would do.</span></label>
+    <textarea id="sh-concepts" data-key="concepts" style="min-height:150px"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sh-ohms">3. Ohm's law problems (show your working)
+      <span class="hint">(1) 9 V across 450 &#937;, current in mA? (2) 15 mA through a 2 V LED from 5 V, what resistor? (3) two 100 &#937; resistors end to end, total? (4) 1 k&#937; instead of 220 &#937; on real hardware: brighter or dimmer, and roughly what current? (5) use Ohm's law to explain an LED on 3V3 with no resistor.</span></label>
+    <textarea id="sh-ohms" data-key="ohms_law" style="min-height:130px"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sh-res">4. Read these resistors (4-band, gold last)
+      <span class="hint">(1) Brown, black, red. (2) Yellow, violet, brown. (3) Orange, orange, brown.</span></label>
+    <textarea id="sh-res" data-key="resistors"></textarea>
+  </div>
+
+  <div class="sb-actions">
+    <button type="button" class="sb-btn" data-sb-submit>Submit for review</button>
+    <button type="button" class="sb-btn ghost" data-sb-copy>Copy my answers</button>
+    <span class="sb-status" data-sb-status></span>
+  </div>
+  <p class="sb-saved" data-sb-saved></p>
+  <p class="sb-note">How it's checked: the link must open and work, and your answers must be right and in your own words. Then I'll ask you to change one thing in your circuit without new instructions and explain what happens. Pass all three and Lesson 2 opens the next morning.</p>
+</section>
+
 <h2 id="words">Word list</h2>
 <table><tr><th>Word</th><th>What it means</th></tr>
 <tr><td>Voltage (V)</td><td>The push that drives current. Measured in volts.</td></tr>
@@ -205,10 +250,12 @@
 <h3>Sources</h3>
 <ul><li>Wokwi parts documentation: <a href="https://docs.wokwi.com/parts/wokwi-led">LED</a>, <a href="https://docs.wokwi.com/parts/wokwi-resistor">resistor</a>, <a href="https://docs.wokwi.com/parts/wokwi-pushbutton">push button</a>, <a href="https://docs.wokwi.com/diagram-format">diagram format</a></li>
 <li>Wokwi behaviour and the ESP32-DevKitC V4 pin list were checked directly in <a href="https://wokwi.com/projects/new/esp32">a new Wokwi ESP32 project</a> on 15 November 2026.</li></ul>
-<p><a href="../index.html">&larr; All lessons</a></p>
+<p><a href="../lessons.html">&larr; All lessons</a></p>
 
 <footer>SmartHerd Learning Path, tutored by Claude. A new session is added each day; every earlier lesson stays here as your record.</footer>
 </main>
 <script src="../assets/lesson.js" defer></script>
+<script src="../assets/supabase-config.js" defer></script>
+<script src="../assets/submit.js" defer></script>
 </body>
 </html>

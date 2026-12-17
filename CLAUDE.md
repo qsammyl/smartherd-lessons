@@ -1,6 +1,15 @@
-# SmartHerd lessons site: how lessons are written
+# CODECRAFT: how the site and lessons are written
 
-This repo is Sam's lesson website, live at https://smartherd-lessons.vercel.app (Vercel project in his Phenix account). Vercel redeploys it on every push to `main`. There is no build step: plain HTML, one shared stylesheet, and a JSON index.
+This repo is Sam's **CODECRAFT** learning hub, live at https://smartherd-lessons.vercel.app (Vercel project in his Phenix account). Vercel redeploys it on every push to `main`. There is no build step: plain HTML, one shared stylesheet, and JSON data files.
+
+## The hub holds several courses
+
+The site is a learning hub for more than one course, grouped by subject:
+
+- **Internet of Things (IoT)** → **SmartHerd** (the original 52-week electronics-to-robotics course).
+- **Databases** → **SQL** (a 12-week beginner course).
+
+`index.html` is the one **central dashboard**. It reads `data/catalog.json` (the subject → course hierarchy) and shows the courses as a grid of cards, each with a progress bar. There are **no per-course dashboards**: clicking a course card opens that course's **curriculum page** (the `lessons.html`-style expandable path), which is the course's home. To add a course, add it under a category in `data/catalog.json` and give it three things: a curriculum page, a `lessons.json` and a `syllabus.json`. Keep each course's data files flat in `data/` (so `vercel.json`'s `/data/*` no-store rule covers them).
 
 ## Who the learner is
 
@@ -8,11 +17,15 @@ Sam works in hospital IT in Accra, Ghana. He's strong on servers, networking, Li
 
 ## Files
 
-- `index.html`: home page. It reads `data/lessons.json` and shows progress plus every published lesson, newest first. Don't hand-edit the lesson list in it.
-- `data/lessons.json`: `current` (what Sam is on now) and `entries` (one per published page, oldest first). Never delete entries.
-- `data/syllabus.json`: the 52-week plan. Each week = one lesson with 3 sessions: S1 Learn, S2 Build, S3 Submit.
-- `lessons/`: one page per session, named `wNN-sN.html` (for example `w02-s1.html`). `lesson-01.html` holds all of Week 1. Never delete or rewrite a past page, except to fix a factual error.
+- `index.html`: the **central dashboard**. Reads `data/catalog.json`, shows the courses as a grid of cards with progress bars. Each card links to that course's curriculum page. Don't hand-edit course data into it.
+- `data/catalog.json`: the subject → course hierarchy that drives the dashboard.
+- **SmartHerd course:** `lessons.html` is its home and curriculum (the 52-week expandable path), reading `data/lessons.json` + `data/syllabus.json`. `data/lessons.json`: `current` (what Sam is on now) and `entries` (one per published page, oldest first); never delete entries. `data/syllabus.json`: the 52-week plan, each week = one lesson with 3 sessions (S1 Learn, S2 Build, S3 Submit).
+- **SQL course:** `sql-lessons.html` is its home and curriculum (12-week path), reading `data/sql-lessons.json` + `data/sql-syllabus.json`. Same JSON shapes as SmartHerd's.
+- `lessons/`: one page per session. SmartHerd pages are `wNN-sN.html` (for example `w02-s1.html`); `lesson-01.html` holds all of Week 1. SQL pages are `sql-lesson-NN.html`. Never delete or rewrite a past page, except to fix a factual error.
 - `assets/style.css`: shared styles. Use its classes; don't add per-page CSS.
+- `assets/submit.js` + `assets/supabase-config.js`: the submission boxes (see below).
+
+**The daily auto-publish task is SmartHerd-only** and unchanged: it still appends to `data/lessons.json` and adds a `lessons/wNN-sN.html` page. New SmartHerd pages must link back to `../lessons.html` (the SmartHerd curriculum), not `../index.html` (which is now the hub).
 
 ## Page structure (copy lesson-01.html)
 
@@ -22,8 +35,8 @@ Each page uses the same `<head>`, header, `<main class="wrap">` and footer as `l
 2. A time estimate, what's needed, and a `.toc` box when there are 3+ sections.
 3. Teaching sections (`<h2>`), each in this order: **drawing first**, then a short plain explanation, then a video.
 4. Session 2 pages: numbered, click-by-click steps with exact pin names, plus a numbered wiring map drawing.
-5. Session 3 pages: what to submit (link or code, own-words questions, practice problems) and how it will be checked.
-6. A word list for new terms, a Sources list, and a link back to `../index.html`.
+5. Session 3 pages: what to submit (link or code, own-words questions, practice problems) and how it will be checked, plus a submission box (see below).
+6. A word list for new terms, a Sources list, and a link back to the course's curriculum page (`../lessons.html` for SmartHerd, `../sql-lessons.html` for SQL).
 
 ### Drawings
 
@@ -35,6 +48,16 @@ Each page uses the same `<head>`, header, `<main class="wrap">` and footer as `l
 ### Videos
 
 Embed with the `.video` block from lesson-01.html: `https://www.youtube-nocookie.com/embed/<id>`, plus a one-line note and an "Open on YouTube" link. Only use a video you found in a search result in this run, with a title matching the topic. Never invent a video ID.
+
+### Submission boxes
+
+Every Session 3 ends with an interactive submission box so the learner can send work from the page itself. Copy the `<section class="submit-box">` from `lessons/sql-lesson-01.html` or `lessons/lesson-01.html` and include both scripts at the end of the page, in this order: `../assets/supabase-config.js` then `../assets/submit.js` (after `lesson.js`).
+
+- Set `data-course` (the course id from `catalog.json`, e.g. `smartherd` or `sql`), `data-lesson` (the week number), and `data-title` on the section.
+- Each field is a `.sb-field` with a `<label>` (put extra guidance in a `<span class="hint">`) wrapping an `input` or `textarea` that carries a `data-key`. A field with `data-key="name"` is treated as the learner's name; every other key is stored as an answer.
+- Keep the two buttons (`data-sb-submit`, `data-sb-copy`), the `data-sb-status` span, and the `data-sb-saved` line.
+
+How it behaves (`assets/submit.js`, framework-free, progressive): typing auto-saves a draft in the browser; "Submit for review" POSTs to Supabase when a key is configured; "Copy my answers" copies a tidy text block. Submissions go to a Supabase project set in `assets/supabase-config.js` (`url`, `anonKey`, `table`). The anon key is safe to ship; server-side Row Level Security (insert-only for `anon`) is what protects the data. Until a real `anonKey` is pasted in, boxes still save locally and offer the copy button, so the site works either way. The `submissions` table and its RLS policy are documented in `README.md`.
 
 ### Accuracy rules
 

@@ -1,0 +1,49 @@
+{
+  "brand": "CODECRAFT",
+  "updated": "17 December 2026",
+  "learner": { "name": "Sam", "role": "Learner · Accra" },
+  "categories": [
+    {
+      "id": "iot",
+      "name": "Internet of Things",
+      "short": "IoT",
+      "blurb": "Sensing, embedded devices, data and automation in the physical world. Start small, build up to a whole system.",
+      "courses": [
+        {
+          "id": "smartherd",
+          "name": "SmartHerd",
+          "tagline": "Electronics to a full smart farm.",
+          "tint": "peach",
+          "glyph": "bolt",
+          "home": "lessons.html",
+          "curriculum": "lessons.html",
+          "lessons": "data/lessons.json",
+          "syllabus": "data/syllabus.json",
+          "totalWeeks": 52,
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "id": "databases",
+      "name": "Databases",
+      "short": "Data",
+      "blurb": "How data is stored, related and asked questions. Begin with SQL, the language almost every database speaks.",
+      "courses": [
+        {
+          "id": "sql",
+          "name": "SQL",
+          "tagline": "Query databases and shape data.",
+          "tint": "lilac",
+          "glyph": "database",
+          "home": "sql-lessons.html",
+          "curriculum": "sql-lessons.html",
+          "lessons": "data/sql-lessons.json",
+          "syllabus": "data/sql-syllabus.json",
+          "totalWeeks": 12,
+          "status": "open"
+        }
+      ]
+    }
+  ]
+}

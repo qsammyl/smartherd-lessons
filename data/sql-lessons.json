@@ -1,0 +1,21 @@
+{
+  "updated": "17 December 2026",
+  "current": {
+    "title": "Lesson 1: What a database is, and your first SELECT",
+    "status": "Waiting for your submission",
+    "next": "Finish Sessions 1 to 3 and send your work in the submission box at the bottom of the lesson. Lesson 2 opens once this one is checked."
+  },
+  "entries": [
+    {
+      "id": "SQL01",
+      "lesson": 1,
+      "session": "1-3",
+      "label": "Week 1, Sessions 1 to 3",
+      "title": "Lesson 1: What a database is, and your first SELECT",
+      "summary": "What a database, table, row and column are, why tables beat spreadsheets, what SQL is, and your first SELECT queries run live in the browser.",
+      "published": "17 December 2026",
+      "file": "lessons/sql-lesson-01.html",
+      "status": "Waiting for your submission"
+    }
+  ]
+}

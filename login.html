@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in &middot; CODECRAFT</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="appwrap auth-wrap">
+  <main class="auth-card">
+    <div class="auth-brand"><span class="mark">C</span> CODECRAFT</div>
+
+    <!-- Sign in (for invited members) -->
+    <div id="loginView">
+      <h1>Welcome back</h1>
+      <p class="auth-sub">Sign in to continue your courses.</p>
+      <p class="auth-note">CODECRAFT is invite-only for now. Use the email and password from your invitation to sign in.</p>
+      <form id="loginForm" novalidate>
+        <div class="auth-field">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
+        </div>
+        <div class="auth-field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" required placeholder="Your password">
+        </div>
+        <button type="submit" class="auth-btn" id="loginBtn">Sign in</button>
+      </form>
+      <p class="auth-foot">No invitation yet? Ask your tutor for an invite &middot; <a href="index.html">Back to site</a></p>
+    </div>
+
+    <!-- Accept invitation / set a new password -->
+    <div id="inviteView" hidden>
+      <h1 id="inviteTitle">Set your password</h1>
+      <p class="auth-sub" id="inviteSub">Welcome to CODECRAFT. Choose a password to finish setting up your account.</p>
+      <form id="inviteForm" novalidate>
+        <div class="auth-field">
+          <label for="newpass">New password</label>
+          <input id="newpass" type="password" autocomplete="new-password" required placeholder="At least 8 characters" minlength="8">
+        </div>
+        <div class="auth-field">
+          <label for="newpass2">Confirm password</label>
+          <input id="newpass2" type="password" autocomplete="new-password" required placeholder="Type it again" minlength="8">
+        </div>
+        <button type="submit" class="auth-btn" id="inviteBtn">Save and continue</button>
+      </form>
+    </div>
+
+    <p class="auth-status" id="status" role="status"></p>
+  </main>
+</div>
+
+<script src="assets/supabase-config.js"></script>
+<script type="module">
+(async function () {
+  const CFG = window.HUB_SUPABASE || {};
+  const configured = CFG.url && CFG.anonKey && CFG.anonKey.indexOf("PASTE_") !== 0;
+
+  const statusEl = document.getElementById("status");
+  const loginView = document.getElementById("loginView");
+  const inviteView = document.getElementById("inviteView");
+  const loginForm = document.getElementById("loginForm");
+  const inviteForm = document.getElementById("inviteForm");
+  const loginBtn = document.getElementById("loginBtn");
+  const inviteBtn = document.getElementById("inviteBtn");
+
+  function setStatus(msg, cls) {
+    statusEl.textContent = msg || "";
+    statusEl.className = "auth-status" + (cls ? " " + cls : "");
+  }
+
+  // Did the member arrive from an invitation or password-reset email?
+  const hashParams = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+  const flow = hashParams.get("type"); // "invite" or "recovery"
+  const hashError = hashParams.get("error_description");
+
+  if (flow === "invite" || flow === "recovery") {
+    loginView.hidden = true;
+    inviteView.hidden = false;
+    if (flow === "recovery") {
+      document.getElementById("inviteTitle").textContent = "Choose a new password";
+      document.getElementById("inviteSub").textContent = "Set a new password for your CODECRAFT account.";
+    }
+  }
+  if (hashError) setStatus(decodeURIComponent(hashError).replace(/\+/g, " ") + " Ask for a fresh invite link.", "err");
+
+  if (!configured) {
+    setStatus("Sign-in isn't switched on yet. The site owner needs to finish the Supabase setup (see README).", "err");
+    [loginBtn, inviteBtn].forEach(function (b) { if (b) b.disabled = true; });
+    return;
+  }
+
+  let sb;
+  try {
+    const mod = await import("https://esm.sh/@supabase/supabase-js@2");
+    sb = mod.createClient(CFG.url, CFG.anonKey);
+  } catch (e) {
+    setStatus("Could not load the sign-in library. Check your connection and refresh.", "err");
+    [loginBtn, inviteBtn].forEach(function (b) { if (b) b.disabled = true; });
+    return;
+  }
+
+  // Already signed in and not completing an invite -> go straight in.
+  if (flow !== "invite" && flow !== "recovery") {
+    try {
+      const { data } = await sb.auth.getSession();
+      if (data && data.session) { location.replace("index.html"); return; }
+    } catch (e) {}
+  }
+
+  loginForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    if (!email || !password) { setStatus("Enter your email and password.", "err"); return; }
+    loginBtn.disabled = true;
+    setStatus("Signing you in…", "busy");
+    const { error } = await sb.auth.signInWithPassword({ email: email, password: password });
+    if (error) {
+      setStatus(error.message || "Could not sign in. Check your details.", "err");
+      loginBtn.disabled = false;
+    } else {
+      setStatus("Signed in. Taking you in…", "ok");
+      location.replace("index.html");
+    }
+  });
+
+  inviteForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const p1 = document.getElementById("newpass").value;
+    const p2 = document.getElementById("newpass2").value;
+    if (p1.length < 8) { setStatus("Use at least 8 characters.", "err"); return; }
+    if (p1 !== p2) { setStatus("The two passwords don't match.", "err"); return; }
+    inviteBtn.disabled = true;
+    setStatus("Saving…", "busy");
+    const { error } = await sb.auth.updateUser({ password: p1 });
+    if (error) {
+      setStatus(error.message || "Could not save. The link may have expired; ask for a fresh invite.", "err");
+      inviteBtn.disabled = false;
+    } else {
+      setStatus("All set. Taking you in…", "ok");
+      setTimeout(function () { location.replace("index.html"); }, 900);
+    }
+  });
+})();
+</script>
+</body>
+</html>

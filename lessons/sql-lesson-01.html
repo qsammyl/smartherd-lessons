@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Lesson 1: What a database is, and your first SELECT</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="inner">
+<a class="brand" href="../index.html">CODECRAFT</a>
+<nav><a href="../sql-lessons.html">All SQL lessons</a><a href="../index.html">Hub</a></nav>
+</div></header>
+<main class="wrap">
+
+<p class="meta">SQL Lesson 1 &middot; Week 1 &middot; Sessions 1 to 3 &middot; Published 17 December 2026</p>
+<h1>What a database is, and your first SELECT</h1>
+<p class="lead">By the end of this lesson you'll run your own queries against a small table of farm animals in your web browser, and you'll be able to say exactly what a database, a table, a row and a column are, and what every part of a <code>SELECT</code> does.</p>
+
+<figure class="hero-fig"><svg viewBox="0 0 760 250" role="img" aria-label="A SELECT asks a table for certain columns and gets back a smaller table" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="26" text-anchor="start" font-size="15" font-weight="600" style="fill:var(--ink)">A query asks a table for what you want, and gets a smaller table back</text>
+<rect x="2" y="42" width="756" height="196" rx="16" style="fill:var(--tint);stroke:var(--grid)" stroke-width="1.25"/>
+<!-- source table -->
+<text x="40" y="74" font-size="12.5" font-weight="600" style="fill:var(--quiet)">animals (the table)</text>
+<g style="fill:var(--card);stroke:var(--edge)" stroke-width="1">
+<rect x="40" y="82" width="250" height="26"/><rect x="40" y="108" width="250" height="24"/><rect x="40" y="132" width="250" height="24"/><rect x="40" y="156" width="250" height="24"/></g>
+<rect x="40" y="82" width="250" height="26" style="fill:var(--accent);fill-opacity:0.16;stroke:var(--edge)" stroke-width="1"/>
+<text x="52" y="99" font-size="12" font-weight="700" style="fill:var(--ink)">name</text><text x="150" y="99" font-size="12" font-weight="700" style="fill:var(--ink)">species</text><text x="240" y="99" font-size="12" font-weight="700" style="fill:var(--ink)">age</text>
+<text x="52" y="125" font-size="12" style="fill:var(--ink)">Asani</text><text x="150" y="125" font-size="12" style="fill:var(--ink)">cow</text><text x="240" y="125" font-size="12" style="fill:var(--ink)">4</text>
+<text x="52" y="149" font-size="12" style="fill:var(--ink)">Kofi</text><text x="150" y="149" font-size="12" style="fill:var(--ink)">goat</text><text x="240" y="149" font-size="12" style="fill:var(--ink)">3</text>
+<text x="52" y="173" font-size="12" style="fill:var(--ink)">Nana</text><text x="150" y="173" font-size="12" style="fill:var(--ink)">sheep</text><text x="240" y="173" font-size="12" style="fill:var(--ink)">5</text>
+<!-- the query -->
+<rect x="318" y="104" width="150" height="56" rx="10" style="fill:var(--bg);stroke:var(--accent)" stroke-width="1.5"/>
+<text x="393" y="128" text-anchor="middle" font-size="12.5" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">SELECT name</text>
+<text x="393" y="146" text-anchor="middle" font-size="12.5" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">FROM animals;</text>
+<path d="M290 130H316" fill="none" style="stroke:var(--accent)" stroke-width="2.5" stroke-linecap="round"/><path d="M308 124l8 6-8 6" fill="none" style="stroke:var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M470 130H496" fill="none" style="stroke:var(--good)" stroke-width="2.5" stroke-linecap="round"/><path d="M488 124l8 6-8 6" fill="none" style="stroke:var(--good)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- result -->
+<text x="520" y="74" font-size="12.5" font-weight="600" style="fill:var(--quiet)">the answer (also a table)</text>
+<g style="fill:var(--card);stroke:var(--edge)" stroke-width="1">
+<rect x="520" y="82" width="150" height="26"/><rect x="520" y="108" width="150" height="24"/><rect x="520" y="132" width="150" height="24"/><rect x="520" y="156" width="150" height="24"/></g>
+<rect x="520" y="82" width="150" height="26" style="fill:var(--good);fill-opacity:0.18;stroke:var(--edge)" stroke-width="1"/>
+<text x="532" y="99" font-size="12" font-weight="700" style="fill:var(--ink)">name</text>
+<text x="532" y="125" font-size="12" style="fill:var(--ink)">Asani</text><text x="532" y="149" font-size="12" style="fill:var(--ink)">Kofi</text><text x="532" y="173" font-size="12" style="fill:var(--ink)">Nana</text>
+<text x="380" y="214" text-anchor="middle" font-size="11.5" style="fill:var(--quiet)">You pick the columns; the database does the work and hands back the result.</text>
+</svg><figcaption>The finished idea from Session 1: a query asks the <code>animals</code> table for the <code>name</code> column, and gets a smaller table back.</figcaption></figure>
+
+<p><strong>Time:</strong> about 3 to 4 hours over 3 sessions. <strong>Cost:</strong> nothing. Everything runs inside a free SQL playground in your web browser, so there is nothing to install.</p>
+<p><strong>How to use this page:</strong> each part has a drawing first, then a short explanation. Look at the drawing, read the words, then do Session 2 by hand. If a word is new, check the word list at the bottom.</p>
+<div class="callout good"><strong>You already have a head start.</strong> You work with the Linux terminal and Python, so the idea of typing a command and getting output back is familiar. SQL is just a different kind of command: you describe the data you want, and the database works out how to get it.</div>
+
+<div class="toc"><strong>On this page</strong><ol>
+<li><a href="#a">Session 1, Part A: What a database is</a></li>
+<li><a href="#b">Part B: Why a table beats a spreadsheet</a></li>
+<li><a href="#c">Part C: What SQL is, and the shape of a SELECT</a></li>
+<li><a href="#s2">Session 2: Run your first queries</a></li>
+<li><a href="#s3">Session 3: Submit for review</a></li>
+<li><a href="#words">Word list</a></li></ol></div>
+
+<h2 id="a">Session 1, Part A: What a database is</h2>
+<p>A <strong>database</strong> is an organised store of data. Almost every app you use, from your bank to a login page, keeps its data in one. The most common kind arranges data into <strong>tables</strong>. A table looks like a grid, and it has three parts worth naming carefully.</p>
+<figure><svg viewBox="0 0 760 300" role="img" aria-label="A table is made of columns, rows and cells" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="26" text-anchor="start" font-size="15" font-weight="600" style="fill:var(--ink)">A table: columns name the facts, rows hold one record each</text>
+<!-- grid -->
+<g style="fill:var(--card);stroke:var(--edge)" stroke-width="1.2">
+<rect x="150" y="60" width="150" height="34"/><rect x="300" y="60" width="150" height="34"/><rect x="450" y="60" width="110" height="34"/>
+<rect x="150" y="94" width="150" height="34"/><rect x="300" y="94" width="150" height="34"/><rect x="450" y="94" width="110" height="34"/>
+<rect x="150" y="128" width="150" height="34"/><rect x="300" y="128" width="150" height="34"/><rect x="450" y="128" width="110" height="34"/>
+<rect x="150" y="162" width="150" height="34"/><rect x="300" y="162" width="150" height="34"/><rect x="450" y="162" width="110" height="34"/></g>
+<!-- header shading -->
+<rect x="150" y="60" width="410" height="34" style="fill:var(--accent);fill-opacity:0.16;stroke:none"/>
+<text x="162" y="82" font-size="13" font-weight="700" style="fill:var(--ink)">name</text><text x="312" y="82" font-size="13" font-weight="700" style="fill:var(--ink)">species</text><text x="462" y="82" font-size="13" font-weight="700" style="fill:var(--ink)">age</text>
+<text x="162" y="116" font-size="13" style="fill:var(--ink)">Asani</text><text x="312" y="116" font-size="13" style="fill:var(--ink)">cow</text><text x="462" y="116" font-size="13" style="fill:var(--ink)">4</text>
+<text x="162" y="150" font-size="13" style="fill:var(--ink)">Kofi</text><text x="312" y="150" font-size="13" style="fill:var(--ink)">goat</text><text x="462" y="150" font-size="13" style="fill:var(--ink)">3</text>
+<text x="162" y="184" font-size="13" style="fill:var(--ink)">Nana</text><text x="312" y="184" font-size="13" style="fill:var(--ink)">sheep</text><text x="462" y="184" font-size="13" style="fill:var(--ink)">5</text>
+<!-- column marker -->
+<path d="M225 60V196" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="225" y="214" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--accent)">one COLUMN</text>
+<text x="225" y="230" text-anchor="middle" font-size="11.5" style="fill:var(--quiet)">the same fact for every row</text>
+<!-- row marker -->
+<path d="M150 145H560" fill="none" style="stroke:var(--good)" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="610" y="143" text-anchor="start" font-size="12.5" font-weight="600" style="fill:var(--good)">one ROW</text>
+<text x="610" y="159" text-anchor="start" font-size="11.5" style="fill:var(--quiet)">one whole record</text>
+<!-- cell marker -->
+<rect x="300" y="128" width="150" height="34" fill="none" style="stroke:var(--red)" stroke-width="2"/>
+<text x="375" y="270" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--red)">one CELL: the goat's species</text>
+<path d="M375 164V256" fill="none" style="stroke:var(--red)" stroke-width="1.5" stroke-dasharray="4 4"/>
+</svg><figcaption>Columns run down and name a fact. Rows run across and hold one record. A cell is where a row and a column meet.</figcaption></figure>
+<ul>
+<li>A <strong>column</strong> holds one kind of fact for everyone, like <code>species</code>. Every row has a value in it. A column has a fixed <em>type</em>, such as text or a number.</li>
+<li>A <strong>row</strong> is one full record: everything the table knows about one animal. Rows are also called <em>records</em>.</li>
+<li>A <strong>cell</strong> is one value: where a single row meets a single column, like the goat's species, <code>goat</code>.</li>
+</ul>
+<p>This table is called <code>animals</code>. A real database holds many tables, each about one kind of thing: one for animals, one for owners, one for vaccinations.</p>
+
+<h2 id="b">Part B: Why a table beats a spreadsheet</h2>
+<p>A spreadsheet looks like a table, so why not just use one? For a few rows, a spreadsheet is fine. A database table adds rules and power that matter the moment the data grows or more than one person touches it.</p>
+<figure><svg viewBox="0 0 760 210" role="img" aria-label="A database table enforces types and relationships a spreadsheet does not" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="26" text-anchor="start" font-size="15" font-weight="600" style="fill:var(--ink)">A table keeps the data clean; a spreadsheet trusts you to</text>
+<rect x="24" y="44" width="340" height="150" rx="12" style="fill:var(--tint);stroke:var(--grid)" stroke-width="1.25"/>
+<text x="44" y="70" font-size="13" font-weight="700" style="fill:var(--ink)">Spreadsheet</text>
+<text x="44" y="96" font-size="12.5" style="fill:var(--quiet)">&#8226; age can hold "four" or be left blank</text>
+<text x="44" y="118" font-size="12.5" style="fill:var(--quiet)">&#8226; a typo makes a new, lonely value</text>
+<text x="44" y="140" font-size="12.5" style="fill:var(--quiet)">&#8226; you scroll and eyeball to find rows</text>
+<text x="44" y="162" font-size="12.5" style="fill:var(--quiet)">&#8226; two people editing can clash</text>
+<rect x="396" y="44" width="340" height="150" rx="12" style="fill:var(--accent);fill-opacity:0.1;stroke:var(--accent)" stroke-width="1.25"/>
+<text x="416" y="70" font-size="13" font-weight="700" style="fill:var(--ink)">Database table</text>
+<text x="416" y="96" font-size="12.5" style="fill:var(--ink)">&#8226; age must be a number, by rule</text>
+<text x="416" y="118" font-size="12.5" style="fill:var(--ink)">&#8226; rules stop bad or missing values</text>
+<text x="416" y="140" font-size="12.5" style="fill:var(--ink)">&#8226; you ask with SQL and it finds rows fast</text>
+<text x="416" y="162" font-size="12.5" style="fill:var(--ink)">&#8226; many people and apps can share it safely</text>
+</svg><figcaption>The big wins: the database enforces the type of each column, finds rows quickly, and lets many apps share the same data without stepping on each other.</figcaption></figure>
+<p>In short: a spreadsheet trusts you to keep it tidy. A database makes tidiness a rule, and it answers questions with a short written command instead of scrolling. That command is SQL.</p>
+
+<h2 id="c">Part C: What SQL is, and the shape of a SELECT</h2>
+<p><strong>SQL</strong> stands for Structured Query Language. It is the language almost every database speaks. You write a short statement that <em>describes</em> what you want, and the database figures out how to fetch it. The most common statement by far is <code>SELECT</code>, which reads data without changing anything.</p>
+<figure><svg viewBox="0 0 760 210" role="img" aria-label="The shape of a SELECT statement, labelled part by part" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="26" text-anchor="start" font-size="15" font-weight="600" style="fill:var(--ink)">Read a SELECT left to right: what columns, from which table</text>
+<rect x="24" y="52" width="712" height="60" rx="12" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="48" y="90" font-size="22" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">SELECT</text>
+<text x="168" y="90" font-size="22" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">name, age</text>
+<text x="352" y="90" font-size="22" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--good)">FROM</text>
+<text x="440" y="90" font-size="22" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">animals</text>
+<text x="588" y="90" font-size="22" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--quiet)">;</text>
+<path d="M96 116V140H96" fill="none" style="stroke:var(--accent)" stroke-width="1.5"/><text x="96" y="158" text-anchor="middle" font-size="11.5" style="fill:var(--accent)">the command:</text><text x="96" y="173" text-anchor="middle" font-size="11.5" style="fill:var(--accent)">"give me"</text>
+<path d="M215 116V140" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><text x="215" y="158" text-anchor="middle" font-size="11.5" style="fill:var(--quiet)">which columns</text><text x="215" y="173" text-anchor="middle" font-size="11.5" style="fill:var(--quiet)">(* means all)</text>
+<path d="M388 116V140" fill="none" style="stroke:var(--good)" stroke-width="1.5"/><text x="388" y="158" text-anchor="middle" font-size="11.5" style="fill:var(--good)">from where</text>
+<path d="M486 116V140" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><text x="486" y="158" text-anchor="middle" font-size="11.5" style="fill:var(--quiet)">which table</text>
+<path d="M588 116V140" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><text x="600" y="158" text-anchor="start" font-size="11.5" style="fill:var(--quiet)">; ends the</text><text x="600" y="173" text-anchor="start" font-size="11.5" style="fill:var(--quiet)">statement</text>
+</svg><figcaption>Every SELECT in this course is built from these parts. Today you use only the first two: the columns and the table.</figcaption></figure>
+<p>Three small habits worth starting now:</p>
+<ul>
+<li>SQL keywords like <code>SELECT</code> and <code>FROM</code> are not case sensitive, but writing them in capitals makes a query easy to read.</li>
+<li>A statement ends with a semicolon <code>;</code>. With one statement it is optional in most tools, but get into the habit; you need it once you run several at once.</li>
+<li><code>SELECT *</code> means "every column". The <code>*</code> is a star, read as "all".</li>
+</ul>
+
+<h2 id="s2">Session 2: Run your first queries</h2>
+<p>Now you'll do it for real, in a playground that runs entirely inside your browser. Nothing installs and nothing you type leaves your computer. Follow each step in order.</p>
+
+<figure><svg viewBox="0 0 760 170" role="img" aria-label="The three steps: paste the setup, then run SELECT queries, then read the result grid" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="24" text-anchor="start" font-size="15" font-weight="600" style="fill:var(--ink)">The loop you'll repeat: type a query, run it, read the grid</text>
+<rect x="24" y="44" width="210" height="96" rx="12" style="fill:var(--t-lilac,var(--card));stroke:var(--edge)" stroke-width="1.25"/>
+<text x="129" y="74" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--ink)">1. Type SQL</text>
+<text x="129" y="98" text-anchor="middle" font-size="11.5" style="fill:var(--quiet)">in the top editor box</text>
+<text x="129" y="116" text-anchor="middle" font-size="11.5" style="fill:var(--quiet)">SELECT ... FROM ...</text>
+<path d="M240 92H286" fill="none" style="stroke:var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path d="M278 86l8 6-8 6" fill="none" style="stroke:var(--ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="292" y="44" width="180" height="96" rx="12" style="fill:var(--t-sage,var(--card));stroke:var(--edge)" stroke-width="1.25"/>
+<text x="382" y="74" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--ink)">2. Run it</text>
+<text x="382" y="98" text-anchor="middle" font-size="11.5" style="fill:var(--quiet)">press the Run button</text>
+<text x="382" y="116" text-anchor="middle" font-size="11.5" style="fill:var(--quiet)">(or Ctrl+Enter)</text>
+<path d="M478 92H524" fill="none" style="stroke:var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path d="M516 86l8 6-8 6" fill="none" style="stroke:var(--ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="530" y="44" width="206" height="96" rx="12" style="fill:var(--t-peach,var(--card));stroke:var(--edge)" stroke-width="1.25"/>
+<text x="633" y="74" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--ink)">3. Read the grid</text>
+<text x="633" y="98" text-anchor="middle" font-size="11.5" style="fill:var(--quiet)">the answer appears below</text>
+<text x="633" y="116" text-anchor="middle" font-size="11.5" style="fill:var(--quiet)">as its own little table</text>
+</svg><figcaption>Every query in this course follows the same loop: type it, run it, read the result grid.</figcaption></figure>
+
+<ol>
+<li>Open the playground: go to <a href="https://sqlime.org">sqlime.org</a> in a new browser tab. You'll see an editor box at the top and an empty area below it for results. It is already a working SQLite database, empty and waiting.</li>
+<li>Give yourself some data to query. Copy the block below, paste it into the editor box, and run it (the <strong>Run</strong> button, or press <strong>Ctrl+Enter</strong>). This creates the <code>animals</code> table and puts five rows in it. You'll learn these two commands properly in later weeks; for now just paste and run them.
+<pre style="background:var(--card);border:1px solid var(--grid);border-radius:10px;padding:14px 16px;overflow:auto;font-size:14px"><code>CREATE TABLE animals (
+  id       INTEGER PRIMARY KEY,
+  name     TEXT,
+  species  TEXT,
+  age      INTEGER,
+  weight_kg REAL
+);
+
+INSERT INTO animals (name, species, age, weight_kg) VALUES
+  ('Asani', 'cow',   4, 410.5),
+  ('Bisa',  'cow',   2, 295.0),
+  ('Kofi',  'goat',  3,  38.2),
+  ('Lumo',  'goat',  1,  19.6),
+  ('Nana',  'sheep', 5,  54.8);</code></pre>
+It should say the commands ran with no error. Nothing shows in the result grid yet, because you haven't asked for anything back.</li>
+<li>Ask for everything. Clear the editor, type this one line, and run it:
+<pre style="background:var(--card);border:1px solid var(--grid);border-radius:10px;padding:14px 16px;overflow:auto;font-size:14px"><code>SELECT * FROM animals;</code></pre>
+You should see all five rows and every column. The <code>*</code> means "all columns". This is your first real query.</li>
+<li>Ask for just two columns. Run this:
+<pre style="background:var(--card);border:1px solid var(--grid);border-radius:10px;padding:14px 16px;overflow:auto;font-size:14px"><code>SELECT name, species FROM animals;</code></pre>
+Now the result has only two columns, in the order you named them. Swap them to <code>SELECT species, name FROM animals;</code> and notice the columns swap too. <strong>You</strong> choose the columns and their order.</li>
+<li>Rename a column in the output with <code>AS</code>. Run this:
+<pre style="background:var(--card);border:1px solid var(--grid);border-radius:10px;padding:14px 16px;overflow:auto;font-size:14px"><code>SELECT name AS animal, weight_kg AS "weight (kg)" FROM animals;</code></pre>
+The data is the same, but the column headings in the result now read <code>animal</code> and <code>weight (kg)</code>. <code>AS</code> only changes the label on the answer, not the table itself. Quotes are needed around a name that has a space in it.</li>
+<li>Save your work so you can submit it. In Sqlime, use the <strong>Save</strong> option to get a shareable link (it saves to a GitHub gist), or simply copy your queries and their results into a note. You'll need them in Session 3.</li>
+</ol>
+<div class="callout"><strong>If something goes wrong:</strong> read the red error text, it usually names the problem. "no such table: animals" means step 2 didn't run, so run it again first. "no such column" almost always means a spelling slip. Errors are normal and safe here; nothing can break.</div>
+
+<h2 id="s3">Session 3: Submit for review</h2>
+<p>Fill in the boxes below and press <strong>Submit for review</strong>. Your answers are saved on this device as you type, so you won't lose them. Answer in your own words, short and plain is fine, and copied text doesn't count.</p>
+
+<section class="submit-box" data-course="sql" data-lesson="1" data-title="SQL Lesson 1: What a database is, and your first SELECT">
+  <h3>Submit your work</h3>
+  <p class="sb-intro">Three parts: your queries, the concept questions, and the practice problems.</p>
+
+  <div class="sb-field">
+    <label for="sb-name">Your name</label>
+    <input id="sb-name" data-key="name" type="text" autocomplete="name" value="Sam">
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-work">1. Your work from Session 2
+      <span class="hint">Paste your Sqlime share link, or paste the five queries you ran and what each one returned.</span></label>
+    <textarea id="sb-work" data-key="work" placeholder="Sqlime link, or your queries and their results"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-a1">2a. In your own words, what are a table, a row and a column?</label>
+    <textarea id="sb-a1" data-key="tables_rows_cols"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-a2">2b. Give one way a database table protects the data better than a spreadsheet, and why it matters.</label>
+    <textarea id="sb-a2" data-key="table_vs_sheet"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-a3">2c. Explain each part of <code>SELECT name, age FROM animals;</code>
+      <span class="hint">What does SELECT do, what are name and age, what does FROM animals mean, what is the semicolon for?</span></label>
+    <textarea id="sb-a3" data-key="explain_select"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p">3. Practice problems
+      <span class="hint">Write the query for each, run it in Sqlime, and paste the query plus what it returned. (i) Show only the species column for every row. (ii) Show name and age, with age relabelled as "age in years". (iii) Show every column for every animal using the shortest query you can.</span></label>
+    <textarea id="sb-p" data-key="practice" style="min-height:150px"></textarea>
+  </div>
+
+  <div class="sb-actions">
+    <button type="button" class="sb-btn" data-sb-submit>Submit for review</button>
+    <button type="button" class="sb-btn ghost" data-sb-copy>Copy my answers</button>
+    <span class="sb-status" data-sb-status></span>
+  </div>
+  <p class="sb-saved" data-sb-saved></p>
+  <p class="sb-note">How it's checked: your queries must run and return the right columns, and your answers must be right and in your own words. Then I'll ask you to change one small thing in a query and say what you expect before you run it. Pass all three and Lesson 2 opens.</p>
+</section>
+
+<h2 id="words">Word list</h2>
+<table><tr><th>Word</th><th>What it means</th></tr>
+<tr><td>Database</td><td>An organised store of data that apps and people can read and change safely.</td></tr>
+<tr><td>Table</td><td>Data arranged as a grid of rows and columns, all about one kind of thing.</td></tr>
+<tr><td>Column</td><td>One named fact held for every row, with a fixed type such as text or a number. Also called a field.</td></tr>
+<tr><td>Row</td><td>One full record in a table. Also called a record.</td></tr>
+<tr><td>Cell</td><td>One value, where a single row meets a single column.</td></tr>
+<tr><td>Type</td><td>The kind of value a column holds: TEXT for words, INTEGER for whole numbers, REAL for numbers with a decimal point.</td></tr>
+<tr><td>SQL</td><td>Structured Query Language: the language used to ask databases questions and to change their data.</td></tr>
+<tr><td>Query</td><td>A statement that asks the database for data, such as a SELECT.</td></tr>
+<tr><td>SELECT</td><td>The SQL statement that reads and returns data without changing it.</td></tr>
+<tr><td>FROM</td><td>The part of a SELECT that names which table to read from.</td></tr>
+<tr><td>*</td><td>A star meaning "all columns" in a SELECT.</td></tr>
+<tr><td>AS</td><td>Gives a column a different heading in the result. It is called an alias.</td></tr>
+<tr><td>SQLite</td><td>A small, free database engine. Sqlime runs it inside your browser.</td></tr>
+<tr><td>Statement</td><td>One complete SQL command, usually ended with a semicolon.</td></tr></table>
+
+<h3>Sources</h3>
+<ul>
+<li>SQL SELECT syntax, SQLite documentation: <a href="https://www.sqlite.org/lang_select.html">The SELECT statement</a> and <a href="https://www.sqlite.org/datatype3.html">datatypes in SQLite</a>.</li>
+<li>Sqlime, the in-browser SQLite playground used in Session 2: <a href="https://sqlime.org">sqlime.org</a>. It runs SQLite compiled to WebAssembly entirely in your browser, so your data stays on your machine (<a href="https://antonz.org/sqlite-playground/">how it works</a>).</li>
+</ul>
+<p><a href="../sql-lessons.html">&larr; All SQL lessons</a></p>
+
+<footer>SQL, part of the Databases subject on CODECRAFT. Finish the three sessions, submit above, and Lesson 2 opens once this one is checked.</footer>
+</main>
+<script src="../assets/lesson.js" defer></script>
+<script src="../assets/supabase-config.js" defer></script>
+<script src="../assets/submit.js" defer></script>
+</body>
+</html>
