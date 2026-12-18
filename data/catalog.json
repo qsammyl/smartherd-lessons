@@ -20,6 +20,7 @@
           "lessons": "data/lessons.json",
           "syllabus": "data/syllabus.json",
           "totalWeeks": 52,
+          "reviews": true,
           "status": "open"
         }
       ]
