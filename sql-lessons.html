@@ -55,6 +55,7 @@
 
 <script src="assets/supabase-config.js"></script>
 <script src="assets/auth-guard.js" defer></script>
+<script src="assets/results.js" defer></script>
 <script src="assets/ui.js" defer></script>
 <script type="module">
 (function(){
@@ -71,7 +72,7 @@
   function cls(s){return /pass/i.test(s)?'passed':(/wait|submit|review/i.test(s)?'waiting':'new');}
   function pad(n){return (n<10?'0':'')+n;}
 
-  // CUR = newest published week. DONE = weeks the signed-in learner has submitted.
+  // CUR = newest published week. DONE = the signed-in learner's result per submitted week (see results.js).
   var CUR=1, PHASES=[], ENTRY={}, DONE={};
 
   function buildPhases(weeks){
@@ -87,12 +88,14 @@
 
   function weekState(w){
     var e=ENTRY[w.week];
-    var base = DONE[w.week] ? 'passed' : (e ? 'new' : 'soon');
+    var d=DONE[w.week];
+    var base = d ? (d.state==='needs_corrections'?'waiting':'passed') : (e ? 'new' : 'soon');
     return {base:base, link:e?e.file:null, now:(w.week===CUR)};
   }
   function dotIcon(base){ return base==='passed'?I.check : (base==='soon'?I.lock : I.play); }
   function rightLabel(base,w){
-    if(base==='passed') return 'Submitted';
+    var d=DONE[w.week];
+    if(d) return d.last ? (d.state==='waiting'?'Waiting for review':window.HUB_RESULTS.LABEL[d.state]+' · '+window.HUB_RESULTS.pct(d.last)+'%') : 'Submitted';
     if(base==='new') return w.week===CUR ? 'Newest' : 'Open';
     return 'Week '+w.week;
   }
@@ -150,10 +153,9 @@
   // Each learner sees their own progress, read from their submissions.
   function loadDone(HUB){
     if(!HUB || !HUB.client || !HUB.user) return;
-    var table=(window.HUB_SUPABASE&&window.HUB_SUPABASE.table)||'submissions';
-    return HUB.client.from(table).select('lesson').eq('user_id',HUB.user.id).eq('course','sql').then(function(r){
-      (r.data||[]).forEach(function(x){ DONE[parseInt(x.lesson,10)]=1; });
-    },function(){});
+    return window.HUB_RESULTS.load(HUB,{userId:HUB.user.id,course:'sql'}).then(function(rows){
+      DONE=window.HUB_RESULTS.byCourse(rows).sql||{};
+    });
   }
 
   Promise.all([

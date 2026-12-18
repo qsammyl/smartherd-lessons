@@ -110,3 +110,7 @@ Until the migration is applied, the site degrades gracefully: the dashboard show
 ## SQL Server & Systems Programming course
 
 A daily course in `sql/`, separate from the 12-week SQL course: 120 core days plus an optional 30-day advanced track. `sql/index.html` is its home and reads `data/sqlserver-lessons.json` (progress) and `data/sqlserver-syllabus.json` (the plan). Each day page ends with a form that saves to Supabase like every other course and also opens a pre-filled GitHub issue on this repo, which is where a daily scheduled task marks it and then publishes the next day. Issues on this repo are public, so no passwords or real data.
+
+## Scores and corrections
+
+`db/reviews.sql` adds the `reviews` table. Run it once in the Supabase SQL Editor, after `db/progress-admin.sql`. It holds each reviewed submission's score, status and per-question notes. Learners can read only their own and admins can read all, on **My progress**, in the **Admin console** and at the top of the lesson's submission box. The website can't write to it: the scheduled review task saves reviews. Until the table exists, the site just shows lessons as submitted.

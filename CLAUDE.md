@@ -25,6 +25,7 @@ Sam works in hospital IT in Accra, Ghana. He's strong on servers, networking, Li
 - `lessons/`: one page per session. SmartHerd pages are `wNN-sN.html` (for example `w02-s1.html`); `lesson-01.html` holds all of Week 1. SQL pages are `sql-lesson-NN.html`. Never delete or rewrite a past page, except to fix a factual error.
 - `assets/style.css`: shared styles. Use its classes; don't add per-page CSS.
 - `assets/submit.js` + `assets/supabase-config.js`: the submission boxes (see below).
+- `assets/results.js`: scores, corrections and tries (see "Progress, roles and the admin console"). Load it after `auth-guard.js` and before `submit.js`.
 - `login.html` + `assets/auth-guard.js`: invite-only sign-in and client-side route protection (see below).
 - `progress.html`: a learner's own "My progress" page. `admin.html`: the super-admin console (users, course assignments, everyone's progress). `db/progress-admin.sql`: the schema for both (see "Progress, roles and the admin console").
 
@@ -80,6 +81,7 @@ Every page except `login.html` is a protected page. A protected page must:
 ### Progress, roles and the admin console
 
 - **Progress is derived from submissions** (chosen model): a week is "done" once the learner has submitted it. There is no mark-complete button and no progress table. Don't add one; compute from distinct `(course, lesson)` rows in `submissions` for the user.
+- **Scores, corrections and tries** live in the `reviews` table (`db/reviews.sql`), one row per reviewed submission: `status` (`passed` or `needs_corrections`), `score`, `max_score`, `summary`, and `feedback` (a list of `{q, result, note}`, where `q` is the question exactly as it appears in `payload.answers` and `result` is `right`, `partly` or `wrong`). A retry is a new submission, so tries = number of reviews. Learners read only their own; nothing on the website can write to it. `assets/results.js` (`window.HUB_RESULTS`) does all the working out; use it rather than re-deriving status in a page. Only courses with `"reviews": true` in `catalog.json` are marked this way (currently the 12-week SQL course). Pages fall back to "submitted" if the table isn't there.
 - **Roles** live in the `profiles` table: `learner` or `admin`. There is one super admin (Sam). An admin gets `<html class="is-admin">`, which reveals `.admin-only` sidebar links; a page with `<body data-admin>` (only `admin.html`) is bounced for non-admins.
 - **Assignments** live in `enrollments` (`user_id`, `course_id` matching a `catalog.json` course id). Learners see only assigned courses on the dashboard and `progress.html`; the admin assigns them in `admin.html`.
 - The schema + RLS is `db/progress-admin.sql`, applied once in Supabase (see README). All of this degrades gracefully before the migration: queries that error are caught, the dashboard falls back to showing all courses, and the admin console shows a "not set up yet" message. Keep that fallback when editing these pages.

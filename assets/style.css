@@ -379,6 +379,15 @@ ol.stepper > li.done { color:var(--quiet); }
 .sb-check { margin:8px 0; }
 .sb-check > label { display:flex; gap:10px; align-items:flex-start; font-weight:400; margin:0; }
 .sb-check input { width:auto; flex:0 0 auto; margin:5px 0 0; }
+.sb-field [readonly] { opacity:.75; }
+.sb-review { border:1px solid var(--grid); border-left:4px solid var(--edge); border-radius:var(--radius); padding:12px 14px; margin:0 0 16px; background:var(--bg); }
+.sb-review.passed { border-left-color:var(--good); }
+.sb-review.needs_corrections { border-left-color:var(--warn); }
+.sb-review p { margin:4px 0 0; font-size:15px; }
+/* a note on one answer: submission boxes, My progress and the admin console */
+.fb { border-left:3px solid var(--edge); padding:4px 0 4px 11px; margin:8px 0 0; font-size:14px; line-height:1.5; }
+.fb-right { border-left-color:var(--good); } .fb-partly { border-left-color:var(--warn); } .fb-wrong { border-left-color:var(--red); }
+.fb .fb-mark { font-weight:700; } .fb .fb-q { color:var(--quiet); font-size:13px; }
 
 /* ===================== Dashboard: hero, stats, filters, "soon" menu, toast ===================== */
 .app .hero { background:var(--hero); color:var(--hero-ink); border-radius:var(--radius-md); padding:24px 28px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
@@ -483,6 +492,14 @@ html.auth-pending body { visibility: hidden; }
 .app .prog-weeks { display:flex; flex-wrap:wrap; gap:6px; }
 .app .wk { width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; border:1px solid var(--edge); color:var(--quiet); background:var(--soft); }
 .app .wk.done { background:var(--side); color:var(--side-ink); border-color:var(--side); }
+.app .wk.pass { background:var(--good); border-color:var(--good); color:#fff; }
+.app .wk.fix { border:2px solid var(--warn); color:var(--ink); }
+.app .res-tally { margin:0 0 10px; font-size:13.5px; font-weight:600; color:var(--ink); }
+.app .res { border-top:1px solid var(--edge); margin-top:12px; padding-top:12px; font-size:14px; color:var(--ink); }
+.app details.res summary { cursor:pointer; }
+.app .res .res-state { color:var(--quiet); font-size:13px; }
+.app .res .res-body p { margin:8px 0 0; max-width:72ch; }
+.app .res .u-role { font-size:9.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; padding:3px 8px; border-radius:999px; background:color-mix(in srgb,var(--warn) 22%, transparent); }
 .app .prog-empty { color:var(--quiet); font-size:13px; }
 
 /* Admin: user list + assignment editor. */

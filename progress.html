@@ -36,7 +36,7 @@
     <div class="topbar">
       <div class="sec-row"><h2 class="sec">My progress</h2><span class="chip" id="chip">&nbsp;</span></div>
     </div>
-    <p class="page-intro" id="intro">A week counts as done once you submit it from the lesson page. Keep submitting to fill the bars.</p>
+    <p class="page-intro" id="intro">The bars fill up as you submit. Once a lesson has been reviewed, your score and corrections show here too.</p>
     <div class="prog-list" id="plist"></div>
   </main>
 </div>
@@ -44,23 +44,11 @@
 
 <script src="assets/supabase-config.js"></script>
 <script src="assets/auth-guard.js" defer></script>
+<script src="assets/results.js" defer></script>
 <script type="module">
 (function(){
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   var listEl=document.getElementById('plist'), chipEl=document.getElementById('chip'), introEl=document.getElementById('intro');
-
-  function row(course, weeks){
-    var total=course.totalWeeks||52;
-    var done=0, chips=[];
-    for(var n=1;n<=total;n++){ var d=!!weeks[String(n)]; if(d) done++; chips.push('<span class="wk'+(d?' done':'')+'">'+n+'</span>'); }
-    var pct= total ? Math.round(done/total*100) : 0;
-    var href=course.curriculum||course.home||'index.html';
-    return '<div class="prog-row">'+
-      '<div class="pr-head"><div class="pr-name"><a href="'+esc(href)+'">'+esc(course.name)+'</a></div>'+
-      '<div class="pr-count">'+done+' of '+total+' '+(course.unit||'week')+'s · '+pct+'%</div></div>'+
-      '<div class="pr-bar"><i style="width:'+pct+'%"></i></div>'+
-      '<div class="prog-weeks">'+chips.join('')+'</div></div>';
-  }
 
   function render(courses, byCourse){
     if(!courses.length){
@@ -69,7 +57,7 @@
       return;
     }
     chipEl.textContent=courses.length+(courses.length===1?' course':' courses');
-    listEl.innerHTML=courses.map(function(c){ return row(c, byCourse[c.id]||{}); }).join('');
+    listEl.innerHTML=courses.map(function(c){ return window.HUB_RESULTS.courseHtml(c, byCourse[c.id], {href:c.curriculum||c.home||'index.html'}); }).join('');
   }
 
   (window.HUB_READY || Promise.resolve(window.HUB||{})).then(function(HUB){
@@ -83,7 +71,6 @@
         render(all, {});
         return;
       }
-      var TABLE=(window.HUB_SUPABASE&&window.HUB_SUPABASE.table)||'submissions';
       var enrolledIds=null, byCourse={};
       var jobs=[];
       if(ROLE!=='admin'){
@@ -92,10 +79,9 @@
           enrolledIds={}; r.data.forEach(function(e){ enrolledIds[e.course_id]=1; });
         },function(){ enrolledIds=null; }));
       }
-      jobs.push(client.from(TABLE).select('course,lesson').eq('user_id',HUB.user.id).then(function(r){
-        if(r.error||!r.data) return;
-        r.data.forEach(function(x){ var c=x.course; if(!c) return; (byCourse[c]=byCourse[c]||{})[String(x.lesson)]=1; });
-      },function(){}));
+      jobs.push(window.HUB_RESULTS.load(HUB,{userId:HUB.user.id}).then(function(rows){
+        byCourse=window.HUB_RESULTS.byCourse(rows);
+      }));
       return Promise.all(jobs).then(function(){
         var courses = (ROLE==='admin'||!enrolledIds) ? all : all.filter(function(c){ return enrolledIds[c.id]; });
         if(ROLE==='admin') introEl.textContent='You are an admin. This shows your own submissions; use the Admin console to see everyone.';

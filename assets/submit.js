@@ -231,6 +231,63 @@
     else if (rec.savedAt) savedEl.textContent = "Draft saved on this device, " + niceTime(rec.savedAt) + ".";
   }
 
+  // Shows the learner's latest review at the top of the box and a note under
+  // each question. Answers already marked right are locked, so a retry only
+  // needs the rest. Needs results.js on the page; without it nothing changes.
+  function showReview(box) {
+    var R = window.HUB_RESULTS;
+    if (!R || !window.HUB_READY) return Promise.resolve();
+    var course = box.getAttribute("data-course"), lesson = box.getAttribute("data-lesson");
+    return window.HUB_READY.then(function (HUB) {
+      if (!HUB || !HUB.client || !HUB.user) return;
+      return R.load(HUB, { userId: HUB.user.id, course: course, lesson: lesson, payload: true }).then(function (rows) {
+        var l = (R.byCourse(rows)[course] || {})[String(lesson)];
+        if (!l) return;
+        $all(box, ".sb-review, .fb").forEach(function (n) { n.remove(); });
+
+        // On a new device the box is empty: start from what they last sent.
+        var sent = (l.newest.payload && l.newest.payload.answers) || {};
+        var blank = !filledSomething(box);
+        var notes = {};
+        if (l.last) (l.last.feedback || []).forEach(function (f) { notes[f.q] = f; });
+
+        fieldsOf(box).forEach(function (el) {
+          if (el.getAttribute("data-key") === "name") return;
+          var q = labelFor(el), f = notes[q];
+          var lock = l.state === "passed" || (l.state === "needs_corrections" && f && f.result === "right");
+          if ((blank || lock) && typeof sent[q] === "string") {
+            if (isCheck(el)) el.checked = sent[q] === "yes"; else el.value = sent[q];
+          }
+          if (isCheck(el)) el.disabled = !!lock; else el.readOnly = !!lock;
+          if (f && R.MARK[f.result]) {
+            var d = document.createElement("div");
+            d.className = "fb fb-" + f.result;
+            var m = document.createElement("span");
+            m.className = "fb-mark"; m.textContent = R.MARK[f.result];
+            d.appendChild(m);
+            if (f.note) d.appendChild(document.createTextNode(" " + f.note));
+            el.closest(".sb-field").appendChild(d);
+          }
+        });
+
+        var head = R.LABEL[l.state], text = "";
+        if (l.last) head += " · " + R.scoreText(l.last) + " (" + R.pct(l.last) + "%) · " + R.triesText(l.tries);
+        if (l.state === "waiting") text = l.last ? "Your corrections are in. The notes below are from your last try." : "Your answers are in. Your score and corrections will show here once they've been reviewed.";
+        else {
+          text = l.last.summary || "";
+          if (l.state === "needs_corrections") text += (text ? " " : "") + "Fix the answers marked below and submit again. The ones you got right are locked.";
+        }
+        var p = document.createElement("div");
+        p.className = "sb-review " + l.state;
+        var b = document.createElement("b"); b.textContent = head; p.appendChild(b);
+        if (text) { var t = document.createElement("p"); t.textContent = text; p.appendChild(t); }
+        box.insertBefore(p, box.firstChild);
+        var btn = box.querySelector("[data-sb-submit]");
+        if (btn) btn.hidden = l.state === "passed";
+      });
+    }).catch(function () {});
+  }
+
   function wire(box) {
     var rec = loadLocal(box);
     if (rec && rec.values) writeValues(box, rec.values);
@@ -249,6 +306,8 @@
         if (HUB && HUB.name && !nameEl.value.trim()) nameEl.value = HUB.name;
       });
     }
+
+    showReview(box);
 
     var statusEl = box.querySelector("[data-sb-status]");
     var submitBtn = box.querySelector("[data-sb-submit]");
@@ -328,6 +387,7 @@
           saveLocal(box, { submittedAt: new Date().toISOString() });
           showSaved(box);
           setStatus(statusEl, "Submitted. Thank you — it has been received.", "ok");
+          return showReview(box);
         }).catch(function (err) {
           setStatus(statusEl, "Could not send (" + err.message + "). Your work is saved here; try “Copy my answers” to send it in chat.", "err");
         }).then(function () {

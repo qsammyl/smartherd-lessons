@@ -49,17 +49,18 @@
 
 <script src="assets/supabase-config.js"></script>
 <script src="assets/auth-guard.js" defer></script>
+<script src="assets/results.js" defer></script>
 <script type="module">
 (function(){
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   var gridEl=document.getElementById('grid'), usersEl=document.getElementById('users'),
       detailEl=document.getElementById('detail'), chipEl=document.getElementById('chip'), msgEl=document.getElementById('msg');
 
-  var CLIENT=null, TABLE='submissions', ME=null;
+  var CLIENT=null, ME=null;
   var COURSES=[], CMAP={};          // course list + id->course
   var USERS=[];                     // profiles
   var ENR={};                       // userId -> { courseId: enrollmentId }
-  var SUBS={};                      // userId -> { courseId: { weekStr: 1 } }
+  var SUBS={};                      // userId -> { courseId: { lesson: result } } (see results.js)
   var SEL=null, BUSY=false;
 
   function initial(u){ var s=(u.full_name||u.email||'?').trim(); return s ? s[0].toUpperCase() : '?'; }
@@ -81,17 +82,11 @@
 
   function progressBlock(uid){
     var sub=SUBS[uid]||{}, enr=ENR[uid]||{};
-    var ids=Object.keys(enr);
+    // Assigned courses, plus any course they've already submitted work for.
+    var ids=COURSES.map(function(c){return c.id;}).filter(function(id){return enr[id]||sub[id];});
     if(!ids.length) return '<p class="adm-hint">No courses assigned yet. Use the buttons above to assign one.</p>';
     return ids.map(function(cid){
-      var c=CMAP[cid]; if(!c) return '';
-      var total=c.totalWeeks||52, weeks=sub[cid]||{}, done=0, chips=[];
-      for(var n=1;n<=total;n++){ var d=!!weeks[String(n)]; if(d) done++; chips.push('<span class="wk'+(d?' done':'')+'">'+n+'</span>'); }
-      var pct= total ? Math.round(done/total*100) : 0;
-      return '<div class="prog-row"><div class="pr-head"><div class="pr-name">'+esc(c.name)+'</div>'+
-        '<div class="pr-count">'+done+' of '+total+' '+(c.unit||'week')+'s · '+pct+'%</div></div>'+
-        '<div class="pr-bar"><i style="width:'+pct+'%"></i></div>'+
-        '<div class="prog-weeks">'+chips.join('')+'</div></div>';
+      return CMAP[cid] ? window.HUB_RESULTS.courseHtml(CMAP[cid], sub[cid], {admin:true}) : '';
     }).join('');
   }
 
@@ -141,7 +136,6 @@
 
   (window.HUB_READY || Promise.resolve(window.HUB||{})).then(function(HUB){
     CLIENT = HUB && HUB.client; ME = HUB && HUB.user && HUB.user.id;
-    TABLE = (window.HUB_SUPABASE && window.HUB_SUPABASE.table) || 'submissions';
     if(!CLIENT){ showError('Connect Supabase (add the key in assets/supabase-config.js) to use the admin console.'); return; }
 
     return fetch('data/catalog.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(cat){
@@ -150,7 +144,7 @@
       return Promise.all([
         CLIENT.from('profiles').select('id,email,full_name,role'),
         CLIENT.from('enrollments').select('id,user_id,course_id'),
-        CLIENT.from(TABLE).select('user_id,course,lesson')
+        window.HUB_RESULTS.load(HUB)
       ]).then(function(res){
         var pr=res[0], en=res[1], su=res[2];
         if(pr.error){
@@ -159,11 +153,9 @@
         }
         USERS = (pr.data||[]).slice().sort(function(a,b){ return (nameOf(a)).localeCompare(nameOf(b)); });
         (en && en.data || []).forEach(function(e){ (ENR[e.user_id]=ENR[e.user_id]||{})[e.course_id]=e.id; });
-        (su && su.data || []).forEach(function(s){
-          if(!s.user_id || !s.course) return;
-          var m=SUBS[s.user_id]=SUBS[s.user_id]||{};
-          (m[s.course]=m[s.course]||{})[String(s.lesson)]=1;
-        });
+        var rows={};
+        su.forEach(function(s){ if(s.user_id) (rows[s.user_id]=rows[s.user_id]||[]).push(s); });
+        Object.keys(rows).forEach(function(id){ SUBS[id]=window.HUB_RESULTS.byCourse(rows[id]); });
 
         if(!USERS.length){ showError('No learners yet. Invite people from the Supabase dashboard (Authentication → Users → Invite).'); return; }
         SEL = USERS[0].id;
