@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Lesson 2: Asking for just the rows you want with WHERE</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<script>document.documentElement.classList.add('auth-pending');setTimeout(function(){document.documentElement.classList.remove('auth-pending');},6000);</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="inner">
+<a class="brand" href="../index.html">CODECRAFT</a>
+<nav><a href="../sql-lessons.html">All SQL lessons</a><a href="../index.html">Hub</a><a href="../login.html" data-signout>Sign out</a></nav>
+</div></header>
+<main class="wrap">
+
+<p class="meta">SQL Lesson 2 &middot; Week 2 &middot; Sessions 1 to 3 &middot; Published 18 December 2026</p>
+<h1>Asking for just the rows you want: WHERE</h1>
+<p class="lead">Last time you chose which <em>columns</em> to see. Now you'll choose which <em>rows</em>. By the end you can ask a table things like "which goats in Ada haven't been vaccinated?" and get exactly those rows back.</p>
+
+<p><strong>Time:</strong> about 3 to 4 hours over 3 sessions, or less if you've met some of this before. <strong>Cost:</strong> nothing. You only need a web browser.</p>
+<p><strong>How to use this page:</strong> look at each drawing first, then read the words under it. If you already know a part, skip to Session 2 and test yourself.</p>
+
+<div class="toc"><strong>On this page</strong><ol>
+<li><a href="#a">Session 1, Part A: WHERE picks rows</a></li>
+<li><a href="#b">Part B: Comparing numbers and text</a></li>
+<li><a href="#c">Part C: Joining conditions with AND, OR and NOT</a></li>
+<li><a href="#d">Part D: Lists and patterns with IN and LIKE</a></li>
+<li><a href="#e">Part E: When a value is missing (NULL)</a></li>
+<li><a href="#s2">Session 2: Run it yourself</a></li>
+<li><a href="#s3">Session 3: Submit for review</a></li>
+<li><a href="#words">Word list</a></li></ol></div>
+
+<h2 id="a">Session 1, Part A: WHERE picks rows</h2>
+<figure><svg viewBox="0 0 760 276" role="img" aria-label="WHERE tests each row and keeps only those where age is more than 3" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">WHERE tests every row, and only the ones that pass come back</text><text x="30" y="62" font-size="12" font-weight="600" style="fill:var(--quiet)">animals (first five rows)</text><rect x="30" y="72" width="220" height="28" rx="0" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="40" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">name</text>
+<text x="120" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">species</text>
+<text x="200" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">age</text>
+<rect x="30" y="100" width="220" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="40" y="119" font-size="12" style="fill:var(--ink)">Asani</text>
+<text x="120" y="119" font-size="12" style="fill:var(--ink)">cow</text>
+<text x="200" y="119" font-size="12" style="fill:var(--ink)">4</text>
+<rect x="30" y="128" width="220" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="147" font-size="12" style="fill:var(--quiet)">Bisa</text>
+<text x="120" y="147" font-size="12" style="fill:var(--quiet)">cow</text>
+<text x="200" y="147" font-size="12" style="fill:var(--quiet)">2</text>
+<rect x="30" y="156" width="220" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="175" font-size="12" style="fill:var(--quiet)">Kofi</text>
+<text x="120" y="175" font-size="12" style="fill:var(--quiet)">goat</text>
+<text x="200" y="175" font-size="12" style="fill:var(--quiet)">3</text>
+<rect x="30" y="184" width="220" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="203" font-size="12" style="fill:var(--quiet)">Lumo</text>
+<text x="120" y="203" font-size="12" style="fill:var(--quiet)">goat</text>
+<text x="200" y="203" font-size="12" style="fill:var(--quiet)">1</text>
+<rect x="30" y="212" width="220" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="40" y="231" font-size="12" style="fill:var(--ink)">Nana</text>
+<text x="120" y="231" font-size="12" style="fill:var(--ink)">sheep</text>
+<text x="200" y="231" font-size="12" style="fill:var(--ink)">5</text><text x="262" y="119" font-size="12.5" font-weight="700" style="fill:var(--good)">yes</text><text x="262" y="147" font-size="12.5" font-weight="700" style="fill:var(--red)">no</text><text x="262" y="175" font-size="12.5" font-weight="700" style="fill:var(--red)">no</text><text x="262" y="203" font-size="12.5" font-weight="700" style="fill:var(--red)">no</text><text x="262" y="231" font-size="12.5" font-weight="700" style="fill:var(--good)">yes</text><text x="262" y="91" font-size="12" font-weight="600" style="fill:var(--quiet)">pass?</text><rect x="322" y="128" width="170" height="48" rx="8" style="fill:var(--bg);stroke:var(--accent)" stroke-width="1.5"/><text x="407" y="157" font-size="14" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">WHERE age &gt; 3</text><path d="M294 152H312" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M310 146L320 152L310 158z" style="fill:var(--accent)"/><path d="M494 152H518" style="stroke:var(--good)" stroke-width="2.5"/><path d="M516 146L526 152L516 158z" style="fill:var(--good)"/><text x="532" y="90" font-size="12" font-weight="600" style="fill:var(--quiet)">the answer</text><rect x="532" y="100" width="210" height="28" rx="0" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="542" y="119" font-size="12" font-weight="700" style="fill:var(--ink)">name</text>
+<text x="622" y="119" font-size="12" font-weight="700" style="fill:var(--ink)">species</text>
+<text x="702" y="119" font-size="12" font-weight="700" style="fill:var(--ink)">age</text>
+<rect x="532" y="128" width="210" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="542" y="147" font-size="12" style="fill:var(--ink)">Asani</text>
+<text x="622" y="147" font-size="12" style="fill:var(--ink)">cow</text>
+<text x="702" y="147" font-size="12" style="fill:var(--ink)">4</text>
+<rect x="532" y="156" width="210" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="542" y="175" font-size="12" style="fill:var(--ink)">Nana</text>
+<text x="622" y="175" font-size="12" style="fill:var(--ink)">sheep</text>
+<text x="702" y="175" font-size="12" style="fill:var(--ink)">5</text><text x="30" y="264" font-size="12.5" style="fill:var(--quiet)">The table itself doesn't change. WHERE only decides what you're shown.</text>
+</svg><figcaption>The database goes through the table one row at a time and asks the same question of each. Rows that answer yes are in the result.</figcaption></figure>
+<p><code>WHERE</code> goes after <code>FROM</code>, followed by a <strong>condition</strong>: a test that's either true or false for each row.</p>
+<pre><code>SELECT name, species, age   -- which columns
+FROM   animals              -- which table
+WHERE  age &gt; 3;             -- which rows</code></pre>
+<p>The two dashes start a <strong>comment</strong>, a note for people. The database ignores everything after them on that line.</p>
+<p>You can test a column you don't show. <code>SELECT name FROM animals WHERE age &gt; 3;</code> works fine, even though <code>age</code> isn't in the result.</p>
+
+<h2 id="b">Part B: Comparing numbers and text</h2>
+<figure><svg viewBox="0 0 760 296" role="img" aria-label="Number line showing age greater than 3, greater than or equal to 3, and between 2 and 4" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">A filled dot means that number is included</text><text x="24" y="71" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">age &gt; 3</text><path d="M370 66H720" style="stroke:var(--accent)" stroke-width="5" stroke-opacity="0.75"/><circle cx="370" cy="66" r="7" style="fill:var(--bg);stroke:var(--accent)" stroke-width="2.5"/><text x="210" y="92" font-size="12" style="fill:var(--quiet)">3 is left out. 4, 5, 6 and 7 get in.</text><text x="24" y="135" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">age &gt;= 3</text><path d="M370 130H720" style="stroke:var(--accent)" stroke-width="5" stroke-opacity="0.75"/><circle cx="370" cy="130" r="7" style="fill:var(--accent);stroke:var(--accent)" stroke-width="2.5"/><text x="210" y="156" font-size="12" style="fill:var(--quiet)">3 gets in too.</text><text x="24" y="199" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">BETWEEN 2 AND 4</text><path d="M290 194H450" style="stroke:var(--accent)" stroke-width="5" stroke-opacity="0.75"/><circle cx="290" cy="194" r="7" style="fill:var(--accent);stroke:var(--accent)" stroke-width="2.5"/><circle cx="450" cy="194" r="7" style="fill:var(--accent);stroke:var(--accent)" stroke-width="2.5"/><text x="210" y="220" font-size="12" style="fill:var(--quiet)">2, 3 and 4. Both ends count.</text><path d="M190 248H720" style="stroke:var(--edge)" stroke-width="1.5"/><path d="M210 243V253" style="stroke:var(--edge)" stroke-width="1.5"/><text x="210" y="272" font-size="12.5" font-weight="600" text-anchor="middle" style="fill:var(--ink)">1</text><path d="M290 243V253" style="stroke:var(--edge)" stroke-width="1.5"/><text x="290" y="272" font-size="12.5" font-weight="600" text-anchor="middle" style="fill:var(--ink)">2</text><path d="M370 243V253" style="stroke:var(--edge)" stroke-width="1.5"/><text x="370" y="272" font-size="12.5" font-weight="600" text-anchor="middle" style="fill:var(--ink)">3</text><path d="M450 243V253" style="stroke:var(--edge)" stroke-width="1.5"/><text x="450" y="272" font-size="12.5" font-weight="600" text-anchor="middle" style="fill:var(--ink)">4</text><path d="M530 243V253" style="stroke:var(--edge)" stroke-width="1.5"/><text x="530" y="272" font-size="12.5" font-weight="600" text-anchor="middle" style="fill:var(--ink)">5</text><path d="M610 243V253" style="stroke:var(--edge)" stroke-width="1.5"/><text x="610" y="272" font-size="12.5" font-weight="600" text-anchor="middle" style="fill:var(--ink)">6</text><path d="M690 243V253" style="stroke:var(--edge)" stroke-width="1.5"/><text x="690" y="272" font-size="12.5" font-weight="600" text-anchor="middle" style="fill:var(--ink)">7</text><text x="24" y="252" font-size="12.5" font-weight="600" style="fill:var(--quiet)">age in years</text>
+</svg><figcaption>An empty dot means that number is left out. BETWEEN includes both of the numbers you give it.</figcaption></figure>
+<table><tr><th>You write</th><th>It means</th><th>Example</th></tr>
+<tr><td><code>=</code></td><td>is equal to</td><td><code>species = 'goat'</code></td></tr>
+<tr><td><code>&lt;&gt;</code> or <code>!=</code></td><td>is not equal to</td><td><code>species &lt;&gt; 'goat'</code></td></tr>
+<tr><td><code>&lt;</code> and <code>&lt;=</code></td><td>less than, and less than or equal to</td><td><code>age &lt;= 2</code></td></tr>
+<tr><td><code>&gt;</code> and <code>&gt;=</code></td><td>more than, and more than or equal to</td><td><code>weight_kg &gt; 50</code></td></tr>
+<tr><td><code>BETWEEN</code></td><td>in a range, including both ends</td><td><code>age BETWEEN 2 AND 4</code></td></tr></table>
+<p><strong>Text goes in single quotes. Numbers don't.</strong> Write <code>species = 'goat'</code> and <code>age = 3</code>. Without the quotes, the database thinks <code>goat</code> is the name of a column and tells you there's no such column.</p>
+<p>With <code>=</code>, capital letters matter in SQLite: <code>'Goat'</code> is not the same as <code>'goat'</code>.</p>
+<div class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/L9GBpVXq-zc" title="SQL - WHERE Clause - W3Schools.com" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p><strong>SQL: WHERE Clause</strong> (W3Schools.com). The same idea on a different table. <a href="https://www.youtube.com/watch?v=L9GBpVXq-zc">Open on YouTube</a></p></div>
+
+<h2 id="c">Part C: Joining conditions with AND, OR and NOT</h2>
+<figure><svg viewBox="0 0 760 266" role="img" aria-label="AND keeps only the overlap, OR keeps everything in either circle" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">AND needs both to be true. OR needs at least one.</text><defs><clipPath id="c-and"><circle cx="140" cy="140" r="66"/></clipPath></defs><circle cx="220" cy="140" r="66" clip-path="url(#c-and)" style="fill:var(--good)" fill-opacity="0.4"/><circle cx="140" cy="140" r="66" fill="none" style="stroke:var(--edge)" stroke-width="1.5"/><circle cx="220" cy="140" r="66" fill="none" style="stroke:var(--edge)" stroke-width="1.5"/><text x="116" y="145" font-size="12.5" font-weight="600" text-anchor="middle" style="fill:var(--ink)">goats</text><text x="244" y="145" font-size="12.5" font-weight="600" text-anchor="middle" style="fill:var(--ink)">in Ada</text><defs><clipPath id="c-or"><circle cx="520" cy="140" r="66"/></clipPath></defs><g style="fill:var(--good)" opacity="0.4"><circle cx="520" cy="140" r="66"/><circle cx="600" cy="140" r="66"/></g><circle cx="520" cy="140" r="66" fill="none" style="stroke:var(--edge)" stroke-width="1.5"/><circle cx="600" cy="140" r="66" fill="none" style="stroke:var(--edge)" stroke-width="1.5"/><text x="496" y="145" font-size="12.5" font-weight="600" text-anchor="middle" style="fill:var(--ink)">goats</text><text x="624" y="145" font-size="12.5" font-weight="600" text-anchor="middle" style="fill:var(--ink)">in Ada</text><text x="180" y="60" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">species = 'goat' AND village = 'Ada'</text><text x="560" y="60" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">species = 'goat' OR village = 'Ada'</text><text x="180" y="236" font-size="12.5" text-anchor="middle" style="fill:var(--quiet)">Only goats that are also in Ada</text><text x="560" y="236" font-size="12.5" text-anchor="middle" style="fill:var(--quiet)">Every goat, plus everything in Ada</text>
+</svg><figcaption>The shaded part is what you get back. AND shrinks the result. OR grows it.</figcaption></figure>
+<p><code>AND</code> keeps a row only if both conditions are true. <code>OR</code> keeps it if at least one is. <code>NOT</code> flips a condition: <code>NOT species = 'cow'</code> keeps everything that isn't a cow.</p>
+<figure><svg viewBox="0 0 760 250" role="img" aria-label="Without brackets AND is worked out before OR; brackets change what is grouped" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">AND goes first. Brackets let you decide.</text><text x="24" y="62" font-size="12.5" font-weight="600" style="fill:var(--quiet)">Without brackets</text><rect x="206" y="72" width="336" height="36" rx="8" style="fill:var(--warn);stroke:var(--warn)" stroke-width="1.5" fill-opacity="0.16"/><text x="30" y="95" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">species = 'goat' OR </text><text x="216" y="95" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">species = 'sheep' AND village = 'Ada'</text><text x="24" y="132" font-size="12.5" style="fill:var(--ink)">Read as: every goat anywhere, plus the sheep in Ada. That's 5 animals.</text><text x="24" y="172" font-size="12.5" font-weight="600" style="fill:var(--quiet)">With brackets</text><rect x="24" y="182" width="332" height="36" rx="8" style="fill:var(--good);stroke:var(--good)" stroke-width="1.5" fill-opacity="0.16"/><text x="30" y="205" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">(species = 'goat' OR species = 'sheep')</text><text x="366" y="205" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">AND village = 'Ada'</text><text x="24" y="240" font-size="12.5" style="fill:var(--ink)">Read as: goats and sheep, but only the ones in Ada. That's 3 animals.</text>
+</svg><figcaption>Same words, different answer. The shaded part is what gets worked out first.</figcaption></figure>
+<p>This one catches everybody. SQL works out <code>AND</code> before <code>OR</code>, the way maths does multiplication before addition. When you mix the two, <strong>add brackets</strong>. Even when you don't need them, they show the next person what you meant.</p>
+<div class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/IAGGZafRCLM" title="SQL WHERE Clause: AND, OR, NOT, Parentheses, and NULL" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p><strong>SQL WHERE Clause: AND, OR, NOT, Parentheses, and NULL.</strong> Covers this part and Part E. <a href="https://www.youtube.com/watch?v=IAGGZafRCLM">Open on YouTube</a></p></div>
+
+<h2 id="d">Part D: Lists and patterns with IN and LIKE</h2>
+<p><code>IN</code> is a tidy way to write several <code>OR</code>s about the same column. These two do the same job:</p>
+<pre><code>WHERE village = 'Ada' OR village = 'Prampram'
+WHERE village IN ('Ada', 'Prampram')</code></pre>
+<p>Put <code>NOT</code> in front to get everything else: <code>village NOT IN ('Ada', 'Prampram')</code>.</p>
+<figure><svg viewBox="0 0 760 226" role="img" aria-label="Three LIKE patterns and the names each one matches" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">% stands for any number of characters. _ stands for exactly one.</text><rect x="24" y="50" width="228" height="160" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/><text x="138" y="86" font-size="17" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">LIKE 'B%'</text><text x="138" y="112" font-size="13" font-weight="600" text-anchor="middle" style="fill:var(--ink)">starts with B</text><text x="138" y="132" font-size="12" text-anchor="middle" style="fill:var(--quiet)">B, then anything</text><path d="M38 146H238" style="stroke:var(--grid)"/><text x="138" y="168" font-size="12.5" font-weight="600" text-anchor="middle" style="fill:var(--good)">Bisa, Baako, Bella</text><rect x="266" y="50" width="228" height="160" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/><text x="380" y="86" font-size="17" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">LIKE '%a'</text><text x="380" y="112" font-size="13" font-weight="600" text-anchor="middle" style="fill:var(--ink)">ends with a</text><text x="380" y="132" font-size="12" text-anchor="middle" style="fill:var(--quiet)">anything, then a</text><path d="M280 146H480" style="stroke:var(--grid)"/><text x="380" y="168" font-size="12.5" font-weight="600" text-anchor="middle" style="fill:var(--good)">Bisa, Nana, Bella</text><text x="380" y="186" font-size="12.5" font-weight="600" text-anchor="middle" style="fill:var(--good)">Adoma</text><rect x="508" y="50" width="228" height="160" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/><text x="622" y="86" font-size="17" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">LIKE '_i%'</text><text x="622" y="112" font-size="13" font-weight="600" text-anchor="middle" style="fill:var(--ink)">second letter is i</text><text x="622" y="132" font-size="12" text-anchor="middle" style="fill:var(--quiet)">one letter, then i, then anything</text><path d="M522 146H722" style="stroke:var(--grid)"/><text x="622" y="168" font-size="12.5" font-weight="600" text-anchor="middle" style="fill:var(--good)">Bisa, Sisi</text>
+</svg><figcaption>The green names are the ones each pattern matches in this lesson's table.</figcaption></figure>
+<p><code>LIKE</code> checks text against a pattern. The <code>%</code> and <code>_</code> symbols are called <strong>wildcards</strong>, because they stand in for other characters. In SQLite, <code>LIKE</code> ignores the difference between capital and small English letters, so <code>'b%'</code> and <code>'B%'</code> match the same names. Some other databases are stricter.</p>
+
+<h2 id="e">Part E: When a value is missing (NULL)</h2>
+<figure><svg viewBox="0 0 760 236" role="img" aria-label="A comparison with NULL is unknown, so the row is left out" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">Comparing with NULL gives “unknown”, and WHERE drops the row</text><rect x="24" y="56" width="200" height="36" rx="0" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="34" y="75" font-size="12" font-weight="700" style="fill:var(--ink)">name</text>
+<text x="114" y="75" font-size="12" font-weight="700" style="fill:var(--ink)">vaccinated</text>
+<rect x="24" y="92" width="200" height="36" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="34" y="111" font-size="12" style="fill:var(--ink)">Kofi</text>
+<text x="114" y="111" font-size="12" style="fill:var(--ink)">2026-05-02</text>
+<rect x="24" y="128" width="200" height="36" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="34" y="147" font-size="12" style="fill:var(--quiet)">Asani</text>
+<text x="114" y="147" font-size="12" style="fill:var(--quiet)">2026-03-14</text>
+<rect x="24" y="164" width="200" height="36" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="34" y="183" font-size="12" style="fill:var(--quiet)">Bisa</text>
+<text x="114" y="183" font-size="12" style="fill:var(--quiet)">NULL</text><text x="380" y="79" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">vaccinated = '2026-05-02'</text><path d="M234 110H282" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M280 104L290 110L280 116z" style="fill:var(--accent)"/><text x="304" y="115" font-size="13" font-weight="700" style="fill:var(--good)">true</text><text x="420" y="115" font-size="12.5" style="fill:var(--quiet)">Kept</text><path d="M234 146H282" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M280 140L290 146L280 152z" style="fill:var(--accent)"/><text x="304" y="151" font-size="13" font-weight="700" style="fill:var(--red)">false</text><text x="420" y="151" font-size="12.5" style="fill:var(--quiet)">Dropped</text><path d="M234 182H282" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M280 176L290 182L280 188z" style="fill:var(--accent)"/><text x="304" y="187" font-size="13" font-weight="700" style="fill:var(--warn)">unknown</text><text x="420" y="187" font-size="12.5" style="fill:var(--quiet)">Dropped: there's no date to compare</text><text x="24" y="226" font-size="12.5" font-weight="600" style="fill:var(--ink)">To ask “is anything missing here?”, use IS NULL.</text>
+</svg><figcaption>Kofi's date matches. Asani's doesn't. Bisa has no date, so the database can't say either way.</figcaption></figure>
+<p><strong>NULL</strong> means "there's no value here". It isn't zero, and it isn't empty text. It's a gap, like a blank box on a form.</p>
+<p>If you compare anything with a gap, the answer isn't true or false. It's unknown. <code>WHERE</code> only keeps rows where the answer is true, so the row disappears. That's why <code>WHERE vaccinated = NULL</code> finds nothing, even when there are gaps. To look for gaps, use these:</p>
+<pre><code>WHERE vaccinated IS NULL        -- the date is missing
+WHERE vaccinated IS NOT NULL    -- there is a date</code></pre>
+<div class="callout warn"><strong>The sneaky version.</strong> <code>WHERE vaccinated &lt;&gt; '2026-05-02'</code> looks like it means "everyone except that day". It also leaves out every animal with no date, and gives you no warning. If you want those too, add <code>OR vaccinated IS NULL</code>.</div>
+
+<h2 id="s2">Session 2: Run it yourself</h2>
+<p>Do this in <a href="https://sqlime.org">Sqlime</a>, the same playground as last time. Type the queries instead of pasting them. Your fingers learn faster than your eyes.</p>
+<ol>
+<li>Open <a href="https://sqlime.org">sqlime.org</a> in a new tab so you start with an empty database. Paste this in and run it. It makes a bigger <code>animals</code> table, with ten animals, the village each one lives in, and the date it was vaccinated. Some dates are missing on purpose.
+<pre><code>CREATE TABLE animals (
+  id         INTEGER PRIMARY KEY,
+  name       TEXT,
+  species    TEXT,
+  age        INTEGER,
+  weight_kg  REAL,
+  village    TEXT,
+  vaccinated TEXT
+);
+
+INSERT INTO animals (name, species, age, weight_kg, village, vaccinated) VALUES
+  ('Asani', 'cow', 4, 410.5, 'Dodowa', '2026-03-14'),
+  ('Bisa', 'cow', 2, 295.0, 'Prampram', NULL),
+  ('Kofi', 'goat', 3, 38.2, 'Dodowa', '2026-05-02'),
+  ('Lumo', 'goat', 1, 19.6, 'Ada', NULL),
+  ('Nana', 'sheep', 5, 54.8, 'Prampram', '2026-03-14'),
+  ('Baako', 'goat', 6, 41.0, 'Ada', '2026-05-02'),
+  ('Sisi', 'cow', 7, 455.0, 'Dodowa', '2026-01-20'),
+  ('Kunto', 'sheep', 2, 33.5, 'Ada', NULL),
+  ('Bella', 'goat', 2, 27.4, 'Prampram', '2026-05-02'),
+  ('Adoma', 'sheep', 4, 49.9, 'Dodowa', NULL);</code></pre>
+If it says the table already exists, you're in last week's tab. Open a fresh one.</li>
+<li>Find one kind of animal. Run this:
+<pre><code>SELECT name, species FROM animals WHERE species = 'goat';</code></pre>
+<p>You should see 4 rows:</p><table><tr><th>name</th><th>species</th></tr><tr><td>Kofi</td><td>goat</td></tr><tr><td>Lumo</td><td>goat</td></tr><tr><td>Baako</td><td>goat</td></tr><tr><td>Bella</td><td>goat</td></tr></table></li>
+<li>Compare a number. Before you run it, count the animals older than 4 in the data above and see if you're right.
+<pre><code>SELECT name, age FROM animals WHERE age &gt; 4;</code></pre>
+<p>You should see 3 rows:</p><table><tr><th>name</th><th>age</th></tr><tr><td>Nana</td><td>5</td></tr><tr><td>Baako</td><td>6</td></tr><tr><td>Sisi</td><td>7</td></tr></table><p>Now change <code>&gt;</code> to <code>&gt;=</code> and run it again. Two more animals appear, because now 4 counts too.</p></li>
+<li>Use a range:
+<pre><code>SELECT name, weight_kg FROM animals WHERE weight_kg BETWEEN 30 AND 50;</code></pre>
+<p>You should see 4 rows:</p><table><tr><th>name</th><th>weight_kg</th></tr><tr><td>Kofi</td><td>38.2</td></tr><tr><td>Baako</td><td>41</td></tr><tr><td>Kunto</td><td>33.5</td></tr><tr><td>Adoma</td><td>49.9</td></tr></table></li>
+<li>Join two conditions. Both must be true:
+<pre><code>SELECT name, species, village FROM animals WHERE species = 'goat' AND village = 'Ada';</code></pre>
+<p>You should see 2 rows:</p><table><tr><th>name</th><th>species</th><th>village</th></tr><tr><td>Lumo</td><td>goat</td><td>Ada</td></tr><tr><td>Baako</td><td>goat</td><td>Ada</td></tr></table></li>
+<li>Mix AND with OR, using brackets:
+<pre><code>SELECT name, species, village FROM animals
+WHERE (species = 'goat' OR species = 'sheep') AND village = 'Ada';</code></pre>
+<p>You should see 3 rows:</p><table><tr><th>name</th><th>species</th><th>village</th></tr><tr><td>Lumo</td><td>goat</td><td>Ada</td></tr><tr><td>Baako</td><td>goat</td><td>Ada</td></tr><tr><td>Kunto</td><td>sheep</td><td>Ada</td></tr></table><p>Now delete the brackets and run it again. You get 5 rows instead of 3, because goats from everywhere slip in. That's the drawing in Part C, happening for real.</p></li>
+<li>Check against a list:
+<pre><code>SELECT name, village FROM animals WHERE village IN ('Ada', 'Prampram');</code></pre>
+<p>You should see 6 rows:</p><table><tr><th>name</th><th>village</th></tr><tr><td>Bisa</td><td>Prampram</td></tr><tr><td>Lumo</td><td>Ada</td></tr><tr><td>Nana</td><td>Prampram</td></tr><tr><td>Baako</td><td>Ada</td></tr><tr><td>Kunto</td><td>Ada</td></tr><tr><td>Bella</td><td>Prampram</td></tr></table></li>
+<li>Match a pattern:
+<pre><code>SELECT name FROM animals WHERE name LIKE 'B%';</code></pre>
+<p>You should see 3 rows:</p><table><tr><th>name</th></tr><tr><td>Bisa</td></tr><tr><td>Baako</td></tr><tr><td>Bella</td></tr></table></li>
+<li>Try to find a missing date the wrong way:
+<pre><code>SELECT name FROM animals WHERE vaccinated = NULL;</code></pre>
+<p>You should see <strong>no rows at all</strong>.</p><p>No error and no rows. That silence is what makes this mistake hard to spot.</p></li>
+<li>Now ask who <em>does</em> have a date:
+<pre><code>SELECT name, vaccinated FROM animals WHERE vaccinated IS NOT NULL;</code></pre>
+<p>You should see 6 rows:</p><table><tr><th>name</th><th>vaccinated</th></tr><tr><td>Asani</td><td>2026-03-14</td></tr><tr><td>Kofi</td><td>2026-05-02</td></tr><tr><td>Nana</td><td>2026-03-14</td></tr><tr><td>Baako</td><td>2026-05-02</td></tr><tr><td>Sisi</td><td>2026-01-20</td></tr><tr><td>Bella</td><td>2026-05-02</td></tr></table></li>
+</ol>
+<div class="callout"><strong>If something goes wrong:</strong> "no such column: goat" means you forgot the single quotes around a piece of text. "near WHERE: syntax error" usually means <code>WHERE</code> is in the wrong place. The order is always <code>SELECT</code>, then <code>FROM</code>, then <code>WHERE</code>. If you get no rows, check your spelling and capitals.</div>
+
+<h2 id="s3">Session 3: Submit for review</h2>
+<p>All of these use the ten-animal table from Session 2. Work each query out in Sqlime, then paste just the query here, not the results. Your answers are saved on this device as you type.</p>
+
+<section class="submit-box" data-course="sql" data-lesson="2" data-title="SQL Lesson 2: Asking for just the rows you want with WHERE" data-lessons="../data/sql-lessons.json">
+  <h3>Submit your work</h3>
+  <p class="sb-intro">Three quick checks, five queries and two questions in your own words.</p>
+
+  <div class="sb-field">
+    <label for="sb-name">Your name</label>
+    <input id="sb-name" data-key="name" type="text" autocomplete="name">
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-c1">1a. Ages in the table are whole numbers. Which rows does WHERE age &gt; 3 keep?</label>
+    <select id="sb-c1" data-key="c1"><option value="">Choose one</option><option>Animals aged 3 and older</option><option>Animals aged 4 and older</option><option>Animals aged 3 and younger</option><option>Every animal, with the age hidden</option></select>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-c2">1b. What does WHERE vaccinated = NULL give you?</label>
+    <select id="sb-c2" data-key="c2"><option value="">Choose one</option><option>The animals with no vaccination date</option><option>Every animal in the table</option><option>No rows at all</option><option>An error message</option></select>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-c3">1c. Which names does LIKE '%a' match?</label>
+    <select id="sb-c3" data-key="c3"><option value="">Choose one</option><option>Names that start with a</option><option>Names that end with a</option><option>Names with an a anywhere</option><option>Only the name a</option></select>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p1">2a. Show every column for the goats</label>
+    <textarea id="sb-p1" data-key="p1" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p2">2b. Show the name and weight_kg of every animal heavier than 50 kg</label>
+    <textarea id="sb-p2" data-key="p2" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p3">2c. Show the name and species of the cows and sheep that are in Dodowa</label>
+    <textarea id="sb-p3" data-key="p3" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p4">2d. Show the name and age of every animal aged 2 to 4, including 2 and 4</label>
+    <textarea id="sb-p4" data-key="p4" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p5">2e. Show the name and village of every animal with no vaccination date</label>
+    <textarea id="sb-p5" data-key="p5" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-w1">3a. In your own words, why do brackets matter when you mix AND with OR?</label>
+    <textarea id="sb-w1" data-key="w1"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-w2">3b. In your own words, what is NULL, and why can't you find it with an equals sign?</label>
+    <textarea id="sb-w2" data-key="w2"></textarea>
+  </div>
+
+  <div class="sb-actions">
+    <button type="button" class="sb-btn" data-sb-submit>Submit for review</button>
+    <button type="button" class="sb-btn ghost" data-sb-copy>Copy my answers</button>
+    <span class="sb-status" data-sb-status></span>
+  </div>
+  <p class="sb-saved" data-sb-saved></p>
+  <p class="sb-note">How it's checked: multiple choice and queries are marked as soon as you submit. Queries are judged by what they return, so any query that gives the right result counts. Your own-words answers are reviewed separately, usually the next weekday morning. 70% is a pass. If something needs fixing, correct just that part and submit again. There's no limit on tries. <strong>Submitting this lesson opens the next one straight away</strong>, so you never have to wait for your score.</p>
+</section>
+
+<h2 id="words">Word list</h2>
+<table><tr><th>Word</th><th>What it means</th></tr>
+<tr><td>WHERE</td><td>The part of a query that tests each row and keeps the ones that pass.</td></tr>
+<tr><td>Condition</td><td>A test that comes out true, false or unknown for a row, such as age > 3.</td></tr>
+<tr><td>Comparison operator</td><td>A symbol that compares two values: =, &lt;&gt;, &lt;, &lt;=, &gt;, &gt;=.</td></tr>
+<tr><td>String</td><td>A piece of text. In SQL it goes in single quotes, like 'goat'.</td></tr>
+<tr><td>AND</td><td>Joins two conditions. Both must be true.</td></tr>
+<tr><td>OR</td><td>Joins two conditions. At least one must be true.</td></tr>
+<tr><td>NOT</td><td>Flips a condition: true becomes false, and false becomes true.</td></tr>
+<tr><td>IN</td><td>Checks whether a value is in a list.</td></tr>
+<tr><td>BETWEEN</td><td>Checks whether a value is in a range, including both ends.</td></tr>
+<tr><td>LIKE</td><td>Checks whether text matches a pattern.</td></tr>
+<tr><td>Wildcard</td><td>A symbol in a pattern that stands for other characters: % for any number, _ for exactly one.</td></tr>
+<tr><td>NULL</td><td>No value here. Not zero, and not empty text.</td></tr>
+<tr><td>IS NULL</td><td>Checks whether a value is missing.</td></tr></table>
+
+<h3>Sources</h3>
+<ul>
+<li>SQLite documentation: <a href="https://sqlite.org/lang_expr.html">SQL language expressions</a> (comparisons, AND and OR order, BETWEEN, IN, LIKE and NULL) and <a href="https://www.sqlite.org/lang_select.html">the SELECT statement</a>.</li>
+<li>Sqlime, the in-browser SQLite playground: <a href="https://sqlime.org">sqlime.org</a>.</li>
+<li>Every result shown in Session 2 came from running that query in SQLite.</li>
+</ul>
+<p><a href="../sql-lessons.html">&larr; All SQL lessons</a></p>
+
+<footer>SQL, part of the Databases subject on CODECRAFT. Finish the three sessions and submit above to open Lesson 3.</footer>
+</main>
+<script src="../assets/lesson.js" defer></script>
+<script src="../assets/supabase-config.js" defer></script>
+<script src="../assets/auth-guard.js" defer></script>
+<script src="../assets/results.js" defer></script>
+<script src="../assets/submit.js" defer></script>
+</body>
+</html>

@@ -48,7 +48,7 @@
 
     <div class="curric" id="curric"><noscript>Turn on JavaScript to see your curriculum.</noscript></div>
 
-    <p class="dash-foot">Your whole 12-week SQL path. A new lesson opens every Monday. Published weeks stay open, so you can catch up at your own pace.</p>
+    <p class="dash-foot">Your whole 12-week SQL path. Submit a lesson and the next one opens straight away. Go as fast or as slow as you like.</p>
   </main>
 </div>
 </div>
@@ -72,8 +72,11 @@
   function cls(s){return /pass/i.test(s)?'passed':(/wait|submit|review/i.test(s)?'waiting':'new');}
   function pad(n){return (n<10?'0':'')+n;}
 
-  // CUR = newest published week. DONE = the signed-in learner's result per submitted week (see results.js).
-  var CUR=1, PHASES=[], ENTRY={}, DONE={};
+  // CUR = the learner's next week (the first one they haven't submitted). DONE = the signed-in learner's result per submitted week (see results.js).
+  var CUR=1, PHASES=[], ENTRY={}, DONE={}, ADMIN=false;
+
+  // Submitting a week opens the next one. Nobody waits for a date or a score.
+  function isOpen(n){ return !!ENTRY[n] && (ADMIN || n===1 || !!DONE[n-1] || !!DONE[n]); }
 
   function buildPhases(weeks){
     var out=[],by={};
@@ -89,15 +92,15 @@
   function weekState(w){
     var e=ENTRY[w.week];
     var d=DONE[w.week];
-    var base = d ? (d.state==='needs_corrections'?'waiting':'passed') : (e ? 'new' : 'soon');
-    return {base:base, link:e?e.file:null, now:(w.week===CUR)};
+    var base = d ? (d.state==='needs_corrections'?'waiting':'passed') : (isOpen(w.week) ? 'new' : 'soon');
+    return {base:base, link:isOpen(w.week)?e.file:null, now:(w.week===CUR)};
   }
   function dotIcon(base){ return base==='passed'?I.check : (base==='soon'?I.lock : I.play); }
   function rightLabel(base,w){
     var d=DONE[w.week];
     if(d) return d.last ? (d.state==='waiting'?'Waiting for review':window.HUB_RESULTS.LABEL[d.state]+' · '+window.HUB_RESULTS.pct(d.last)+'%') : 'Submitted';
-    if(base==='new') return w.week===CUR ? 'Newest' : 'Open';
-    return 'Week '+w.week;
+    if(base==='new') return w.week===CUR ? 'Up next' : 'Open';
+    return w.week===CUR ? 'Coming soon' : 'Locked';
   }
 
   function weekRow(w){
@@ -153,6 +156,7 @@
   // Each learner sees their own progress, read from their submissions.
   function loadDone(HUB){
     if(!HUB || !HUB.client || !HUB.user) return;
+    ADMIN=HUB.role==='admin';
     return window.HUB_RESULTS.load(HUB,{userId:HUB.user.id,course:'sql'}).then(function(rows){
       DONE=window.HUB_RESULTS.byCourse(rows).sql||{};
     });
@@ -164,14 +168,14 @@
     (window.HUB_READY||Promise.resolve(null)).then(loadDone)
   ]).then(function(res){
     var lessons=res[0], syl=res[1];
-    CUR=weekNum((lessons.current&&lessons.current.title)||'Lesson 1');
+    CUR=1; while(DONE[CUR] && CUR<TOTAL) CUR++;
     (lessons.entries||[]).forEach(function(e){ ENTRY[weekNum(e.title)]=e; });
     PHASES=buildPhases((syl&&syl.weeks)||[]);
 
     var doneCount=Object.keys(DONE).length, pct=Math.max(2,Math.round(doneCount/TOTAL*100));
     var activeName=''; PHASES.forEach(function(p){ if(CUR>=p.first&&CUR<=p.last) activeName=shortPhase(p.name); });
     document.getElementById('summary').innerHTML=
-      '<div><div class="ps-big">Week '+CUR+' / '+TOTAL+'</div><div class="ps-lab">Newest lesson</div></div>'+
+      '<div><div class="ps-big">Week '+CUR+' / '+TOTAL+'</div><div class="ps-lab">You are here</div></div>'+
       '<div class="ps-bar"><i style="width:'+pct+'%"></i></div>'+
       '<div class="ps-note">'+doneCount+' submitted by you · '+(lessons.entries||[]).length+' published · Now in '+esc(activeName||'Foundations')+'</div>';
     document.getElementById('chip').textContent=PHASES.length+' phases · '+(lessons.entries||[]).length+' published';

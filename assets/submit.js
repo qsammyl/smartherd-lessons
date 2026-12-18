@@ -250,15 +250,18 @@
         var blank = !filledSomething(box);
         var notes = {};
         if (l.last) (l.last.feedback || []).forEach(function (f) { notes[f.q] = f; });
+        var checked = (l.check && l.check.feedback) || [];
+        checked.forEach(function (f) { notes[f.q] = f; }); // newer than the last review
 
         fieldsOf(box).forEach(function (el) {
           if (el.getAttribute("data-key") === "name") return;
           var q = labelFor(el), f = notes[q];
-          var lock = l.state === "passed" || (l.state === "needs_corrections" && f && f.result === "right");
+          var lock = typeof sent[q] === "string" &&
+            (l.state === "passed" || (l.state === "needs_corrections" && f && f.result === "right"));
           if ((blank || lock) && typeof sent[q] === "string") {
             if (isCheck(el)) el.checked = sent[q] === "yes"; else el.value = sent[q];
           }
-          if (isCheck(el)) el.disabled = !!lock; else el.readOnly = !!lock;
+          if (isCheck(el) || el.tagName === "SELECT") el.disabled = !!lock; else el.readOnly = !!lock;
           if (f && R.MARK[f.result]) {
             var d = document.createElement("div");
             d.className = "fb fb-" + f.result;
@@ -272,7 +275,12 @@
 
         var head = R.LABEL[l.state], text = "";
         if (l.last) head += " · " + R.scoreText(l.last) + " (" + R.pct(l.last) + "%) · " + R.triesText(l.tries);
-        if (l.state === "waiting") text = l.last ? "Your corrections are in. The notes below are from your last try." : "Your answers are in. Your score and corrections will show here once they've been reviewed.";
+        var toFix = checked.filter(function (f) { return f.result !== "right"; }).length;
+        if (checked.length) {
+          head = R.checkText(l.check);
+          text = (l.check.pending ? "Your own-words answers will be reviewed next, usually the next weekday morning. " : "") +
+            (toFix ? "You can fix the ones marked below and submit again now. That won't count as an extra try." : "Everything checked so far is right.");
+        } else if (l.state === "waiting") text = l.last ? "Your corrections are in. The notes below are from your last try." : "Your answers are in. Your score and corrections will show here once they've been reviewed.";
         else {
           text = l.last.summary || "";
           if (l.state === "needs_corrections") text += (text ? " " : "") + "Fix the answers marked below and submit again. The ones you got right are locked.";
@@ -282,8 +290,44 @@
         var b = document.createElement("b"); b.textContent = head; p.appendChild(b);
         if (text) { var t = document.createElement("p"); t.textContent = text; p.appendChild(t); }
         box.insertBefore(p, box.firstChild);
+        showNext(box, p);
         var btn = box.querySelector("[data-sb-submit]");
         if (btn) btn.hidden = l.state === "passed";
+      });
+    }).catch(function () {});
+  }
+
+  // Submitting a lesson opens the next one. Boxes with data-lessons (the path
+  // to the course's lessons.json) get a link to it.
+  function showNext(box, panel) {
+    var src = box.getAttribute("data-lessons"), next = Number(box.getAttribute("data-lesson")) + 1;
+    if (!src) return;
+    fetch(src, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+      var e = (d.entries || []).filter(function (x) { return Number(x.lesson) === next; })[0];
+      var p = document.createElement("p");
+      if (e) {
+        var a = document.createElement("a");
+        a.href = "../" + e.file; a.textContent = e.title;
+        p.appendChild(document.createTextNode("Next up: ")); p.appendChild(a);
+      } else if (d.total && next > d.total) p.textContent = "That was the last lesson. Well done.";
+      else p.textContent = "Lesson " + next + " is still being written. It'll open on your course page as soon as it's ready.";
+      panel.appendChild(p);
+    }).catch(function () {});
+  }
+
+  // Asks the server to mark what a computer can mark (queries and multiple
+  // choice). If that fails, the submission just waits for the normal review.
+  function instantCheck(box) {
+    if (!window.HUB_RESULTS || !window.HUB_READY) return Promise.resolve();
+    return window.HUB_READY.then(function (HUB) {
+      if (!HUB || !HUB.session) return;
+      return HUB.client.auth.getSession().then(function (r) {
+        var token = ((r && r.data && r.data.session) || HUB.session).access_token;
+        return fetch(CFG.url.replace(/\/$/, "") + "/functions/v1/check-submission", {
+          method: "POST",
+          headers: { "apikey": CFG.anonKey, "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+          body: JSON.stringify({ course: box.getAttribute("data-course"), lesson: box.getAttribute("data-lesson") })
+        });
       });
     }).catch(function () {});
   }
@@ -386,8 +430,13 @@
         sendToSupabase(box).then(function () {
           saveLocal(box, { submittedAt: new Date().toISOString() });
           showSaved(box);
-          setStatus(statusEl, "Submitted. Thank you — it has been received.", "ok");
-          return showReview(box);
+          if (!window.HUB_RESULTS) { setStatus(statusEl, "Submitted. Thank you, it has been received.", "ok"); return; }
+          setStatus(statusEl, "Submitted. Checking your answers…", "busy");
+          return instantCheck(box).then(function () { return showReview(box); }).then(function () {
+            setStatus(statusEl, "Submitted. See the top of this box for how it went.", "ok");
+            var top = box.querySelector(".sb-review");
+            if (top) top.scrollIntoView({ block: "center", behavior: "smooth" });
+          });
         }).catch(function (err) {
           setStatus(statusEl, "Could not send (" + err.message + "). Your work is saved here; try “Copy my answers” to send it in chat.", "err");
         }).then(function () {

@@ -10,7 +10,9 @@
  *   - Tries = number of reviewed submissions. Sending an update before the
  *     last one was reviewed doesn't use up a try.
  *   - Once a lesson is passed it stays passed.
- * If the reviews table isn't there yet, everything falls back to "submitted".
+ *   - Before a person has reviewed the written answers, the instant check
+ *     (the checks table, db/answer-keys.sql) says how the rest went.
+ * If those tables aren't there yet, everything falls back to "submitted".
  */
 (function () {
   "use strict";
@@ -40,12 +42,16 @@
       if (opts.lesson) q = q.eq("lesson", String(opts.lesson));
       return q;
     }
-    return ask(",reviews(status,score,max_score,summary,feedback,reviewed_at)").then(function (r) {
+    var REV = ",reviews(status,score,max_score,summary,feedback,reviewed_at)";
+    return ask(REV + ",checks(feedback,pending)").then(function (r) {
+      return r.error ? ask(REV) : r; // no checks table yet
+    }).then(function (r) {
       if (!r.error && r.data) return r.data;
       return ask("").then(function (p) { return (!p.error && p.data) || []; }); // no reviews table yet
     }).then(function (rows) {
       return rows.map(function (x) {
         x.review = Array.isArray(x.reviews) ? (x.reviews[0] || null) : (x.reviews || null);
+        x.check = Array.isArray(x.checks) ? (x.checks[0] || null) : (x.checks || null);
         return x;
       }).sort(function (a, b) { return String(a.created_at).localeCompare(String(b.created_at)); });
     }).catch(function () { return []; });
@@ -68,6 +74,7 @@
       Object.keys(out[c]).forEach(function (k) {
         var l = out[c][k];
         l.state = l.passed ? "passed" : (l.newest.review ? l.newest.review.status : "waiting");
+        l.check = l.state === "waiting" ? l.newest.check : null;
       });
     });
     return out;
@@ -82,6 +89,12 @@
     });
     if (n) s.average = Math.round(sum / n);
     return s;
+  }
+
+  // "5 of 6 right so far" for a submission that's only been checked instantly.
+  function checkText(check) {
+    var f = check.feedback || [], right = f.filter(function (x) { return x.result === "right"; }).length;
+    return right + " of " + f.length + " right so far";
   }
 
   function feedbackHtml(review) {
@@ -115,14 +128,16 @@
     if (s.waiting && s.average !== null) tally.push(s.waiting + " waiting for review");
     var rows = Object.keys(lessons).sort(function (a, b) { return a - b; }).map(function (k) {
       var l = lessons[k], bits = [stateText(l)];
-      if (l.last) {
+      if (l.check && (l.check.feedback || []).length) bits.push(checkText(l.check));
+      else if (l.last) {
         bits.push(scoreText(l.last) + " (" + pct(l.last) + "%)", triesText(l.tries));
         if (l.tries > 1) bits.push("first score " + scoreText(l.first));
       }
       var flag = opts.admin && l.tries >= 3 && l.state !== "passed" ? ' <span class="u-role">May need help</span>' : "";
       var head = "<b>" + Unit + " " + esc(k) + '</b> <span class="res-state ' + l.state + '">' + esc(bits.join(" · ")) + "</span>" + flag;
-      return l.last
-        ? '<details class="res"><summary>' + head + '</summary><div class="res-body">' + feedbackHtml(l.last) + "</div></details>"
+      var detail = l.check && (l.check.feedback || []).length ? l.check : l.last;
+      return detail
+        ? '<details class="res"><summary>' + head + '</summary><div class="res-body">' + feedbackHtml(detail) + "</div></details>"
         : '<div class="res">' + head + "</div>";
     }).join("");
     return '<div class="prog-row"><div class="pr-head"><div class="pr-name">' +
@@ -134,7 +149,7 @@
   }
 
   window.HUB_RESULTS = {
-    load: load, byCourse: byCourse, stats: stats, feedbackHtml: feedbackHtml, courseHtml: courseHtml,
+    load: load, byCourse: byCourse, stats: stats, feedbackHtml: feedbackHtml, courseHtml: courseHtml, checkText: checkText,
     LABEL: LABEL, MARK: MARK, pct: pct, scoreText: scoreText, triesText: triesText
   };
 })();

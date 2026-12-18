@@ -193,9 +193,9 @@ The data is the same, but the column headings in the result now read <code>anima
 <h2 id="s3">Session 3: Submit for review</h2>
 <p>Fill in the boxes below and press <strong>Submit for review</strong>. Your answers are saved on this device as you type, so you won't lose them. Answer in your own words, short and plain is fine, and copied text doesn't count.</p>
 
-<section class="submit-box" data-course="sql" data-lesson="1" data-title="SQL Lesson 1: What a database is, and your first SELECT">
+<section class="submit-box" data-course="sql" data-lesson="1" data-title="SQL Lesson 1: What a database is, and your first SELECT" data-lessons="../data/sql-lessons.json">
   <h3>Submit your work</h3>
-  <p class="sb-intro">Three parts: your queries, the concept questions, and the practice problems.</p>
+  <p class="sb-intro">Three parts: a query from Session 2, the concept questions, and the practice problems.</p>
 
   <div class="sb-field">
     <label for="sb-name">Your name</label>
@@ -203,9 +203,9 @@ The data is the same, but the column headings in the result now read <code>anima
   </div>
 
   <div class="sb-field">
-    <label for="sb-work">1. Your work from Session 2
-      <span class="hint">Paste your Sqlime share link, or paste the five queries you ran and what each one returned.</span></label>
-    <textarea id="sb-work" data-key="work" placeholder="Sqlime link, or your queries and their results"></textarea>
+    <label for="sb-r1">1. Your renaming query from Session 2
+      <span class="hint">Paste the query from step 5, the one that uses AS twice. Just the query, not the results.</span></label>
+    <textarea id="sb-r1" data-key="r1" class="code"></textarea>
   </div>
 
   <div class="sb-field">
@@ -223,9 +223,21 @@ The data is the same, but the column headings in the result now read <code>anima
   </div>
 
   <div class="sb-field">
-    <label for="sb-p">3. Practice problems
-      <span class="hint">Write the query for each, run it in Sqlime, and paste the query plus what it returned. (i) Show only the species column for every row. (ii) Show name and age, with age relabelled as "age in years". (iii) Show every column for every animal using the shortest query you can.</span></label>
-    <textarea id="sb-p" data-key="practice" style="min-height:150px"></textarea>
+    <label for="sb-p1">3a. Show only the species column for every row
+      <span class="hint">Run it in Sqlime first, then paste just the query.</span></label>
+    <textarea id="sb-p1" data-key="p1" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p2">3b. Show name and age, with age relabelled as "age in years"
+      <span class="hint">The heading should read: age in years</span></label>
+    <textarea id="sb-p2" data-key="p2" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p3">3c. Show every column for every animal, using the shortest query you can
+      <span class="hint">You've already used this one.</span></label>
+    <textarea id="sb-p3" data-key="p3" class="code"></textarea>
   </div>
 
   <div class="sb-actions">
@@ -234,7 +246,7 @@ The data is the same, but the column headings in the result now read <code>anima
     <span class="sb-status" data-sb-status></span>
   </div>
   <p class="sb-saved" data-sb-saved></p>
-  <p class="sb-note">How it's checked: your queries must run and return the right columns, and your answers must be right and in your own words. Your score and a note on each answer will show here and on My progress once it's been reviewed, usually the next weekday morning. 70% is a pass. If something needs fixing, correct just that part and submit again. There's no limit on tries. A new lesson opens every Monday whether or not you've finished this one, so you can catch up at your own pace.</p>
+  <p class="sb-note">How it's checked: your queries are marked as soon as you submit. Queries are judged by what they return, so any query that gives the right result counts. Your own-words answers are reviewed separately, usually the next weekday morning. 70% is a pass. If something needs fixing, correct just that part and submit again. There's no limit on tries. <strong>Submitting this lesson opens the next one straight away</strong>, so you never have to wait for your score.</p>
 </section>
 
 <h2 id="words">Word list</h2>
@@ -261,7 +273,7 @@ The data is the same, but the column headings in the result now read <code>anima
 </ul>
 <p><a href="../sql-lessons.html">&larr; All SQL lessons</a></p>
 
-<footer>SQL, part of the Databases subject on CODECRAFT. Finish the three sessions and submit above. A new lesson opens every Monday.</footer>
+<footer>SQL, part of the Databases subject on CODECRAFT. Finish the three sessions and submit above to open Lesson 2.</footer>
 </main>
 <script src="../assets/lesson.js" defer></script>
 <script src="../assets/supabase-config.js" defer></script>

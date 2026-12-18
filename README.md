@@ -114,3 +114,7 @@ A daily course in `sql/`, separate from the 12-week SQL course: 120 core days pl
 ## Scores and corrections
 
 `db/reviews.sql` adds the `reviews` table. Run it once in the Supabase SQL Editor, after `db/progress-admin.sql`. It holds each reviewed submission's score, status and per-question notes. Learners can read only their own and admins can read all, on **My progress**, in the **Admin console** and at the top of the lesson's submission box. The website can't write to it: the scheduled review task saves reviews. Until the table exists, the site just shows lessons as submitted.
+
+## Instant marking
+
+The `check-submission` Edge Function (`supabase/functions/check-submission/`) marks multiple-choice and query answers as soon as they're submitted. `db/answer-keys.sql` adds the two tables it uses: `answer_keys` (private, readable only by the function and the Supabase dashboard) and `checks` (the instant results, readable by that learner and admins). Run it once, after `db/reviews.sql`, then deploy the function with JWT verification off, because it checks the sign-in itself. Answer keys are never stored in this repo, because the repo is public.

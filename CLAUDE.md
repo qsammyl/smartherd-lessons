@@ -25,6 +25,7 @@ Sam works in hospital IT in Accra, Ghana. He's strong on servers, networking, Li
 - `lessons/`: one page per session. SmartHerd pages are `wNN-sN.html` (for example `w02-s1.html`); `lesson-01.html` holds all of Week 1. SQL pages are `sql-lesson-NN.html`. Never delete or rewrite a past page, except to fix a factual error.
 - `assets/style.css`: shared styles. Use its classes; don't add per-page CSS.
 - `assets/submit.js` + `assets/supabase-config.js`: the submission boxes (see below).
+- `supabase/functions/check-submission/`: instant marking for the 12-week SQL course (see that section).
 - `assets/results.js`: scores, corrections and tries (see "Progress, roles and the admin console"). Load it after `auth-guard.js` and before `submit.js`.
 - `login.html` + `assets/auth-guard.js`: invite-only sign-in and client-side route protection (see below).
 - `progress.html`: a learner's own "My progress" page. `admin.html`: the super-admin console (users, course assignments, everyone's progress). `db/progress-admin.sql`: the schema for both (see "Progress, roles and the admin console").
@@ -100,10 +101,13 @@ This one is for Sam's **junior colleagues**, not for Sam. Several people take it
 
 - Write for a complete beginner. Don't assume Linux, Python or hospital knowledge, and don't address the reader as Sam. Leave the name box empty (`submit.js` fills it from the sign-in).
 - All practice uses SQLite in the browser and made-up data. Never hospital data.
-- One page per week, `lessons/sql-lesson-NN.html`, holding all three sessions (copy `lessons/sql-lesson-01.html`). A new one opens every Monday, whoever has or hasn't submitted. If a Monday was missed (nothing published for more than 8 days), publish on the next weekday run instead of waiting for Monday.
+- One page per week, `lessons/sql-lesson-NN.html`, holding all three sessions (copy `lessons/sql-lesson-02.html`). **Submitting a lesson opens the next one for that learner**, straight away: no dates, and no waiting for a score. `sql-lessons.html` works this out per person from their submissions (admins see everything open). Lessons are written ahead of the fastest learner, and `total` in `data/sql-lessons.json` is the number planned.
 - In `data/sql-lessons.json`, every entry's `status` is "Open". There is no shared "Passed": `sql-lessons.html` shows each learner their own submitted weeks.
 - Submissions go to Supabase only (`course = 'sql'`), never to GitHub issues.
 - **This repo is public.** Never put a learner's name, email, answers, score or feedback in it, including commit messages. Reviews are saved to the `reviews` table in Supabase, where only that learner and Sam can read them.
+- **Instant marking.** After saving a submission, `submit.js` calls the `check-submission` Edge Function (`supabase/functions/check-submission/`). It marks multiple choice and queries against a private key, running queries in a throwaway in-memory SQLite, never on the hub's database. The result goes in `checks`. If only written answers are left, they wait for the review task; if nothing is left, the function writes the review itself. Answers already marked right and not changed keep their mark on a retry. The repo copy is the source: redeploy after changing it.
+- **Answer keys** live only in `answer_keys` in Supabase (`db/answer-keys.sql`), which nobody can read from the website. **Never put a key, or the answers to a lesson's questions, in this repo.** The question shapes are at the top of `check.js`. Each `q` must equal the field's label exactly (without the hint), or nothing gets checked. Always give two setups with different rows.
+- Every lesson: 2 to 4 multiple-choice questions (a `<select>`, options in full text), 4 to 6 queries with one box each (`class="code"`), and at most 2 written questions. The section carries `data-lessons="../data/sql-lessons.json"` so it can link to the next lesson.
 - Marking: each answer box is worth 2 (right 2, partly 1, wrong 0). 70% is a pass. Tries are unlimited. Notes give a hint on the first two tries; the full answer comes with a pass or from the third try.
 - Commit message: `Add SQL course Lesson N: <title>`.
 
