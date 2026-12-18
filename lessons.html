@@ -55,8 +55,9 @@
 
 <script src="assets/supabase-config.js"></script>
 <script src="assets/auth-guard.js" defer></script>
+<script src="assets/results.js" defer></script>
 <script src="assets/ui.js" defer></script>
-<script>
+<script type="module">
 (function(){
   var TOTAL=52;
   var I={
@@ -68,10 +69,12 @@
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function weekNum(s){var m=String(s).match(/Lesson\s+(\d+)/i);return m?parseInt(m[1],10):1;}
   function shortPhase(p){return String(p).replace(/^\d+\s*/,"").replace(/\band\b/i,"&");}
-  function cls(s){return /pass/i.test(s)?'passed':(/wait|submit|review/i.test(s)?'waiting':'new');}
   function pad(n){return (n<10?'0':'')+n;}
 
-  var CUR=1, PHASES=[], ENTRY={};
+  // CUR = the learner's next week (the first teaching week they haven't submitted).
+  // DONE = the signed-in learner's own result per submitted week (see results.js).
+  // Nobody's progress is kept in data/lessons.json: it only lists published pages.
+  var CUR=1, PHASES=[], ENTRY={}, DONE={};
 
   function buildPhases(weeks){
     var out=[],by={};
@@ -86,15 +89,16 @@
 
   function weekState(w){
     var e=ENTRY[w.week];
-    var base = e ? cls(e.status) : (w.week<CUR?'passed':(w.week===CUR?'now':'soon'));
+    var d=DONE[w.week];
+    var base = d ? (d.state==='needs_corrections'?'waiting':'passed') : (e?'new':'soon');
     return {base:base, link:e?e.file:null, now:(w.week===CUR)};
   }
   function dotIcon(base){ return base==='passed'?I.check : (base==='soon'?I.lock : I.play); }
   function rightLabel(base,w){
-    if(base==='passed') return 'Done';
-    if(base==='waiting') return 'In progress';
-    if(base==='now' || base==='new') return 'Current';
-    return 'Week '+w.week;
+    var d=DONE[w.week], R=window.HUB_RESULTS;
+    if(d) return d.state==='waiting' ? R.LABEL.waiting : R.LABEL[d.state]+' · '+R.pct(d.last)+'%';
+    if(base==='new') return w.week===CUR ? 'Up next' : 'Open';
+    return w.week===CUR ? 'Coming soon' : 'Week '+w.week;
   }
 
   function weekRow(w){
@@ -113,9 +117,9 @@
   }
 
   function unitHtml(p, idx, open, weeks){
-    var done=p.last<CUR, now=(CUR>=p.first&&CUR<=p.last);
-    var doneWeeks=p.weeks.filter(function(w){return w.week<CUR;}).length;
-    var pct=Math.round(doneWeeks/p.count*100); if(now) pct=Math.max(pct,6); if(done) pct=100;
+    var doneWeeks=p.weeks.filter(function(w){return DONE[w.week];}).length;
+    var done=doneWeeks===p.count, now=(CUR>=p.first&&CUR<=p.last);
+    var pct=Math.round(doneWeeks/p.count*100); if(now&&!done) pct=Math.max(pct,6);
     var pub=p.weeks.filter(function(w){return ENTRY[w.week];}).length;
     var badge = done?'<span class="badge done">'+I.check+'</span>'
              : now ?'<span class="badge current">'+I.play+'</span>'
@@ -147,21 +151,31 @@
     document.getElementById('curric').innerHTML = html || '<p class="u-meta" style="color:var(--quiet)">No weeks match your search.</p>';
   }
 
+  // Each person sees their own progress here, the admin included. Everyone's is in admin.html.
+  function loadDone(HUB){
+    if(!HUB || !HUB.client || !HUB.user) return;
+    return window.HUB_RESULTS.load(HUB,{userId:HUB.user.id,course:'smartherd'}).then(function(rows){
+      DONE=window.HUB_RESULTS.byCourse(rows).smartherd||{};
+    });
+  }
+
   Promise.all([
     fetch('data/lessons.json',{cache:'no-store'}).then(function(r){return r.json();}),
-    fetch('data/syllabus.json',{cache:'no-store'}).then(function(r){return r.json();})
+    fetch('data/syllabus.json',{cache:'no-store'}).then(function(r){return r.json();}),
+    (window.HUB_READY||Promise.resolve(null)).then(loadDone)
   ]).then(function(res){
     var lessons=res[0], syl=res[1];
-    CUR=weekNum((lessons.current&&lessons.current.title)||'Lesson 1');
     (lessons.entries||[]).forEach(function(e){ ENTRY[weekNum(e.title)]=e; });
     PHASES=buildPhases((syl&&syl.weeks)||[]);
+    var teach=[]; PHASES.forEach(function(p){ p.weeks.forEach(function(w){ teach.push(w.week); }); });
+    CUR=teach.filter(function(n){ return !DONE[n]; })[0] || teach[teach.length-1] || 1;
 
-    var pct=Math.max(2,Math.round(CUR/TOTAL*100));
+    var doneCount=Object.keys(DONE).length, pct=Math.max(2,Math.round(doneCount/TOTAL*100));
     var activeName=''; PHASES.forEach(function(p){ if(CUR>=p.first&&CUR<=p.last) activeName=shortPhase(p.name); });
     document.getElementById('summary').innerHTML=
       '<div><div class="ps-big">Week '+CUR+' / '+TOTAL+'</div><div class="ps-lab">You are here</div></div>'+
       '<div class="ps-bar"><i style="width:'+pct+'%"></i></div>'+
-      '<div class="ps-note">'+(lessons.entries||[]).length+' published · Now in '+esc(activeName||'Foundations')+'</div>';
+      '<div class="ps-note">'+doneCount+' submitted by you · '+(lessons.entries||[]).length+' published · Now in '+esc(activeName||'Foundations')+'</div>';
     document.getElementById('chip').textContent=PHASES.length+' phases · '+(lessons.entries||[]).length+' published';
 
     render('');

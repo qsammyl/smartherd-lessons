@@ -19,7 +19,7 @@ Sam works in hospital IT in Accra, Ghana. He's strong on servers, networking, Li
 
 - `index.html`: the **central dashboard**. Reads `data/catalog.json`, shows the courses as a grid of cards with progress bars. Each card links to that course's curriculum page. Don't hand-edit course data into it.
 - `data/catalog.json`: the subject → course hierarchy that drives the dashboard.
-- **SmartHerd course:** `lessons.html` is its home and curriculum (the 52-week expandable path), reading `data/lessons.json` + `data/syllabus.json`. `data/lessons.json`: `current` (what Sam is on now) and `entries` (one per published page, oldest first); never delete entries. `data/syllabus.json`: the 52-week plan, each week = one lesson with 3 sessions (S1 Learn, S2 Build, S3 Submit).
+- **SmartHerd course:** `lessons.html` is its home and curriculum (the 52-week expandable path), reading `data/lessons.json` + `data/syllabus.json`. `data/lessons.json`: `current` (the newest published page) and `entries` (one per published page, oldest first); never delete entries. `data/syllabus.json`: the 52-week plan, each week = one lesson with 3 sessions (S1 Learn, S2 Build, S3 Submit).
 - **SQL course:** `sql-lessons.html` is its home and curriculum (12-week path), reading `data/sql-lessons.json` + `data/sql-syllabus.json`. Same JSON shapes as SmartHerd's. It's a group course for Sam's junior colleagues; see "The 12-week SQL course" below.
 - **SQL Server course:** everything is under `sql/`, with `data/sqlserver-lessons.json` and `data/sqlserver-syllabus.json`. See "SQL Server & Systems Programming course" below.
 - `lessons/`: one page per session. SmartHerd pages are `wNN-sN.html` (for example `w02-s1.html`); `lesson-01.html` holds all of Week 1. SQL pages are `sql-lesson-NN.html`. Never delete or rewrite a past page, except to fix a factual error.
@@ -105,7 +105,8 @@ Session 3 is sent through the form on the page, never in chat. Copy the `<h2 id=
 - **Proof has to be readable by the reviewer.** A Wokwi link only shows a reviewer the code, not the circuit, so always ask for the `diagram.json` text too. Ask for pasted code, logs or output in the same way.
 - Quick checks are marked instantly from the private key in `answer_keys` (`course = 'smartherd'`, `lesson` = the week number). The instant marking and answer key rules in the 12-week SQL course section apply here too: labels match exactly, and no key or answers in this repo.
 - Marking: 2 points a question (right 2, partly 1, wrong 0). 70% is a pass, as long as the build works and the learner's own change is explained. Tries are unlimited. Notes give a hint on the first two tries; the full answer comes with a pass or from the third try.
-- The course moves at Sam's pace: the next week is published after Sam passes. `data/lessons.json` only ever holds Sam's status, and never anyone's score or answers.
+- The course moves at Sam's pace: the next week is published after Sam passes.
+- **Learners only ever see their own progress; only the admin sees everyone's, in `admin.html`.** `lessons.html` works out each person's weeks from their own submissions and reviews. In `data/lessons.json` every `status` is "Open", and `current` is only the newest published page. Never put anyone's progress there, Sam's included, because the file is public.
 
 ## The 12-week SQL course
 
