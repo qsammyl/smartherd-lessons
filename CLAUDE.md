@@ -100,10 +100,11 @@ This one is for Sam's **junior colleagues**, not for Sam. Several people take it
 
 - Write for a complete beginner. Don't assume Linux, Python or hospital knowledge, and don't address the reader as Sam. Leave the name box empty (`submit.js` fills it from the sign-in).
 - All practice uses SQLite in the browser and made-up data. Never hospital data.
-- One page per week, `lessons/sql-lesson-NN.html`, holding all three sessions (copy `lessons/sql-lesson-01.html`). A new one opens every Monday, whoever has or hasn't submitted.
-- In `data/sql-lessons.json`, every entry's `status` is "Open". There is no shared "Passed": `sql-lessons.html` shows each learner their own submitted weeks. `marked_through` is the time of the newest submission already reviewed.
+- One page per week, `lessons/sql-lesson-NN.html`, holding all three sessions (copy `lessons/sql-lesson-01.html`). A new one opens every Monday, whoever has or hasn't submitted. If a Monday was missed (nothing published for more than 8 days), publish on the next weekday run instead of waiting for Monday.
+- In `data/sql-lessons.json`, every entry's `status` is "Open". There is no shared "Passed": `sql-lessons.html` shows each learner their own submitted weeks.
 - Submissions go to Supabase only (`course = 'sql'`), never to GitHub issues.
-- **This repo is public.** Never put a learner's name, email, answers, score or feedback in it, including commit messages. Reviews go to Sam only.
+- **This repo is public.** Never put a learner's name, email, answers, score or feedback in it, including commit messages. Reviews are saved to the `reviews` table in Supabase, where only that learner and Sam can read them.
+- Marking: each answer box is worth 2 (right 2, partly 1, wrong 0). 70% is a pass. Tries are unlimited. Notes give a hint on the first two tries; the full answer comes with a pass or from the third try.
 - Commit message: `Add SQL course Lesson N: <title>`.
 
 ## SQL Server & Systems Programming course
