@@ -45,8 +45,8 @@
         },
         {
           "id": "sqlserver",
-          "name": "SQL Server & Systems Programming",
-          "tagline": "Query, run, secure and scale SQL Server, one day at a time.",
+          "name": "SQL Server",
+          "tagline": "Run, secure and scale SQL Server.",
           "tint": "sage",
           "glyph": "database",
           "home": "sql/index.html",
