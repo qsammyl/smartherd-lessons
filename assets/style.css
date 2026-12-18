@@ -347,17 +347,37 @@ ol.stepper > li.done { color:var(--quiet); }
 .app .s-note { color:var(--hero-quiet); font-size:11.5px; margin:12px 0 0; }
 .app .dash-foot { color:var(--quiet); font-size:12.5px; margin-top:22px; }
 
+/* Mobile drawer nav (injected by auth-guard.js). Hidden on desktop; the media
+   query below turns the sidebar into an off-canvas drawer the button opens. */
+.app .mnav-bar, .app .mnav-backdrop { display:none; }
+.app .mnav-bar { align-items:center; gap:12px; padding:2px 2px 0; }
+.mnav-btn { width:44px; height:44px; flex:0 0 auto; border-radius:13px; border:1px solid var(--edge); background:var(--panel); color:var(--ink); display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.mnav-btn:active { transform:scale(.95); }
+.mnav-brand { display:flex; align-items:center; gap:9px; font-weight:700; font-size:16px; color:var(--ink); }
+.mnav-brand .mark { width:30px; height:30px; border-radius:9px; background:var(--side); color:var(--side-ink); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; }
+
 @media (max-width:1080px){
   .app .dash-top { grid-template-columns:1fr; }
   .app .right-mid { grid-template-columns:1fr; }
   .app .track .t-bar { max-width:220px; }
 }
 @media (max-width:860px){
-  .app { grid-template-columns:1fr; }
-  .app .sidebar { position:static; min-height:0; }
-  .app .nav { flex-direction:row; flex-wrap:wrap; }
+  .app { grid-template-columns:1fr; gap:14px; padding:14px; }
+  .app .mnav-bar { display:flex; }
+  /* sidebar becomes an off-canvas drawer */
+  .app .sidebar {
+    position:fixed; left:0; top:0; bottom:0; width:270px; max-width:82vw; min-height:0;
+    border-radius:0 var(--radius) var(--radius) 0; z-index:60; overflow-y:auto;
+    transform:translateX(-100%); transition:transform .24s ease;
+  }
+  .app.mnav-open .sidebar { transform:translateX(0); box-shadow:0 24px 70px rgba(0,0,0,.45); }
   .app .nav a.active::after { display:none; }
-  .app .nav-bottom { flex-direction:row; margin-top:10px; }
+  .app .mnav-backdrop {
+    display:block; position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.45);
+    opacity:0; pointer-events:none; transition:opacity .24s ease;
+  }
+  .app.mnav-open .mnav-backdrop { opacity:1; pointer-events:auto; }
+  body.mnav-lock { overflow:hidden; }
 }
 @media (max-width:560px){
   .app .content { padding:16px; }

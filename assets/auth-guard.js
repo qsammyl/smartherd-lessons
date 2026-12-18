@@ -54,6 +54,9 @@
   window.HUB_READY = new Promise(function (res) { _resolve = res; });
   function done() { _resolve(HUB); }
 
+  // Mobile drawer nav: wire it up regardless of auth/config state.
+  setupMobileNav();
+
   // Not set up yet: don't lock anyone out, and let data scripts fall back.
   if (!configured) { reveal(); done(); return; }
 
@@ -135,6 +138,37 @@
   function updateGreeting() {
     var hero = document.getElementById("heroName");
     if (hero && HUB.name) hero.textContent = "Welcome back, " + HUB.name;
+  }
+
+  // On app pages (those with a .app sidebar) add a mobile top bar with a menu
+  // button that slides the sidebar in as an off-canvas drawer. The sidebar and
+  // bar are styled in style.css; this only wires the open/close behaviour, and
+  // is a no-op on lesson pages (which have no .app sidebar) and if already set.
+  function setupMobileNav() {
+    var app = document.querySelector(".app");
+    if (!app) return;
+    var sidebar = app.querySelector(".sidebar");
+    if (!sidebar || app.querySelector(".mnav-bar")) return;
+
+    var bar = document.createElement("div");
+    bar.className = "mnav-bar";
+    bar.innerHTML =
+      '<button type="button" class="mnav-btn" aria-label="Open menu" aria-expanded="false" aria-controls="appSidebar">' +
+        '<svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
+      '<span class="mnav-brand"><span class="mark">C</span> CODECRAFT</span>';
+    var backdrop = document.createElement("div");
+    backdrop.className = "mnav-backdrop";
+    app.insertBefore(bar, app.firstChild);
+    app.appendChild(backdrop);
+    if (!sidebar.id) sidebar.id = "appSidebar";
+
+    var btn = bar.querySelector(".mnav-btn");
+    function open() { app.classList.add("mnav-open"); document.body.classList.add("mnav-lock"); btn.setAttribute("aria-expanded", "true"); }
+    function close() { app.classList.remove("mnav-open"); document.body.classList.remove("mnav-lock"); btn.setAttribute("aria-expanded", "false"); }
+    btn.addEventListener("click", function () { app.classList.contains("mnav-open") ? close() : open(); });
+    backdrop.addEventListener("click", close);
+    sidebar.addEventListener("click", function (e) { if (e.target.closest("a")) close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
   }
 
   function esc(s) {
