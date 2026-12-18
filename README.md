@@ -109,7 +109,7 @@ Until the migration is applied, the site degrades gracefully: the dashboard show
 
 ## SQL Server & Systems Programming course
 
-A daily course in `sql/`, separate from the 12-week SQL course: 120 core days plus an optional 30-day advanced track. `sql/index.html` is its home and reads `data/sqlserver-lessons.json` (progress) and `data/sqlserver-syllabus.json` (the plan). Each day page ends with a form that saves to Supabase like every other course and also opens a pre-filled GitHub issue on this repo, which is where a daily scheduled task marks it and then publishes the next day. Issues on this repo are public, so no passwords or real data.
+A daily course in `sql/`, separate from the 12-week SQL course: 120 core days plus an optional 30-day advanced track. `sql/index.html` is its home and reads `data/sqlserver-lessons.json` (what's published) and `data/sqlserver-syllabus.json` (the plan). Each day page ends with a form that saves to Supabase. Multiple choice and simple queries are marked instantly, a daily scheduled task reviews the rest, and the next day is published after a pass.
 
 ## Scores and corrections
 

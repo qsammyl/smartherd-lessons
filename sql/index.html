@@ -49,15 +49,16 @@
 
     <div class="curric" id="curric"><noscript>Turn on JavaScript to see your curriculum.</noscript></div>
 
-    <p class="dash-foot">120 core days plus an optional 30-day advanced track. Each day opens once you pass the one before. You submit from the form on the day page, which opens a GitHub issue for marking; that repo is public, so never include passwords or real data. Full detail is in the <a href="https://claude.ai/artifact/RXgAnXHkHk6Ciidc5PdFGn">programme handbook</a>, and past work is in <a href="https://github.com/qsammyl/smartherd-lessons/issues?q=%22SQL+Day%22">your submissions</a>.</p>
+    <p class="dash-foot">120 core days plus an optional 30-day advanced track. Each day opens once you pass the one before. You submit from the form on the day page, and your scores and corrections show there and on <a href="../progress.html">My progress</a>. Full detail is in the <a href="https://claude.ai/artifact/RXgAnXHkHk6Ciidc5PdFGn">programme handbook</a>.</p>
   </main>
 </div>
 </div>
 
 <script src="../assets/supabase-config.js"></script>
 <script src="../assets/auth-guard.js" defer></script>
+<script src="../assets/results.js" defer></script>
 <script src="../assets/ui.js" defer></script>
-<script>
+<script type="module">
 (function(){
   var I={
     check:'<svg class="icn" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 12l5 5L20 6"/></svg>',
@@ -66,22 +67,27 @@
     chev :'<svg class="icn chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'
   };
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  function cls(s){return /pass/i.test(s)?'passed':'waiting';}
   function pad(n){return (n<10?'0':'')+n;}
 
-  var CUR=1, MODS=[], ENTRY={};
+  // RES = the signed-in learner's result per day (see results.js).
+  var CUR=1, MODS=[], ENTRY={}, RES={};
 
-  function passed(d){ return !!ENTRY[d.day] && cls(ENTRY[d.day].status)==='passed'; }
+  function passed(d){ return !!RES[d.day] && RES[d.day].state==='passed'; }
+  function stateText(n){
+    var r=RES[n], R=window.HUB_RESULTS;
+    if(!r) return 'Waiting for your submission';
+    return R.LABEL[r.state]+(r.last&&r.state!=='waiting'?' · '+R.pct(r.last)+'%':'');
+  }
 
   function dayRow(d){
-    var e=ENTRY[d.day], base=e?cls(e.status):'soon', now=(d.day===CUR);
+    var e=ENTRY[d.day], base=passed(d)?'passed':(e?'waiting':'soon'), now=(d.day===CUR);
     var name='Day '+d.day+': '+(e?String(e.title).replace(/^Day\s+\d+:\s*/i,''):d.title);
     var title=e?'<a class="w-title" href="'+esc(e.file)+'">'+esc(name)+'</a>':'<span class="w-title">'+esc(name)+'</span>';
     var chips=[];
     if(d.area) chips.push(d.area);
     if(/assessment/i.test(d.title)) chips.push('Assessment');
     if(/^project|; project/i.test(d.title)) chips.push('Project');
-    var right=base==='passed'?('Passed'+(e.score?' '+e.score:'')):(e?e.status:'Locked');
+    var right=e?stateText(d.day):'Locked';
     return '<div class="week'+(now?' now':'')+'">'+
       '<span class="w-dot '+base+'">'+(base==='passed'?I.check:(e?I.play:I.lock))+'</span>'+
       '<div class="w-main">'+title+(chips.length?'<div class="w-sessions">'+chips.map(function(c){return '<span class="chip-s">'+esc(c)+'</span>';}).join('')+'</div>':'')+'</div>'+
@@ -111,20 +117,28 @@
   }
 
   function getJson(u){ return fetch(u,{cache:'no-store'}).then(function(r){return r.json();}); }
-  Promise.all([getJson('../data/sqlserver-lessons.json'),getJson('../data/sqlserver-syllabus.json')]).then(function(res){
+  function loadResults(HUB){
+    if(!HUB || !HUB.client || !HUB.user) return;
+    return window.HUB_RESULTS.load(HUB,{userId:HUB.user.id,course:'sqlserver'}).then(function(rows){
+      RES=window.HUB_RESULTS.byCourse(rows).sqlserver||{};
+    });
+  }
+  Promise.all([getJson('../data/sqlserver-lessons.json'),getJson('../data/sqlserver-syllabus.json'),(window.HUB_READY||Promise.resolve(null)).then(loadResults)]).then(function(res){
     var L=res[0], S=res[1], c=L.current||{};
     CUR=c.day||1; MODS=S.modules||[];
     (L.entries||[]).forEach(function(e){ ENTRY[e.day]=e; });
     var total=CUR>S.coreDays?S.totalDays:S.coreDays;
-    var done=(L.entries||[]).filter(function(e){return cls(e.status)==='passed';}).length;
+    var done=(L.entries||[]).filter(passed).length;
     document.getElementById('summary').innerHTML=
       '<div><div class="ps-big">Day '+CUR+' / '+total+'</div><div class="ps-lab">You are here</div></div>'+
       '<div class="ps-bar"><i style="width:'+Math.max(2,Math.round(done/total*100))+'%"></i></div>'+
       '<div class="ps-note">'+done+' passed · '+(L.entries||[]).length+' published</div>';
     document.getElementById('chip').textContent=(MODS.length-1)+' modules · '+S.coreDays+' days';
     var e=ENTRY[CUR];
+    var st=RES[CUR]&&RES[CUR].state;
+    var note=st==='passed'?'The next day opens tomorrow morning.':st==='waiting'?'The rest of your answers get marked in the morning.':st==='needs_corrections'?'Open the day to see what to fix, then submit again.':c.next;
     document.getElementById('now').innerHTML='<div class="ph">'+(e?'<a href="'+esc(e.file)+'">'+esc(c.title)+'</a>':esc(c.title))+'</div>'+
-      '<p style="margin:0"><strong>'+esc(c.status)+'.</strong> '+esc(c.next)+'</p>';
+      '<p style="margin:0"><strong>'+esc(stateText(CUR))+'.</strong> '+esc(note)+'</p>';
     render('');
     var q=document.getElementById('q'); q.addEventListener('input',function(){ render(q.value); });
   }).catch(function(){

@@ -6,6 +6,9 @@
 //   { type: "setup", setups: ["CREATE ...; INSERT ...", "<same table, other rows>"] }
 //        one entry, shared by every query below (a query can carry its own setups)
 //   { q, type: "query",   answer: "SELECT ...", headers: bool, ordered: bool, hint }
+//   { q, type: "tsql",    as "query", for SQL Server courses. SQLite stands in for it, so
+//                         this can only say "right". Anything else is left for review.
+//                         Start the setup with ATTACH ':memory:' AS dbo; to have dbo.Table.
 //   { q, type: "script",  as "query", plus probe: "SELECT ..." run afterwards to
 //                         compare what the statements did (INSERT, CREATE TABLE...) }
 //   { q, type: "written", points: ["..."], answer: "model answer" }  <- left for review
@@ -15,6 +18,9 @@
 
 const MAX_SQL = 5000;
 const MAX_ROWS = 2000;
+
+// Works in SQLite but not in SQL Server, so never an automatic "right" there.
+const SQLITE_ONLY = /\blimit\b|\bifnull\b|\bglob\b|\bregexp\b|\|\||==|`|"/i;
 
 const squash = (s) => String(s ?? "").trim().replace(/\s+/g, " ");
 const headerKey = (s) => String(s).toLowerCase().replace(/\s+/g, "");
@@ -114,6 +120,13 @@ export function checkAnswers(SQL, key, answers, { tries = 1, last = [], lastAnsw
     if (item.type === "choice") {
       const ok = squash(answer) === squash(item.answer);
       feedback.push(ok ? { q: item.q, result: "right", note: item.why || "" } : { q: item.q, result: "wrong", note: "Not this one." });
+    } else if (item.type === "tsql") {
+      let ok = false;
+      try {
+        ok = !SQLITE_ONLY.test(answer) && checkQuery(SQL, item, answer).result === "right";
+      } catch { /* left for review */ }
+      if (ok) feedback.push({ q: item.q, result: "right", note: "It returns exactly the right result." });
+      else pending++;
     } else if (item.type === "query" || item.type === "script") {
       feedback.push({ q: item.q, ...checkQuery(SQL, item, answer) });
     } else {

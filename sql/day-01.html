@@ -283,17 +283,17 @@ conn.close()</code></pre>
 <p><strong>SQL Tutorial: Full Database Course for Beginners</strong> (freeCodeCamp, by Mike Dane). Watch only the first two chapters today. <a href="https://www.youtube.com/watch?v=HXV3zeQKqGY">Open on YouTube</a></p></div>
 
 <h2 id="submit">10. Submit your answers</h2>
-<p>Answer from memory first, then check the page if you need to. When you click <strong>Submit for review</strong>, GitHub opens in a new tab with everything filled in as an issue on your <code>smartherd-lessons</code> repo. Click <strong>Create</strong> there. I read it the next morning, mark it, and open Day 2 if you pass. A copy also goes to the hub, which moves your progress bar.</p>
-<div class="callout warn"><strong>Your repo is public</strong>, so submitted answers are visible to anyone. Never include passwords, connection strings, patient or staff details, or screenshots of your workplace app. Page titles and URLs are fine.</div>
+<p>Answer from memory first, then check the page if you need to. When you click <strong>Submit for review</strong>, the multiple-choice and simple query answers are marked straight away. The rest is marked the next morning, and Day 2 opens if you pass. 70% on the quiz is a pass. If something needs fixing, correct just that part and submit again.</p>
+<div class="callout warn"><strong>Your answers are private.</strong> They're saved in the hub's database, where only you can read them. Still, never include passwords, connection strings, patient or staff details, or screenshots of your workplace app. Page titles and URLs are fine.</div>
 
-<section class="submit-box" data-course="sqlserver" data-lesson="1" data-title="Day 1: What a database is, and the journey from a click to a table" data-issue-title="SQL Day 01 submission">
+<section class="submit-box" data-course="sqlserver" data-lesson="1" data-title="Day 1: What a database is, and the journey from a click to a table" data-old-draft="SQL Day 01 submission">
 <h3>Your Day 1 answers</h3>
 <p class="sb-intro">Your answers are saved in this browser as you type, so you can come back later.</p>
 <fieldset><legend>Quiz</legend>
-<div class="sb-field"><label for="q1">1. Which of these is the DBMS? (a) SSMS (b) SQL Server (c) HarbourPointDB (d) dbo.Employees. Say why.</label><textarea id="q1" data-key="q1" required></textarea></div>
-<div class="sb-field"><label for="q2">2. Put these in order from biggest container to smallest: table, server, schema, instance, database.</label><textarea id="q2" data-key="q2" required></textarea></div>
-<div class="sb-field"><label for="q3">3. Using the sample table, what does SELECT LastName, HireDate FROM dbo.Employees; return? How many rows and columns?</label><textarea id="q3" data-key="q3" required></textarea></div>
-<div class="sb-field"><label for="q4">4. What's wrong with SELECT FirstName, Department, FROM dbo.Employees; and what error would you expect?</label><textarea id="q4" data-key="q4" required></textarea></div>
+<div class="sb-field"><label for="q1">1. Which of these is the DBMS?</label><select id="q1" data-key="q1" required><option value="">Choose one</option><option>SSMS</option><option>SQL Server</option><option>HarbourPointDB</option><option>dbo.Employees</option></select></div>
+<div class="sb-field"><label for="q2">2. Which list goes from the biggest container to the smallest?</label><select id="q2" data-key="q2" required><option value="">Choose one</option><option>Server, database, instance, schema, table</option><option>Instance, server, database, schema, table</option><option>Server, instance, database, schema, table</option><option>Server, instance, schema, database, table</option></select></div>
+<div class="sb-field"><label for="q3">3. Using the sample table, what does SELECT LastName, HireDate FROM dbo.Employees; return?</label><select id="q3" data-key="q3" required><option value="">Choose one</option><option>5 rows and 5 columns</option><option>2 rows and 5 columns</option><option>1 row and 2 columns</option><option>5 rows and 2 columns</option></select></div>
+<div class="sb-field"><label for="q4">4. What's wrong with SELECT FirstName, Department, FROM dbo.Employees;</label><select id="q4" data-key="q4" required><option value="">Choose one</option><option>There's a comma too many after Department</option><option>FROM has to come before the columns</option><option>The column names need quotes around them</option><option>It needs dbo. in front of each column</option></select></div>
 <div class="sb-field"><label for="q5">5. You run SELECT * FROM dbo.Employees; and get "Invalid object name 'dbo.Employees'", but the table exists. Most likely cause, and how do you check?</label><textarea id="q5" data-key="q5" required></textarea></div>
 <div class="sb-field"><label for="q6">6. Write a query that returns only EmployeeID and LastName from dbo.Employees.</label><textarea id="q6" data-key="q6" class="code" required></textarea></div>
 <div class="sb-field"><label for="q7">7. A page is titled "Patient Admissions" with an iframe titled tblAdmissions. A colleague says "so the data is in the tblAdmissions table". What do you reply, and what would prove it?</label><textarea id="q7" data-key="q7" required></textarea></div>
@@ -363,6 +363,7 @@ conn.close()</code></pre>
 <script src="../assets/lesson.js" defer></script>
 <script src="../assets/supabase-config.js" defer></script>
 <script src="../assets/auth-guard.js" defer></script>
+<script src="../assets/results.js" defer></script>
 <script src="../assets/submit.js" defer></script>
 </body>
 </html>

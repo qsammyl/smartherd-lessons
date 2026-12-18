@@ -25,7 +25,7 @@ Sam works in hospital IT in Accra, Ghana. He's strong on servers, networking, Li
 - `lessons/`: one page per session. SmartHerd pages are `wNN-sN.html` (for example `w02-s1.html`); `lesson-01.html` holds all of Week 1. SQL pages are `sql-lesson-NN.html`. Never delete or rewrite a past page, except to fix a factual error.
 - `assets/style.css`: shared styles. Use its classes; don't add per-page CSS.
 - `assets/submit.js` + `assets/supabase-config.js`: the submission boxes (see below).
-- `supabase/functions/check-submission/`: instant marking for the 12-week SQL course (see that section).
+- `supabase/functions/check-submission/`: instant marking for both database courses (see "Instant marking" in the 12-week SQL course section).
 - `assets/results.js`: scores, corrections and tries (see "Progress, roles and the admin console"). Load it after `auth-guard.js` and before `submit.js`.
 - `login.html` + `assets/auth-guard.js`: invite-only sign-in and client-side route protection (see below).
 - `progress.html`: a learner's own "My progress" page. `admin.html`: the super-admin console (users, course assignments, everyone's progress). `db/progress-admin.sql`: the schema for both (see "Progress, roles and the admin console").
@@ -60,7 +60,7 @@ Every Session 3 ends with an interactive submission box so the learner can send 
 
 - Set `data-course` (the course id from `catalog.json`, e.g. `smartherd` or `sql`), `data-lesson` (the week number), and `data-title` on the section.
 - Each field is a `.sb-field` with a `<label>` (put extra guidance in a `<span class="hint">`) wrapping an `input` or `textarea` that carries a `data-key`. A field with `data-key="name"` is treated as the learner's name; every other key is stored as an answer.
-- Optional: `required` on a field blocks sending until it's filled; `class="code"` on a textarea marks a SQL answer; checkboxes with a `data-key` work; `<fieldset><legend>` groups fields; `data-issue-title` on the section also opens a pre-filled GitHub issue (SQL Server course only).
+- Optional: `required` on a field blocks sending until it's filled; `class="code"` on a textarea marks a SQL answer; checkboxes with a `data-key` work; `<fieldset><legend>` groups fields.
 - Keep the two buttons (`data-sb-submit`, `data-sb-copy`), the `data-sb-status` span, and the `data-sb-saved` line.
 
 How it behaves (`assets/submit.js`, framework-free, progressive): typing auto-saves a draft in the browser; "Submit for review" POSTs to Supabase when a key is configured; "Copy my answers" copies a tidy text block. Submissions go to a Supabase project set in `assets/supabase-config.js` (`url`, `anonKey`, `table`). The anon key is safe to ship; server-side Row Level Security (insert-only for `anon`) is what protects the data. Until a real `anonKey` is pasted in, boxes still save locally and offer the copy button, so the site works either way. The `submissions` table and its RLS policy are documented in `README.md`.
@@ -82,7 +82,7 @@ Every page except `login.html` is a protected page. A protected page must:
 ### Progress, roles and the admin console
 
 - **Progress is derived from submissions** (chosen model): a week is "done" once the learner has submitted it. There is no mark-complete button and no progress table. Don't add one; compute from distinct `(course, lesson)` rows in `submissions` for the user.
-- **Scores, corrections and tries** live in the `reviews` table (`db/reviews.sql`), one row per reviewed submission: `status` (`passed` or `needs_corrections`), `score`, `max_score`, `summary`, and `feedback` (a list of `{q, result, note}`, where `q` is the question exactly as it appears in `payload.answers` and `result` is `right`, `partly` or `wrong`). A retry is a new submission, so tries = number of reviews. Learners read only their own; nothing on the website can write to it. `assets/results.js` (`window.HUB_RESULTS`) does all the working out; use it rather than re-deriving status in a page. Only courses with `"reviews": true` in `catalog.json` are marked this way (currently the 12-week SQL course). Pages fall back to "submitted" if the table isn't there.
+- **Scores, corrections and tries** live in the `reviews` table (`db/reviews.sql`), one row per reviewed submission: `status` (`passed` or `needs_corrections`), `score`, `max_score`, `summary`, and `feedback` (a list of `{q, result, note}`, where `q` is the question exactly as it appears in `payload.answers` and `result` is `right`, `partly` or `wrong`). A retry is a new submission, so tries = number of reviews. Learners read only their own; nothing on the website can write to it. `assets/results.js` (`window.HUB_RESULTS`) does all the working out; use it rather than re-deriving status in a page. Only courses with `"reviews": true` in `catalog.json` are marked this way (currently the two database courses). Pages fall back to "submitted" if the table isn't there.
 - **Roles** live in the `profiles` table: `learner` or `admin`. There is one super admin (Sam). An admin gets `<html class="is-admin">`, which reveals `.admin-only` sidebar links; a page with `<body data-admin>` (only `admin.html`) is bounced for non-admins.
 - **Assignments** live in `enrollments` (`user_id`, `course_id` matching a `catalog.json` course id). Learners see only assigned courses on the dashboard and `progress.html`; the admin assigns them in `admin.html`.
 - The schema + RLS is `db/progress-admin.sql`, applied once in Supabase (see README). All of this degrades gracefully before the migration: queries that error are caught, the dashboard falls back to showing all courses, and the admin console shows a "not set up yet" message. Keep that fallback when editing these pages.
@@ -118,7 +118,7 @@ Sam's 120-day SQL Server, ASP.NET and systems programming programme (plus an opt
 ### Files
 
 - `sql/index.html`: course home and curriculum. Reads the two data files. Don't hand-edit the day list.
-- `data/sqlserver-lessons.json`: `current` (day, title, status, next, blocked_since) and `entries` (one per published day, oldest first, with `status`, `score` and, once marked, `issue` and/or `marked_at`). Never delete entries. Don't confuse it with `data/sql-lessons.json`, which is the 12-week course.
+- `data/sqlserver-lessons.json`: `current` (day, title, status, next, blocked_since) and `entries` (one per published day, oldest first). Every entry's `status` is "Open"; results are not kept here. `sql/index.html` reads them from the `reviews` table. Never delete entries. Don't confuse it with `data/sql-lessons.json`, which is the 12-week course.
 - `data/sqlserver-syllabus.json`: all 150 days grouped by module, copied from the handbook. Doesn't change when a day is published.
 - `sql/day-NN.html`: one page per day, at least two digits (`day-01.html`, `day-120.html`). Never rewrite a past day except to fix a factual error.
 
@@ -128,14 +128,14 @@ Same `<head>` (favicon, `auth-pending` snippet, stylesheet), header and closing 
 
 ### The answer form
 
-Copy the `<h2 id="submit">` section from `sql/day-01.html`: the public-repo warning, then a `<section class="submit-box">` with `data-course="sqlserver"`, `data-lesson="<day number>"`, `data-title`, and `data-issue-title="SQL Day NN submission"`. Inside, a Quiz `<fieldset>` (every field `required`, SQL answers `class="code"`), then Exercises and Daily assignment. Every field has a `<label for>`, an `id` and a `data-key`.
+Copy the `<h2 id="submit">` section from `sql/day-01.html`: the privacy note, then a `<section class="submit-box">` with `data-course="sqlserver"`, `data-lesson="<day number>"` and `data-title` (leave out `data-old-draft`, which is only for Day 1). Inside, a Quiz `<fieldset>` (every field `required`), then Exercises and Daily assignment, which aren't scored. Every field has a `<label for>`, an `id` and a `data-key`. Load `results.js` before `submit.js`.
 
-"Submit for review" does two things: it opens a pre-filled GitHub issue on this repo (this is what gets marked), and it saves a row to Supabase like every other course (this moves the progress bar). Issues are public, so the warning must stay.
+The quiz has 6 to 10 questions: 3 to 5 multiple choice (a `<select>`, options in full text), query questions (`class="code"`), and at most 3 written ones. Each day needs a key in `answer_keys` (`course = 'sqlserver'`, `lesson` = the day number) covering the quiz only. Query questions use type `tsql`: SQLite stands in for SQL Server, so the checker only ever says "right", and leaves anything else for the review task. The instant marking, answer key and marking rules in the 12-week SQL course section apply here too.
 
 ### Rules for this course
 
 - All practice uses Sam's own lab and public or synthetic data (HarbourPointDB, Stack Overflow, generated telco records, Synthea, Contoso, PaySim, HammerDB). Never his workplace database, not even read-only. Workplace discovery is browser-only, as a normal user.
-- Read submissions with `gh api "repos/qsammyl/smartherd-lessons/issues?state=all"`. If there's no issue for the day, check the hub's Supabase for Sam's row (`course = 'sqlserver'`) in case he submitted but didn't click Create on GitHub. After marking, set that entry's `status` ("Passed" or "Needs another try"), `score` and `issue` in `data/sqlserver-lessons.json`. Publish the next day only after a pass.
+- Submissions, checks and reviews are in Supabase, like the 12-week course. Never put Sam's answers, scores or feedback in this repo, which is public. Publish the next day only once the current day has a `passed` review.
 - Commit message: `Add SQL Day N: <title>`.
 
 ## Writing style
