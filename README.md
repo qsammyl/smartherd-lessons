@@ -86,6 +86,7 @@ Each learner has their own progress, an admin assigns courses to people, and one
 **The pages:**
 - `progress.html` — the learner's own "My progress" page (bars + a grid of week chips per assigned course).
 - `admin.html` — the super-admin console. It is gated: `<body data-admin>` makes `auth-guard.js` bounce anyone who isn't an admin. It lists users, lets you assign/unassign courses, and shows each user's progress. The sidebar "Admin console" link only appears for admins (`auth-guard.js` adds `<html class="is-admin">`, and `.admin-only` is hidden otherwise).
+- `settings.html` — where a signed-in user changes their own **name** (written to `profiles.full_name`, the same field the name card and admin console use) and their **password** (via `supabase.auth.updateUser`). Linked from the sidebar "Settings" on every app page.
 - The dashboard (`index.html`) now shows a learner only the courses assigned to them, with progress bars from their own submissions. An admin sees all courses.
 
 **Data model** (`db/progress-admin.sql`): `profiles` (one row per user, `role` = learner | admin), `enrollments` (which courses a user is assigned), and the new `submissions.user_id`. An `is_admin()` function and RLS policies let a learner see only their own rows while an admin sees all. A trigger creates a profile for each new sign-up; the migration backfills existing users.

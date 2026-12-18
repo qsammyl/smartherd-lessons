@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings &middot; CODECRAFT</title>
+<script>document.documentElement.classList.add('auth-pending');setTimeout(function(){document.documentElement.classList.remove('auth-pending');},6000);</script>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="appwrap">
+<div class="app">
+
+  <h1 class="vh">Settings</h1>
+
+  <aside class="sidebar">
+    <div class="logo"><span class="mark">C</span><b>CODECRAFT</b></div>
+    <nav class="nav">
+      <a href="index.html"><svg class="icn" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Dashboard</a>
+      <a href="index.html#courses"><svg class="icn" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 9h16"/></svg> Courses</a>
+      <a href="progress.html"><svg class="icn" viewBox="0 0 24 24"><path d="M5 19V9M10 19V5M15 19v-6M20 19v-9"/></svg> My progress</a>
+      <a class="admin-only" href="admin.html"><svg class="icn" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg> Admin console</a>
+      <a class="soon" href="#"><svg class="icn" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5a3 3 0 0 1 0 6"/><path d="M19.5 20a6 6 0 0 0-3.2-5.3"/></svg> Community <span class="soon-tag">Soon</span></a>
+      <a class="active" href="settings.html"><svg class="icn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2 2M16.4 16.4l2 2M18.4 5.6l-2 2M7.6 16.4l-2 2"/></svg> Settings</a>
+    </nav>
+    <div class="nav-bottom">
+      <a href="login.html" data-signout><svg class="icn" viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> Sign out</a>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="topbar">
+      <div class="sec-row"><h2 class="sec">Settings</h2><span class="chip" id="chip">&nbsp;</span></div>
+    </div>
+    <p class="page-intro">Change your name and your password here. Your name is what your tutor sees next to your work.</p>
+
+    <div class="set-grid">
+
+      <!-- Name -->
+      <section class="set-card" aria-labelledby="nameH">
+        <h3 id="nameH">Your name</h3>
+        <p class="set-sub">This is the name shown to your tutor. Use your real name so they know whose work is whose.</p>
+        <form id="nameForm" novalidate>
+          <div class="auth-field">
+            <label for="setEmail">Email</label>
+            <input id="setEmail" type="email" readonly autocomplete="off" aria-describedby="emailNote">
+          </div>
+          <div class="auth-field">
+            <label for="setName">Name</label>
+            <input id="setName" type="text" autocomplete="name" maxlength="120" placeholder="First and last name">
+          </div>
+          <button type="submit" class="auth-btn" id="nameBtn">Save name</button>
+          <p class="auth-status" id="nameStatus" role="status"></p>
+        </form>
+      </section>
+
+      <!-- Password -->
+      <section class="set-card" aria-labelledby="passH">
+        <h3 id="passH">Password</h3>
+        <p class="set-sub">Pick something you can remember but others can't guess. At least 8 characters.</p>
+        <form id="passForm" novalidate>
+          <div class="auth-field">
+            <label for="newpass">New password</label>
+            <input id="newpass" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters">
+          </div>
+          <div class="auth-field">
+            <label for="newpass2">Confirm new password</label>
+            <input id="newpass2" type="password" autocomplete="new-password" minlength="8" placeholder="Type it again">
+          </div>
+          <button type="submit" class="auth-btn" id="passBtn">Change password</button>
+          <p class="auth-status" id="passStatus" role="status"></p>
+        </form>
+      </section>
+
+    </div>
+  </main>
+</div>
+</div>
+
+<script src="assets/supabase-config.js"></script>
+<script src="assets/auth-guard.js" defer></script>
+<script type="module">
+(function () {
+  var emailEl = document.getElementById("setEmail");
+  var nameEl  = document.getElementById("setName");
+  var nameForm = document.getElementById("nameForm");
+  var nameBtn = document.getElementById("nameBtn");
+  var nameStatus = document.getElementById("nameStatus");
+  var passForm = document.getElementById("passForm");
+  var passBtn = document.getElementById("passBtn");
+  var passStatus = document.getElementById("passStatus");
+
+  function setStatus(el, msg, cls) {
+    el.textContent = msg || "";
+    el.className = "auth-status" + (cls ? " " + cls : "");
+  }
+  function disableAll(msg) {
+    [nameEl, nameBtn, document.getElementById("newpass"),
+     document.getElementById("newpass2"), passBtn].forEach(function (el) { if (el) el.disabled = true; });
+    if (msg) setStatus(nameStatus, msg, "err");
+  }
+
+  (window.HUB_READY || Promise.resolve(window.HUB || {})).then(function (HUB) {
+    var sb = HUB && HUB.client;
+    var user = (HUB && HUB.user) || {};
+    emailEl.value = user.email || "";
+
+    if (!sb) {
+      disableAll("Settings need a signed-in account. Add the Supabase key in assets/supabase-config.js.");
+      return;
+    }
+
+    // Prefill the name with what we have stored (not the email fallback).
+    var stored = (HUB.profile && HUB.profile.full_name) || "";
+    nameEl.value = stored;
+
+    // ----- Save name -----
+    nameForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var val = (nameEl.value || "").trim().replace(/\s+/g, " ");
+      if (val.length < 2) { setStatus(nameStatus, "Please type your name (at least 2 characters).", "err"); nameEl.focus(); return; }
+      nameBtn.disabled = true;
+      setStatus(nameStatus, "Saving…", "busy");
+      sb.from("profiles").update({ full_name: val }).eq("id", user.id).select("id")
+        .then(function (r) {
+          if (r.error) throw r.error;
+          if (r.data && r.data.length) return r;
+          return sb.from("profiles").insert({ id: user.id, email: user.email, full_name: val });
+        })
+        .then(function (r) {
+          if (r && r.error) throw r.error;
+          HUB.name = val;
+          HUB.profile = HUB.profile || {};
+          HUB.profile.full_name = val;
+          var hero = document.getElementById("heroName");
+          if (hero) hero.textContent = "Welcome back, " + val;
+          nameBtn.disabled = false;
+          setStatus(nameStatus, "Saved. Your tutor will see this name.", "ok");
+        })
+        .catch(function (err) {
+          nameBtn.disabled = false;
+          setStatus(nameStatus, (err && err.message) || "Could not save your name. Please try again.", "err");
+        });
+    });
+
+    // ----- Change password -----
+    passForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var p1 = document.getElementById("newpass").value;
+      var p2 = document.getElementById("newpass2").value;
+      if (p1.length < 8) { setStatus(passStatus, "Use at least 8 characters.", "err"); return; }
+      if (p1 !== p2) { setStatus(passStatus, "The two passwords don't match.", "err"); return; }
+      passBtn.disabled = true;
+      setStatus(passStatus, "Saving…", "busy");
+      sb.auth.updateUser({ password: p1 }).then(function (r) {
+        passBtn.disabled = false;
+        if (r && r.error) { setStatus(passStatus, r.error.message || "Could not change your password.", "err"); return; }
+        passForm.reset();
+        setStatus(passStatus, "Password changed. Use it next time you sign in.", "ok");
+      }, function (err) {
+        passBtn.disabled = false;
+        setStatus(passStatus, (err && err.message) || "Could not change your password. Please try again.", "err");
+      });
+    });
+  }).catch(function () {
+    disableAll("Could not load your settings. Please refresh.");
+  });
+})();
+</script>
+</body>
+</html>
