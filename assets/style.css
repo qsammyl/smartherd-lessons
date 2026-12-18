@@ -63,6 +63,7 @@ table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 15px;
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
 th { background: var(--tint); }
 td code { overflow-wrap: anywhere; }
+@media (max-width:560px){ .wrap table { display: block; overflow-x: auto; } }
 .callout { background: var(--card); border: 1px solid var(--grid); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 12px 16px; margin: 18px 0; }
 .callout.warn { border-left-color: var(--red); }
 .callout.good { border-left-color: var(--good); }
