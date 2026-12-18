@@ -103,3 +103,7 @@ Each learner has their own progress, an admin assigns courses to people, and one
 3. **Assign courses.** Sign in, open **Admin console** in the sidebar, pick a learner, and click a course to assign it. Learners then see it on their dashboard and their progress fills in as they submit.
 
 Until the migration is applied, the site degrades gracefully: the dashboard shows all courses to everyone (as before), progress reads as zero, and the admin console shows a "not set up yet" message instead of failing.
+
+## SQL Server & Systems Programming course
+
+A daily course in `sql/`, separate from the 12-week SQL course: 120 core days plus an optional 30-day advanced track. `sql/index.html` is its home and reads `data/sqlserver-lessons.json` (progress) and `data/sqlserver-syllabus.json` (the plan). Each day page ends with a form that saves to Supabase like every other course and also opens a pre-filled GitHub issue on this repo, which is where a daily scheduled task marks it and then publishes the next day. Issues on this repo are public, so no passwords or real data.

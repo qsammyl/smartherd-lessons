@@ -1,6 +1,6 @@
 {
   "brand": "CODECRAFT",
-  "updated": "17 December 2026",
+  "updated": "18 December 2026",
   "learner": { "name": "Sam", "role": "Learner · Accra" },
   "categories": [
     {
@@ -41,6 +41,20 @@
           "lessons": "data/sql-lessons.json",
           "syllabus": "data/sql-syllabus.json",
           "totalWeeks": 12,
+          "status": "open"
+        },
+        {
+          "id": "sqlserver",
+          "name": "SQL Server & Systems Programming",
+          "tagline": "Query, run, secure and scale SQL Server, one day at a time.",
+          "tint": "sage",
+          "glyph": "database",
+          "home": "sql/index.html",
+          "curriculum": "sql/index.html",
+          "lessons": "data/sqlserver-lessons.json",
+          "syllabus": "data/sqlserver-syllabus.json",
+          "totalWeeks": 120,
+          "unit": "day",
           "status": "open"
         }
       ]

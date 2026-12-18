@@ -13,6 +13,14 @@
  *   - "Submit for review" sends to Supabase when a key is configured; if not,
  *     it saves locally and nudges the learner to use "Copy my answers".
  *   - "Copy my answers" puts a tidy text block on the clipboard to paste in chat.
+ *
+ * Optional extras (used by the SQL Server course):
+ *   - data-issue-title="SQL Day NN submission" on the section: "Submit" also
+ *     opens a pre-filled GitHub issue, which is where that course is marked.
+ *   - <fieldset><legend> groups become headings in the issue.
+ *   - "required" on a field: it must be filled in before anything is sent.
+ *   - class="code" on a textarea: the answer is sent as a SQL code block.
+ *   - checkboxes with a data-key are sent as ticked / not ticked.
  */
 (function () {
   "use strict";
@@ -20,11 +28,18 @@
   var CFG = window.HUB_SUPABASE || {};
   var CONFIGURED = CFG.url && CFG.anonKey && CFG.anonKey.indexOf("PASTE_") !== 0;
 
+  var ISSUES = "https://github.com/qsammyl/smartherd-lessons/issues/new";
+  var MAX_URL = 7000; // GitHub rejects very long links; past this we copy instead
+
   function $all(root, sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
 
   function fieldsOf(box) {
     return $all(box, "[data-key]");
   }
+
+  function isCheck(el) { return el.type === "checkbox"; }
+  function valueOf(el) { return isCheck(el) ? (el.checked ? "yes" : "no") : el.value; }
+  function isFilled(el) { return isCheck(el) ? el.checked : el.value.trim() !== ""; }
 
   function labelFor(el) {
     var field = el.closest(".sb-field");
@@ -43,7 +58,7 @@
 
   function readValues(box) {
     var out = {};
-    fieldsOf(box).forEach(function (el) { out[el.getAttribute("data-key")] = el.value; });
+    fieldsOf(box).forEach(function (el) { out[el.getAttribute("data-key")] = valueOf(el); });
     return out;
   }
 
@@ -51,7 +66,8 @@
     if (!values) return;
     fieldsOf(box).forEach(function (el) {
       var k = el.getAttribute("data-key");
-      if (typeof values[k] === "string") el.value = values[k];
+      if (isCheck(el)) el.checked = values[k] === "yes" || values[k] === true;
+      else if (typeof values[k] === "string") el.value = values[k];
     });
   }
 
@@ -87,7 +103,7 @@
     fieldsOf(box).forEach(function (el) {
       if (el.getAttribute("data-key") === "name") return;
       lines.push("— " + labelFor(el) + " —");
-      lines.push(el.value.trim() || "(left blank)");
+      lines.push(valueOf(el).trim() || "(left blank)");
       lines.push("");
     });
     return lines.join("\n").trim() + "\n";
@@ -98,7 +114,7 @@
     fieldsOf(box).forEach(function (el) {
       var k = el.getAttribute("data-key");
       if (k === "name") learner = el.value.trim();
-      else answers[labelFor(el) || k] = el.value;
+      else answers[labelFor(el) || k] = valueOf(el);
     });
     return { learner: learner, answers: answers };
   }
@@ -111,7 +127,47 @@
 
   function filledSomething(box) {
     return fieldsOf(box).some(function (el) {
-      return el.getAttribute("data-key") !== "name" && el.value.trim() !== "";
+      return el.getAttribute("data-key") !== "name" && isFilled(el);
+    });
+  }
+
+  function issueBody(box) {
+    var out = ["**" + box.getAttribute("data-issue-title") + "**", "",
+      "Submitted from " + location.href.split("#")[0] + " on " + new Date().toString(), ""];
+    var lastGroup = null;
+    fieldsOf(box).forEach(function (el) {
+      if (el.getAttribute("data-key") === "name") return;
+      var group = el.closest("fieldset");
+      if (group && group !== lastGroup) {
+        var lg = group.querySelector("legend");
+        out.push("## " + (lg ? lg.textContent.trim() : "Answers"), "");
+        lastGroup = group;
+      }
+      if (isCheck(el)) { out.push("- [" + (el.checked ? "x" : " ") + "] " + labelFor(el), ""); return; }
+      var v = el.value.trim();
+      out.push("**" + labelFor(el) + "**", "",
+        !v ? "_(left blank)_" : (el.classList.contains("code") ? "```sql\n" + v + "\n```" : v), "");
+    });
+    return out.join("\n");
+  }
+
+  function issueUrl(title, body) {
+    return ISSUES + "?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
+  }
+
+  // Opens the pre-filled issue. Resolves to { opened, pasted, url }. Must be
+  // called straight from the click so the browser doesn't block the new tab.
+  function openIssue(box) {
+    var title = box.getAttribute("data-issue-title"), body = issueBody(box);
+    function open(url, pasted) {
+      var w = window.open(url, "_blank");
+      if (w) { try { w.opener = null; } catch (e) {} }
+      return { opened: !!w, pasted: pasted, url: url };
+    }
+    var url = issueUrl(title, body);
+    if (url.length <= MAX_URL) return Promise.resolve(open(url, false));
+    return copyText(body).then(function () {
+      return open(issueUrl(title, "(Delete this line and paste your answers here. They are on your clipboard.)"), true);
     });
   }
 
@@ -170,13 +226,20 @@
     if (!savedEl) return;
     var rec = loadLocal(box);
     if (!rec) { savedEl.textContent = ""; return; }
-    if (rec.submittedAt) savedEl.textContent = "Submitted " + niceTime(rec.submittedAt) + ". You can update and submit again.";
+    if (rec.submittedAt && box.getAttribute("data-issue-title")) savedEl.textContent = "Sent to GitHub " + niceTime(rec.submittedAt) + ". It only counts once you've clicked Create there. You can update and submit again.";
+    else if (rec.submittedAt) savedEl.textContent = "Submitted " + niceTime(rec.submittedAt) + ". You can update and submit again.";
     else if (rec.savedAt) savedEl.textContent = "Draft saved on this device, " + niceTime(rec.savedAt) + ".";
   }
 
   function wire(box) {
     var rec = loadLocal(box);
     if (rec && rec.values) writeValues(box, rec.values);
+    else if (box.getAttribute("data-issue-title")) {
+      // Pick up a draft typed into the first version of this form.
+      try {
+        writeValues(box, JSON.parse(localStorage.getItem("smartherd:draft:" + box.getAttribute("data-issue-title")) || "null"));
+      } catch (e) {}
+    }
     showSaved(box);
 
     var statusEl = box.querySelector("[data-sb-status]");
@@ -202,13 +265,49 @@
       });
     }
 
+    function submitAsIssue() {
+      submitBtn.disabled = true;
+      setStatus(statusEl, "Opening GitHub…", "busy");
+      var issue = openIssue(box);
+      // The hub copy is what moves the progress bar. Marking doesn't depend on it.
+      var hub = CONFIGURED
+        ? sendToSupabase(box).then(function () { return true; }, function () { return false; })
+        : Promise.resolve(false);
+      Promise.all([issue, hub]).then(function (r) {
+        var res = r[0], text;
+        saveLocal(box, { submittedAt: new Date().toISOString() });
+        showSaved(box);
+        if (!res.opened) text = "Your browser blocked the new tab. Open it here: ";
+        else if (res.pasted) text = "Your answers were too long for a link, so they're on your clipboard. In the GitHub tab, delete the placeholder, paste, then click Create.";
+        else text = "GitHub opened in a new tab with your answers filled in. Click Create there to finish.";
+        setStatus(statusEl, text, res.opened ? "ok" : "err");
+        if (!res.opened) {
+          var a = document.createElement("a");
+          a.href = res.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "GitHub issue";
+          statusEl.appendChild(a);
+          if (res.pasted) statusEl.appendChild(document.createTextNode(", then paste your answers (they're on your clipboard)."));
+        }
+        if (!r[1]) statusEl.appendChild(document.createTextNode(" (Your progress bar on the hub couldn't be updated this time. Marking isn't affected.)"));
+      }).catch(function () {
+        setStatus(statusEl, "Couldn't open GitHub. Your work is saved here; use “Copy my answers” and paste it into our chat.", "err");
+      }).then(function () { submitBtn.disabled = false; });
+    }
+
     if (submitBtn) {
       submitBtn.addEventListener("click", function () {
+        clearTimeout(t); // a pending draft save would overwrite the "submitted" note
         if (!filledSomething(box)) {
           setStatus(statusEl, "Fill in at least one answer first.", "err");
           return;
         }
+        var missing = fieldsOf(box).filter(function (el) { return el.required && !isFilled(el); });
+        if (missing.length) {
+          setStatus(statusEl, "Please answer every quiz question first. The cursor is on the first empty one.", "err");
+          missing[0].focus();
+          return;
+        }
         saveLocal(box);
+        if (box.getAttribute("data-issue-title")) { submitAsIssue(); return; }
         if (!CONFIGURED) {
           saveLocal(box, { submittedAt: new Date().toISOString() });
           showSaved(box);

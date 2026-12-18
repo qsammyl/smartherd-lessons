@@ -89,7 +89,7 @@
       for(var n=1;n<=total;n++){ var d=!!weeks[String(n)]; if(d) done++; chips.push('<span class="wk'+(d?' done':'')+'">'+n+'</span>'); }
       var pct= total ? Math.round(done/total*100) : 0;
       return '<div class="prog-row"><div class="pr-head"><div class="pr-name">'+esc(c.name)+'</div>'+
-        '<div class="pr-count">'+done+' of '+total+' weeks · '+pct+'%</div></div>'+
+        '<div class="pr-count">'+done+' of '+total+' '+(c.unit||'week')+'s · '+pct+'%</div></div>'+
         '<div class="pr-bar"><i style="width:'+pct+'%"></i></div>'+
         '<div class="prog-weeks">'+chips.join('')+'</div></div>';
     }).join('');

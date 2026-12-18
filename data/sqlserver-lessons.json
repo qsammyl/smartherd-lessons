@@ -1,0 +1,23 @@
+{
+  "updated": "18 December 2026",
+  "handbook": "https://claude.ai/artifact/RXgAnXHkHk6Ciidc5PdFGn",
+  "current": {
+    "day": 1,
+    "title": "Day 1: What a database is, and the journey from a click to a table",
+    "status": "Waiting for your submission",
+    "next": "Finish Day 1 and send your answers with the form at the bottom of the page. They get marked the next morning, and Day 2 opens once you pass.",
+    "blocked_since": "none"
+  },
+  "entries": [
+    {
+      "day": 1,
+      "module": 1,
+      "title": "Day 1: What a database is, and the journey from a click to a table",
+      "summary": "Databases, DBMS, SQL and SSMS; how SQL Server is organised; relational links; the six steps from a click to a table; clues versus proof; your first SELECT.",
+      "published": "17 December 2026",
+      "file": "day-01.html",
+      "status": "Waiting for your submission",
+      "score": null
+    }
+  ]
+}

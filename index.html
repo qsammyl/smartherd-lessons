@@ -93,14 +93,16 @@
   var COURSES=[], PROG={}, CURF='all', CURQ='', ROLE='learner';
   var gridEl, statsEl, chipEl;
 
-  // PROG[courseId] = { done: <number of distinct weeks the user has submitted> }.
+  // PROG[courseId] = { done: <number of distinct weeks (or days) the user has submitted> }.
+  // A course counts in weeks unless catalog.json gives it "unit": "day".
+  function unitOf(c){ return c.unit||'week'; }
   function courseCard(course){
     var p=PROG[course.id]||{done:0};
     var total=course.totalWeeks||52;
     var done=p.done||0, started=done>0;
     var pct= total ? Math.min(100, Math.round(done/total*100)) : 0;
     if(started && pct<4) pct=4;
-    var left = started ? (done+' of '+total+' weeks done') : 'Not started';
+    var left = started ? (done+' of '+total+' '+unitOf(course)+'s done') : 'Not started';
     var right = pct+'%';
     var tint=TINTS[course.tint]||'sage';
     var href=course.curriculum||course.home||'index.html';
@@ -153,7 +155,7 @@
     });
     statsEl.innerHTML=
       '<div class="stat peach"><div class="st-big" data-to="'+totalCourses+'">0</div><div class="st-lab">'+(ROLE==='admin'?'Courses':'Your courses')+'</div></div>'+
-      '<div class="stat lilac"><div class="st-big" data-to="'+weeksDone+'">0</div><div class="st-lab">Weeks completed</div></div>'+
+      '<div class="stat lilac"><div class="st-big" data-to="'+weeksDone+'">0</div><div class="st-lab">Lessons submitted</div></div>'+
       '<div class="stat sage"><div class="st-big" data-to="'+inProgress+'">0</div><div class="st-lab">In progress</div></div>'+
       '<div class="stat plain"><div class="st-big" data-to="'+Object.keys(cats).length+'">0</div><div class="st-lab">Subjects</div></div>';
     [].forEach.call(statsEl.querySelectorAll('[data-to]'), function(el){ animateCount(el, parseInt(el.getAttribute('data-to'),10)||0); });
@@ -174,10 +176,10 @@
     if(inprog.length){
       var d=PROG[pick.id].done, t=pick.totalWeeks||52;
       txt.textContent='Continue '+pick.name;
-      sub.textContent='You have finished '+d+' of '+t+' weeks of '+pick.name+'. Pick up where you left off, or browse your other courses below.';
+      sub.textContent='You have finished '+d+' of '+t+' '+unitOf(pick)+'s of '+pick.name+'. Pick up where you left off, or browse your other courses below.';
     } else {
       txt.textContent='Start '+pick.name;
-      sub.textContent='Open '+pick.name+' and submit your first week to start tracking your progress.';
+      sub.textContent='Open '+pick.name+' and submit your first '+unitOf(pick)+' to start tracking your progress.';
     }
   }
 

@@ -1,0 +1,301 @@
+{
+  "about": "Day-by-day plan for the SQL Server & Systems Programming course. Copied from the programme handbook, which has the full detail: https://claude.ai/artifact/RXgAnXHkHk6Ciidc5PdFGn",
+  "coreDays": 120,
+  "totalDays": 150,
+  "modules": [
+    {
+      "id": 1,
+      "name": "Discovering your workplace technology (browser only)",
+      "data": "Your workplace app, as a normal user",
+      "optional": false,
+      "days": [
+        {"day": 1, "title": "The big picture: what a database is and how an ASP.NET app talks to SQL Server"},
+        {"day": 2, "title": "Install SQL Server 2025 Developer Edition and SSMS 22; make your first connection"},
+        {"day": 3, "title": "Browser DevTools: reading URLs, routes, page titles and iframe titles (look, don't touch)"},
+        {"day": 4, "title": "The Network tab: HTTP requests, responses, headers and API endpoints"},
+        {"day": 5, "title": "Telling Web Forms, MVC and ASP.NET Core apart; .NET Framework versus modern .NET"},
+        {"day": 6, "title": "Where an app meets its database: config files, connection strings, EF, EF Core, ADO.NET, stored procedures, logs (learned from documentation and sample code, never the work database)"},
+        {"day": 7, "title": "Week 1 assessment; complete Technology Discovery Report v1"}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Database fundamentals",
+      "data": "HarbourPointDB, a small teaching database",
+      "optional": false,
+      "days": [
+        {"day": 8, "title": "DBMS, RDBMS and SQL; servers and clients; relational versus non-relational"},
+        {"day": 9, "title": "Databases, schemas, tables, rows, columns, records and fields"},
+        {"day": 10, "title": "SQL Server data types and how to choose the right one"},
+        {"day": 11, "title": "Primary keys, unique identifiers and constraints"},
+        {"day": 12, "title": "Foreign keys; one-to-one, one-to-many and many-to-many relationships; ER diagrams"},
+        {"day": 13, "title": "Normalisation basics, indexes and metadata; inspecting an existing database's structure"},
+        {"day": 14, "title": "Week 2 assessment; project: build the small teaching database HarbourPointDB"}
+      ]
+    },
+    {
+      "id": 3,
+      "name": "SQL Server Management Studio",
+      "data": "Stack Overflow database (big-tech platform)",
+      "optional": false,
+      "days": [
+        {"day": 15, "title": "SSMS tour: connecting, Object Explorer, schemas, and keeping production and practice visibly apart"},
+        {"day": 16, "title": "Restoring the 10GB Stack Overflow database; inspecting its tables, columns, keys and indexes; diagrams, properties and built-in reports"},
+        {"day": 17, "title": "Finding and reading views, stored procedures, functions and triggers"},
+        {"day": 18, "title": "Running queries; reading results, messages and errors; exporting and importing data"},
+        {"day": 19, "title": "Project: exploration guide and a searchable object catalogue built from system views"}
+      ]
+    },
+    {
+      "id": 4,
+      "name": "SQL fundamentals and query writing",
+      "data": "Stack Overflow database",
+      "optional": false,
+      "days": [
+        {"day": 20, "title": "SELECT and FROM; reading a query line by line"},
+        {"day": 21, "title": "Week 3 assessment; DISTINCT, aliases and comments"},
+        {"day": 22, "title": "WHERE and comparison operators"},
+        {"day": 23, "title": "AND, OR, NOT and the order they are evaluated in"},
+        {"day": 24, "title": "LIKE and wildcards"},
+        {"day": 25, "title": "BETWEEN, IN and NOT IN"},
+        {"day": 26, "title": "NULL: IS NULL, IS NOT NULL, and why = NULL never works"},
+        {"day": 27, "title": "ORDER BY, ASC, DESC, TOP and OFFSET-FETCH"},
+        {"day": 28, "title": "Week 4 assessment; expressions and calculated columns"},
+        {"day": 29, "title": "Filtering by date and time"},
+        {"day": 30, "title": "String functions; interpreting queries written by other developers"},
+        {"day": 31, "title": "Project: searchable Stack Overflow users and posts app (first Python + Streamlit app, read-only)"}
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Data manipulation and management",
+      "data": "Generated telco call records",
+      "optional": false,
+      "days": [
+        {"day": 32, "title": "INSERT and reading affected rows"},
+        {"day": 33, "title": "UPDATE and DELETE safely: the SELECT-first habit"},
+        {"day": 34, "title": "Transactions: BEGIN TRANSACTION, COMMIT, ROLLBACK"},
+        {"day": 35, "title": "Week 5 assessment; TRY/CATCH error handling"},
+        {"day": 36, "title": "Duplicates, NULL handling, TRUNCATE versus DELETE"},
+        {"day": 37, "title": "Bulk-loading 10 million+ generated telco call records; import/export, validation and data cleaning"},
+        {"day": 38, "title": "Project: telco subscriber management app with register, edit, search and delete"}
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Multiple tables and complex queries",
+      "data": "Synthea synthetic hospital records",
+      "optional": false,
+      "days": [
+        {"day": 39, "title": "Reading relationships to decide what to join; INNER JOIN"},
+        {"day": 40, "title": "LEFT, RIGHT and FULL OUTER JOIN"},
+        {"day": 41, "title": "CROSS JOIN and SELF JOIN"},
+        {"day": 42, "title": "Week 6 assessment; joining three or more tables"},
+        {"day": 43, "title": "UNION and UNION ALL"},
+        {"day": 44, "title": "Subqueries and correlated subqueries"},
+        {"day": 45, "title": "Common Table Expressions and temporary tables"},
+        {"day": 46, "title": "Reading and debugging existing JOINs; cross-database queries (where authorised)"},
+        {"day": 47, "title": "Project: patient journey explorer on Synthea data (patients, encounters, conditions, medications)"}
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Aggregation and reports",
+      "data": "Contoso e-commerce and retail",
+      "optional": false,
+      "days": [
+        {"day": 48, "title": "COUNT, SUM, AVG, MIN, MAX and GROUP BY"},
+        {"day": 49, "title": "Week 7 assessment; HAVING"},
+        {"day": 50, "title": "CASE and conditional aggregation"},
+        {"day": 51, "title": "Date, string and maths functions for reports"},
+        {"day": 52, "title": "Window functions: ROW_NUMBER, RANK, DENSE_RANK and running totals"},
+        {"day": 53, "title": "Daily, weekly, monthly, financial and management reports; parameterised reports"},
+        {"day": 54, "title": "Project: Contoso sales and inventory dashboard with filters, charts and Excel/CSV export"}
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Database design and advanced objects",
+      "data": "An ERP-style schema you design",
+      "optional": false,
+      "days": [
+        {"day": 55, "title": "Design principles; 1NF, 2NF, 3NF, BCNF; when to denormalise"},
+        {"day": 56, "title": "Week 8 assessment; unique, check and default constraints; identity versus sequences"},
+        {"day": 57, "title": "Clustered and non-clustered indexes"},
+        {"day": 58, "title": "Views and indexed views"},
+        {"day": 59, "title": "Stored procedures and user-defined functions"},
+        {"day": 60, "title": "Triggers, partitioning, migrations, schema changes and dependencies"},
+        {"day": 61, "title": "Project: ERP-style finance and inventory database with reusable objects"}
+      ]
+    },
+    {
+      "id": 9,
+      "name": "SQL Server administration",
+      "data": "All lab databases",
+      "optional": false,
+      "days": [
+        {"day": 62, "title": "Administration versus development; creating, altering and safely dropping databases"},
+        {"day": 63, "title": "Week 9 assessment; logins, users and roles; authentication versus authorisation"},
+        {"day": 64, "title": "GRANT, DENY, REVOKE and least privilege"},
+        {"day": 65, "title": "Recovery models; full, differential and transaction log backups"},
+        {"day": 66, "title": "Restores and a disaster recovery drill"},
+        {"day": 67, "title": "SQL Server Agent, jobs, failed jobs and the error log"},
+        {"day": 68, "title": "Maintenance, DBCC CHECKDB integrity checks, storage and health checks"},
+        {"day": 69, "title": "Project: read-only SQL Server administration dashboard"}
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Advanced SQL and performance",
+      "data": "Stack Overflow + HammerDB load",
+      "optional": false,
+      "days": [
+        {"day": 70, "title": "Week 10 assessment; how a query executes; reading execution plans"},
+        {"day": 71, "title": "Index selection, fragmentation, statistics and SARGable queries"},
+        {"day": 72, "title": "Locking, blocking, deadlocks, ACID and isolation levels"},
+        {"day": 73, "title": "Dynamic Management Views and Query Store; finding slow queries"},
+        {"day": 74, "title": "Connection pooling, large databases and bottleneck troubleshooting"},
+        {"day": 75, "title": "Project: performance monitoring and query analysis tool, tested under HammerDB load"}
+      ]
+    },
+    {
+      "id": 11,
+      "name": "App-to-database discovery",
+      "data": "An open-source sample app in your lab",
+      "optional": false,
+      "days": [
+        {"day": 76, "title": "Routes, URLs, page titles and iframe titles as clues; identifying modules"},
+        {"day": 77, "title": "Week 11 assessment; following network requests to API endpoints"},
+        {"day": 78, "title": "Backend tracing: controllers, actions, views, Razor Pages, services, repositories, models"},
+        {"day": 79, "title": "Finding the SQL: EF mappings, ADO.NET calls, stored procedure calls, connection configuration"},
+        {"day": 80, "title": "Verifying in the database with metadata and dependency views (sample app in your lab)"},
+        {"day": 81, "title": "Building the catalogue: page, route, controller, procedure, tables, relationships"},
+        {"day": 82, "title": "Project: Application-to-Database Mapping Tool v1, built against an open-source sample app in your lab"}
+      ]
+    },
+    {
+      "id": 12,
+      "name": "C#, ASP.NET and SQL Server",
+      "data": "Bank customers and accounts",
+      "optional": false,
+      "days": [
+        {"day": 83, "title": "C# basics: variables, data types, methods"},
+        {"day": 84, "title": "Week 12 assessment; classes, objects and exception handling"},
+        {"day": 85, "title": "ASP.NET Core architecture: controllers, models, views, Razor Pages, dependency injection, configuration"},
+        {"day": 86, "title": "ADO.NET: SqlConnection, SqlCommand, SqlDataReader, SqlDataAdapter, SqlParameter"},
+        {"day": 87, "title": "Entity Framework Core and LINQ; Entity Framework 6 in older apps"},
+        {"day": 88, "title": "Calling stored procedures from C#; logging and database error handling"},
+        {"day": 89, "title": "Project: ASP.NET Core CRUD app for bank customers and accounts"}
+      ]
+    },
+    {
+      "id": 13,
+      "name": "SQL injection and database security",
+      "data": "PaySim mobile money",
+      "optional": false,
+      "days": [
+        {"day": 90, "title": "What SQL injection is and how string concatenation causes it"},
+        {"day": 91, "title": "Week 13 assessment; injection categories: authentication bypass, error-based, blind (concepts)"},
+        {"day": 92, "title": "Impact on confidentiality, integrity and availability; recognising vulnerable ASP.NET code"},
+        {"day": 93, "title": "Parameterised queries with SqlCommand and SqlParameter"},
+        {"day": 94, "title": "Safe Entity Framework queries and the risks of raw SQL"},
+        {"day": 95, "title": "Stored procedure security and safe dynamic SQL"},
+        {"day": 96, "title": "Input validation and allow-lists"},
+        {"day": 97, "title": "Least-privilege database accounts for applications"},
+        {"day": 98, "title": "Week 14 assessment; secure connection strings and secret management"},
+        {"day": 99, "title": "Authentication and authorisation in the application"},
+        {"day": 100, "title": "Safe error handling, logging and SQL Server Audit"},
+        {"day": 101, "title": "Project: secure login app and parameterised search app"},
+        {"day": 102, "title": "Project: secure CRUD app and database permissions management tool"},
+        {"day": 103, "title": "Project: SQL injection prevention checklist and ASP.NET database security review guide"}
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Database application development",
+      "data": "Any lab database",
+      "optional": false,
+      "days": [
+        {"day": 104, "title": "Tool architecture: reusable config, credentials from environment variables, read-only by default"},
+        {"day": 105, "title": "Week 15 assessment; table and schema explorer"},
+        {"day": 106, "title": "Stored procedure catalogue and multi-table search"},
+        {"day": 107, "title": "SQL query runner with safety controls"},
+        {"day": 108, "title": "Backup monitoring and database health dashboard"},
+        {"day": 109, "title": "User and permissions management interface"},
+        {"day": 110, "title": "Excel, CSV and PDF exports; packaging and internal network hosting"},
+        {"day": 111, "title": "SQL Server documentation generator; README, user guide, handover documentation"}
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Systems programming and integration",
+      "data": "PaySim mobile money",
+      "optional": false,
+      "days": [
+        {"day": 112, "title": "Week 16 assessment; how apps, APIs and databases fit into wider systems; legacy environments"},
+        {"day": 113, "title": "ETL, data migration, synchronisation, scheduled jobs and alerts"},
+        {"day": 114, "title": "Git, dev/test/production environments and basic CI/CD for databases"},
+        {"day": 115, "title": "Project: scheduled fraud-alert report on PaySim data that extracts, processes, generates and saves"}
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Professional best practice",
+      "data": "Cross-industry",
+      "optional": false,
+      "days": [
+        {"day": 116, "title": "Protecting production: change management and safe schema changes that don't break dependent apps"},
+        {"day": 117, "title": "Data privacy, audit trails, access policies and documentation standards"}
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Core capstone",
+      "data": "Two industries of your choice",
+      "optional": false,
+      "days": [
+        {"day": 118, "title": "Capstone build: integrate the database, apps, mapping and monitoring"},
+        {"day": 119, "title": "Week 17 assessment; capstone security, performance and documentation pass"},
+        {"day": 120, "title": "Capstone demonstration, handover pack and a training plan for a new team member"}
+      ]
+    },
+    {
+      "id": "A",
+      "name": "Advanced track (optional)",
+      "data": "E-commerce, telco and banking at scale",
+      "optional": true,
+      "days": [
+        {"day": 121, "area": "Scaling", "title": "Why databases slow down at scale: scale up versus scale out; OLTP versus analytics workloads"},
+        {"day": 122, "area": "Scaling", "title": "Load testing with HammerDB: build a benchmark schema and record a baseline"},
+        {"day": 123, "area": "Scaling", "title": "Columnstore indexes: moving heavy analytics off row-by-row tables"},
+        {"day": 124, "area": "Scaling", "title": "In-Memory OLTP for very hot tables (telco top-ups, payment queues)"},
+        {"day": 125, "area": "Caching", "title": "Application caching and the cache-aside pattern; what to cache and for how long"},
+        {"day": 126, "area": "Caching", "title": "Week 18 assessment; Redis in front of SQL Server, cache invalidation, measuring the speed-up"},
+        {"day": 127, "area": "Caching", "title": "CDNs and edge caching: cache headers, what can and can't be cached safely, personal data risks"},
+        {"day": 128, "area": "Replication", "title": "Replication concepts: synchronous versus asynchronous, replication lag, consistency trade-offs (CAP)"},
+        {"day": 129, "area": "Replication", "title": "Log shipping between two instances: a warm standby"},
+        {"day": 130, "area": "Replication", "title": "Transactional replication: publisher, distributor, subscriber; reporting copies"},
+        {"day": 131, "area": "Replication", "title": "Always On availability groups, including read-scale groups and readable secondaries"},
+        {"day": 132, "area": "Replication", "title": "Routing read-only traffic to replicas (read intent, listeners, load-balancing reads)"},
+        {"day": 133, "area": "Availability", "title": "Week 19 assessment; failover, RPO and RTO, and a disaster recovery drill"},
+        {"day": 134, "area": "Partitioning", "title": "Partitioning a billion-row table; sliding-window archiving of old data"},
+        {"day": 135, "area": "Sharding", "title": "Sharding concepts: shard keys, range, hash and directory sharding, hotspots"},
+        {"day": 136, "area": "Sharding", "title": "Build a three-shard lab with application-level routing in Python and a shard map"},
+        {"day": 137, "area": "Sharding", "title": "Cross-shard queries, resharding and globally unique IDs"},
+        {"day": 138, "area": "Sharding", "title": "How telcos and big tech scale beyond one engine: Azure SQL Hyperscale and elastic pools, distributed SQL, NoSQL stores (concepts and when to choose them)"},
+        {"day": 139, "area": "Data movement", "title": "Change data capture, change tracking and ETL into a separate analytics database"},
+        {"day": 140, "area": "Observability", "title": "Week 20 assessment; monitoring a multi-server estate: waits, Query Store, alerts"},
+        {"day": 141, "area": "Project", "title": "Scaled e-commerce read architecture: primary, two readable replicas, Redis, before-and-after load test"},
+        {"day": 142, "area": "Security", "title": "Encryption: TDE, Always Encrypted, encrypted backups, TLS connections"},
+        {"day": 143, "area": "Security", "title": "Row-level security and dynamic data masking for branches, tenants and roles"},
+        {"day": 144, "area": "Security", "title": "SQL Server Audit and Extended Events: detecting suspicious database activity"},
+        {"day": 145, "area": "Security", "title": "Common attack paths in SQL Server (excess privilege, impersonation, dangerous features) and hardening against them"},
+        {"day": 146, "area": "Security", "title": "Securing replicas, reporting copies and backups, which are often the weakest copy of the data"},
+        {"day": 147, "area": "Security", "title": "Week 21 assessment; incident response: investigating a simulated breach in your lab from logs"},
+        {"day": 148, "area": "Security", "title": "Compliance mapping: card data (PCI DSS), health data, telco and banking regulators, ISO 27001 database controls"},
+        {"day": 149, "area": "Capstone", "title": "Advanced capstone build: scaled and secured multi-industry platform"},
+        {"day": 150, "area": "Capstone", "title": "Advanced capstone demonstration and handover pack"}
+      ]
+    }
+  ]
+}

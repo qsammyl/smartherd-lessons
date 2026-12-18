@@ -57,7 +57,7 @@
     var href=course.curriculum||course.home||'index.html';
     return '<div class="prog-row">'+
       '<div class="pr-head"><div class="pr-name"><a href="'+esc(href)+'">'+esc(course.name)+'</a></div>'+
-      '<div class="pr-count">'+done+' of '+total+' weeks · '+pct+'%</div></div>'+
+      '<div class="pr-count">'+done+' of '+total+' '+(course.unit||'week')+'s · '+pct+'%</div></div>'+
       '<div class="pr-bar"><i style="width:'+pct+'%"></i></div>'+
       '<div class="prog-weeks">'+chips.join('')+'</div></div>';
   }

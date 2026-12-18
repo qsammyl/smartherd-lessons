@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Server &amp; Systems Programming &middot; CODECRAFT</title>
+<script>document.documentElement.classList.add('auth-pending');setTimeout(function(){document.documentElement.classList.remove('auth-pending');},6000);</script>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="appwrap">
+<div class="app">
+
+  <h1 class="vh">SQL Server &amp; Systems Programming</h1>
+
+  <!-- ===== sidebar ===== -->
+  <aside class="sidebar">
+    <div class="logo"><span class="mark">C</span><b>CODECRAFT</b></div>
+    <nav class="nav">
+      <a href="../index.html"><svg class="icn" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Dashboard</a>
+      <a class="active" href="../index.html#courses"><svg class="icn" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 9h16"/></svg> Courses</a>
+      <a href="../progress.html"><svg class="icn" viewBox="0 0 24 24"><path d="M5 19V9M10 19V5M15 19v-6M20 19v-9"/></svg> My progress</a>
+      <a class="admin-only" href="../admin.html"><svg class="icn" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg> Admin console</a>
+      <a class="soon" href="#"><svg class="icn" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5a3 3 0 0 1 0 6"/><path d="M19.5 20a6 6 0 0 0-3.2-5.3"/></svg> Community <span class="soon-tag">Soon</span></a>
+      <a class="soon" href="#"><svg class="icn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2 2M16.4 16.4l2 2M18.4 5.6l-2 2M7.6 16.4l-2 2"/></svg> Settings <span class="soon-tag">Soon</span></a>
+    </nav>
+    <div class="nav-bottom">
+      <a href="../login.html" data-signout><svg class="icn" viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> Sign out</a>
+    </div>
+  </aside>
+
+  <!-- ===== content ===== -->
+  <main class="content">
+
+    <div class="topbar">
+      <div class="sec-row"><h2 class="sec">SQL Server</h2><span class="chip" id="chip">&nbsp;</span></div>
+      <div class="topbar-right">
+        <div class="search"><svg class="icn" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+          <input id="q" placeholder="Search days and topics" aria-label="Search lessons"></div>
+      </div>
+    </div>
+
+    <div class="path-summary" id="summary"></div>
+    <div class="panel" id="now"></div>
+
+    <div class="curric" id="curric"><noscript>Turn on JavaScript to see your curriculum.</noscript></div>
+
+    <p class="dash-foot">120 core days plus an optional 30-day advanced track. Each day opens once you pass the one before. You submit from the form on the day page, which opens a GitHub issue for marking; that repo is public, so never include passwords or real data. Full detail is in the <a href="https://claude.ai/artifact/RXgAnXHkHk6Ciidc5PdFGn">programme handbook</a>, and past work is in <a href="https://github.com/qsammyl/smartherd-lessons/issues?q=%22SQL+Day%22">your submissions</a>.</p>
+  </main>
+</div>
+</div>
+
+<script src="../assets/supabase-config.js"></script>
+<script src="../assets/auth-guard.js" defer></script>
+<script src="../assets/ui.js" defer></script>
+<script>
+(function(){
+  var I={
+    check:'<svg class="icn" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 12l5 5L20 6"/></svg>',
+    play :'<svg class="icn" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M8 5l11 7-11 7z"/></svg>',
+    lock :'<svg class="icn" viewBox="0 0 24 24" style="width:14px;height:14px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    chev :'<svg class="icn chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'
+  };
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function cls(s){return /pass/i.test(s)?'passed':'waiting';}
+  function pad(n){return (n<10?'0':'')+n;}
+
+  var CUR=1, MODS=[], ENTRY={};
+
+  function passed(d){ return !!ENTRY[d.day] && cls(ENTRY[d.day].status)==='passed'; }
+
+  function dayRow(d){
+    var e=ENTRY[d.day], base=e?cls(e.status):'soon', now=(d.day===CUR);
+    var name='Day '+d.day+': '+(e?String(e.title).replace(/^Day\s+\d+:\s*/i,''):d.title);
+    var title=e?'<a class="w-title" href="'+esc(e.file)+'">'+esc(name)+'</a>':'<span class="w-title">'+esc(name)+'</span>';
+    var chips=[];
+    if(d.area) chips.push(d.area);
+    if(/assessment/i.test(d.title)) chips.push('Assessment');
+    if(/^project|; project/i.test(d.title)) chips.push('Project');
+    var right=base==='passed'?('Passed'+(e.score?' '+e.score:'')):(e?e.status:'Locked');
+    return '<div class="week'+(now?' now':'')+'">'+
+      '<span class="w-dot '+base+'">'+(base==='passed'?I.check:(e?I.play:I.lock))+'</span>'+
+      '<div class="w-main">'+title+(chips.length?'<div class="w-sessions">'+chips.map(function(c){return '<span class="chip-s">'+esc(c)+'</span>';}).join('')+'</div>':'')+'</div>'+
+      '<span class="w-right '+(e?(now?'now':base):'')+'">'+esc(right)+'</span></div>';
+  }
+
+  function unitHtml(m, i, open, days){
+    var first=m.days[0].day, last=m.days[m.days.length-1].day;
+    var done=m.days.filter(passed).length, all=done===m.days.length, now=(CUR>=first&&CUR<=last);
+    var pct=Math.round(done/m.days.length*100); if(now&&!all) pct=Math.max(pct,6);
+    var badge=all?'<span class="badge done">'+I.check+'</span>':now?'<span class="badge current">'+I.play+'</span>':'<span class="badge soon">'+I.lock+'</span>';
+    return '<details class="unit"'+(open?' open':'')+'><summary>'+
+      '<span class="num">'+(m.optional?'+':pad(i+1))+'</span>'+
+      '<span class="u-info"><span class="u-name">'+esc(m.name)+'</span>'+
+      '<span class="u-meta">'+esc('Days '+first+' to '+last+' · Practice data: '+m.data)+'</span>'+
+      '<span class="u-bar"><i style="width:'+pct+'%"></i></span></span>'+badge+I.chev+
+      '</summary><div class="u-body">'+days.map(dayRow).join('')+'</div></details>';
+  }
+
+  function render(query){
+    var q=(query||'').trim().toLowerCase();
+    document.getElementById('curric').innerHTML=MODS.map(function(m,i){
+      var days=q?m.days.filter(function(d){return ('day '+d.day+' '+d.title+' '+m.name).toLowerCase().indexOf(q)>=0;}):m.days;
+      if(!days.length) return '';
+      return unitHtml(m,i,q?true:(CUR>=m.days[0].day&&CUR<=m.days[m.days.length-1].day),days);
+    }).join('')||'<p class="u-meta" style="color:var(--quiet)">No days match your search.</p>';
+  }
+
+  function getJson(u){ return fetch(u,{cache:'no-store'}).then(function(r){return r.json();}); }
+  Promise.all([getJson('../data/sqlserver-lessons.json'),getJson('../data/sqlserver-syllabus.json')]).then(function(res){
+    var L=res[0], S=res[1], c=L.current||{};
+    CUR=c.day||1; MODS=S.modules||[];
+    (L.entries||[]).forEach(function(e){ ENTRY[e.day]=e; });
+    var total=CUR>S.coreDays?S.totalDays:S.coreDays;
+    var done=(L.entries||[]).filter(function(e){return cls(e.status)==='passed';}).length;
+    document.getElementById('summary').innerHTML=
+      '<div><div class="ps-big">Day '+CUR+' / '+total+'</div><div class="ps-lab">You are here</div></div>'+
+      '<div class="ps-bar"><i style="width:'+Math.max(2,Math.round(done/total*100))+'%"></i></div>'+
+      '<div class="ps-note">'+done+' passed · '+(L.entries||[]).length+' published</div>';
+    document.getElementById('chip').textContent=(MODS.length-1)+' modules · '+S.coreDays+' days';
+    var e=ENTRY[CUR];
+    document.getElementById('now').innerHTML='<div class="ph">'+(e?'<a href="'+esc(e.file)+'">'+esc(c.title)+'</a>':esc(c.title))+'</div>'+
+      '<p style="margin:0"><strong>'+esc(c.status)+'.</strong> '+esc(c.next)+'</p>';
+    render('');
+    var q=document.getElementById('q'); q.addEventListener('input',function(){ render(q.value); });
+  }).catch(function(){
+    document.getElementById('now').hidden=true;
+    document.getElementById('curric').innerHTML='<p class="u-meta" style="color:var(--quiet)">Could not load your curriculum. Please refresh.</p>';
+  });
+})();
+</script>
+</body>
+</html>

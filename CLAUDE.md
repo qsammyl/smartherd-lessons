@@ -7,7 +7,7 @@ This repo is Sam's **CODECRAFT** learning hub, live at https://smartherd-lessons
 The site is a learning hub for more than one course, grouped by subject:
 
 - **Internet of Things (IoT)** → **SmartHerd** (the original 52-week electronics-to-robotics course).
-- **Databases** → **SQL** (a 12-week beginner course).
+- **Databases** → **SQL** (a 12-week beginner course, SQLite in the browser) and **SQL Server & Systems Programming** (a 120-day daily course plus an optional 30-day advanced track, under `sql/`). These are two separate courses with separate data files. Don't merge them or delete one in favour of the other.
 
 `index.html` is the one **central dashboard**. It reads `data/catalog.json` (the subject → course hierarchy) and shows the courses as a grid of cards, each with a progress bar. There are **no per-course dashboards**: clicking a course card opens that course's **curriculum page** (the `lessons.html`-style expandable path), which is the course's home. To add a course, add it under a category in `data/catalog.json` and give it three things: a curriculum page, a `lessons.json` and a `syllabus.json`. Keep each course's data files flat in `data/` (so `vercel.json`'s `/data/*` no-store rule covers them).
 
@@ -21,13 +21,14 @@ Sam works in hospital IT in Accra, Ghana. He's strong on servers, networking, Li
 - `data/catalog.json`: the subject → course hierarchy that drives the dashboard.
 - **SmartHerd course:** `lessons.html` is its home and curriculum (the 52-week expandable path), reading `data/lessons.json` + `data/syllabus.json`. `data/lessons.json`: `current` (what Sam is on now) and `entries` (one per published page, oldest first); never delete entries. `data/syllabus.json`: the 52-week plan, each week = one lesson with 3 sessions (S1 Learn, S2 Build, S3 Submit).
 - **SQL course:** `sql-lessons.html` is its home and curriculum (12-week path), reading `data/sql-lessons.json` + `data/sql-syllabus.json`. Same JSON shapes as SmartHerd's.
+- **SQL Server course:** everything is under `sql/`, with `data/sqlserver-lessons.json` and `data/sqlserver-syllabus.json`. See "SQL Server & Systems Programming course" below.
 - `lessons/`: one page per session. SmartHerd pages are `wNN-sN.html` (for example `w02-s1.html`); `lesson-01.html` holds all of Week 1. SQL pages are `sql-lesson-NN.html`. Never delete or rewrite a past page, except to fix a factual error.
 - `assets/style.css`: shared styles. Use its classes; don't add per-page CSS.
 - `assets/submit.js` + `assets/supabase-config.js`: the submission boxes (see below).
 - `login.html` + `assets/auth-guard.js`: invite-only sign-in and client-side route protection (see below).
 - `progress.html`: a learner's own "My progress" page. `admin.html`: the super-admin console (users, course assignments, everyone's progress). `db/progress-admin.sql`: the schema for both (see "Progress, roles and the admin console").
 
-**The daily auto-publish task is SmartHerd-only** and unchanged: it still appends to `data/lessons.json` and adds a `lessons/wNN-sN.html` page. New SmartHerd pages must link back to `../lessons.html` (the SmartHerd curriculum), not `../index.html` (which is now the hub).
+**Two daily tasks publish here.** The SQL Server one is described in its own section below. The SmartHerd one is unchanged: it still appends to `data/lessons.json` and adds a `lessons/wNN-sN.html` page. New SmartHerd pages must link back to `../lessons.html` (the SmartHerd curriculum), not `../index.html` (which is now the hub).
 
 ## Page structure (copy lesson-01.html)
 
@@ -57,6 +58,7 @@ Every Session 3 ends with an interactive submission box so the learner can send 
 
 - Set `data-course` (the course id from `catalog.json`, e.g. `smartherd` or `sql`), `data-lesson` (the week number), and `data-title` on the section.
 - Each field is a `.sb-field` with a `<label>` (put extra guidance in a `<span class="hint">`) wrapping an `input` or `textarea` that carries a `data-key`. A field with `data-key="name"` is treated as the learner's name; every other key is stored as an answer.
+- Optional: `required` on a field blocks sending until it's filled; `class="code"` on a textarea marks a SQL answer; checkboxes with a `data-key` work; `<fieldset><legend>` groups fields; `data-issue-title` on the section also opens a pre-filled GitHub issue (SQL Server course only).
 - Keep the two buttons (`data-sb-submit`, `data-sb-copy`), the `data-sb-status` span, and the `data-sb-saved` line.
 
 How it behaves (`assets/submit.js`, framework-free, progressive): typing auto-saves a draft in the browser; "Submit for review" POSTs to Supabase when a key is configured; "Copy my answers" copies a tidy text block. Submissions go to a Supabase project set in `assets/supabase-config.js` (`url`, `anonKey`, `table`). The anon key is safe to ship; server-side Row Level Security (insert-only for `anon`) is what protects the data. Until a real `anonKey` is pasted in, boxes still save locally and offer the copy button, so the site works either way. The `submissions` table and its RLS policy are documented in `README.md`.
@@ -89,6 +91,33 @@ Every page except `login.html` is a protected page. A protected page must:
 - Wokwi's default ESP32 board is the **ESP32-DevKitC V4** (`board-esp32-devkit-c-v4`). Its pins: left side top to bottom 3V3, EN, VP, VN, 34, 35, 32, 33, 25, 26, 27, 14, 12, GND, 13, D2, D3, CMD, 5V; right side GND, 23, 22, TX, RX, 21, GND, 19, 18, 5, 17, 16, 4, 0, 2, 15, D1, D0, CLK. On this board D0 to D3, CMD and CLK are flash pins: never use them. GPIO 2 is the pin printed "2".
 - Wokwi doesn't simulate current, so a missing resistor still "works" there. Always say so when it matters.
 - When something can't be verified, say so on the page instead of guessing.
+
+## SQL Server & Systems Programming course
+
+Sam's 120-day SQL Server, ASP.NET and systems programming programme (plus an optional advanced track, Days 121 to 150). The full plan is the Claude doc "SQL Server and ASP.NET Systems Programmer: 120-Day Programme" (https://claude.ai/artifact/RXgAnXHkHk6Ciidc5PdFGn). Its course id in `catalog.json` is `sqlserver`, and it counts in days (`"unit": "day"`, with `totalWeeks` holding the number of days).
+
+### Files
+
+- `sql/index.html`: course home and curriculum. Reads the two data files. Don't hand-edit the day list.
+- `data/sqlserver-lessons.json`: `current` (day, title, status, next, blocked_since) and `entries` (one per published day, oldest first, with `status`, `score` and, once marked, `issue`). Never delete entries. Don't confuse it with `data/sql-lessons.json`, which is the 12-week course.
+- `data/sqlserver-syllabus.json`: all 150 days grouped by module, copied from the handbook. Doesn't change when a day is published.
+- `sql/day-NN.html`: one page per day, at least two digits (`day-01.html`, `day-120.html`). Never rewrite a past day except to fix a factual error.
+
+### Day page structure (copy sql/day-01.html)
+
+Same `<head>` (favicon, `auth-pending` snippet, stylesheet), header and closing scripts as `sql/day-01.html`: it's a protected page like every other. Then: meta line (Day N of 120, module, published date), `<h1>`, `.lead`, time and needs, a `.toc`, teaching sections that each open with a drawing, the T-SQL syntax with expected output, common mistakes as a table, the module's security lens in a `.callout`, a mini app, exercises and a video, the answer form, a revision summary, the next day, a word list and Sources. Follow the drawing, video and writing-style rules in this file.
+
+### The answer form
+
+Copy the `<h2 id="submit">` section from `sql/day-01.html`: the public-repo warning, then a `<section class="submit-box">` with `data-course="sqlserver"`, `data-lesson="<day number>"`, `data-title`, and `data-issue-title="SQL Day NN submission"`. Inside, a Quiz `<fieldset>` (every field `required`, SQL answers `class="code"`), then Exercises and Daily assignment. Every field has a `<label for>`, an `id` and a `data-key`.
+
+"Submit for review" does two things: it opens a pre-filled GitHub issue on this repo (this is what gets marked), and it saves a row to Supabase like every other course (this moves the progress bar). Issues are public, so the warning must stay.
+
+### Rules for this course
+
+- All practice uses Sam's own lab and public or synthetic data (HarbourPointDB, Stack Overflow, generated telco records, Synthea, Contoso, PaySim, HammerDB). Never his workplace database, not even read-only. Workplace discovery is browser-only, as a normal user.
+- Read submissions with `gh api "repos/qsammyl/smartherd-lessons/issues?state=all"`. After marking, set that entry's `status` ("Passed" or "Needs another try"), `score` and `issue` in `data/sqlserver-lessons.json`. Publish the next day only after a pass.
+- Commit message: `Add SQL Day N: <title>`.
 
 ## Writing style
 
