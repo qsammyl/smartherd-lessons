@@ -428,23 +428,39 @@ html.auth-pending body { visibility: hidden; }
 .auth-status { font-size:13.5px; min-height:1.2em; margin:14px 0 0; }
 .auth-status.err { color:var(--red); } .auth-status.ok { color:var(--good); } .auth-status.busy { color:var(--accent); }
 
-/* First-login name gate (injected by auth-guard.js) */
-.namegate { position:fixed; inset:0; z-index:300; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(0,0,0,.5); }
-.namegate .auth-card { max-width:420px; margin:0; }
-.namegate .auth-sub { word-break:break-word; }
-.namegate a { color:var(--accent); }
+/* First-login name gate (injected by auth-guard.js) — dark glass look */
+.namegate { position:fixed; inset:0; z-index:300; display:flex; align-items:center; justify-content:center; padding:24px;
+  background:rgba(8,10,14,.55); backdrop-filter:blur(6px) saturate(1.05); -webkit-backdrop-filter:blur(6px) saturate(1.05); }
+.namegate .auth-card {
+  max-width:420px; margin:0; color:#f3f5f8;
+  background:rgba(22,24,31,.72);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 24px 70px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter:blur(22px) saturate(1.3); -webkit-backdrop-filter:blur(22px) saturate(1.3);
+}
+.namegate .auth-brand { color:#fff; opacity:.9; }
+.namegate .auth-brand .mark { background:rgba(255,255,255,.12); color:#fff; }
+.namegate .auth-card h1 { color:#fff; }
+.namegate .auth-sub { color:rgba(236,239,244,.7); word-break:break-word; }
+.namegate .auth-field label { color:rgba(236,239,244,.92); }
+.namegate .auth-field input { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.18); color:#fff; }
+.namegate .auth-field input::placeholder { color:rgba(236,239,244,.45); }
+.namegate .auth-field input:focus { outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent); background:rgba(255,255,255,.12); }
+.namegate .auth-status { color:rgba(236,239,244,.75); }
+.namegate a { color:#ff9ec4; }
 .auth-foot { font-size:13px; color:var(--quiet); margin:18px 0 0; text-align:center; }
 .auth-foot a { color:var(--accent); text-decoration:none; }
 .auth-foot a:hover { text-decoration:underline; }
 
-/* Settings page (settings.html) */
-.app .set-grid { display:flex; flex-direction:column; gap:16px; max-width:560px; }
+/* Settings page (settings.html) — two cards side by side so it fits without scrolling */
+.app .set-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; align-items:start; max-width:900px; }
 .app .set-card { border:1px solid var(--edge); border-radius:var(--radius-md); background:var(--panel); padding:20px 22px; }
 .app .set-card h3 { margin:0 0 4px; font-size:17px; font-weight:700; }
 .app .set-card .set-sub { color:var(--quiet); font-size:13.5px; margin:0 0 16px; }
 .app .set-card .auth-field:last-of-type { margin-bottom:16px; }
 .app .set-card .auth-btn { width:auto; min-width:150px; padding-left:22px; padding-right:22px; margin:0; }
 .app .set-card input[readonly] { opacity:.65; cursor:not-allowed; }
+@media (max-width:760px){ .app .set-grid { grid-template-columns:1fr; max-width:560px; } }
 
 /* ===================== Admin-only navigation ===================== */
 /* Hidden until the route guard confirms an admin and sets <html class="is-admin">. */
