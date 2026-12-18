@@ -111,8 +111,9 @@
 <text x="416" y="118" font-size="12.5" style="fill:var(--ink)">&#8226; rules stop bad or missing values</text>
 <text x="416" y="140" font-size="12.5" style="fill:var(--ink)">&#8226; you ask with SQL and it finds rows fast</text>
 <text x="416" y="162" font-size="12.5" style="fill:var(--ink)">&#8226; many people and apps can share it safely</text>
-</svg><figcaption>The big wins: the database enforces the type of each column, finds rows quickly, and lets many apps share the same data without stepping on each other.</figcaption></figure>
+</svg><figcaption>The big wins: most databases enforce the type of each column (see the note below about SQLite), and they find rows quickly, and let many apps share the same data without stepping on each other.</figcaption></figure>
 <p>In short: a spreadsheet trusts you to keep it tidy. A database makes tidiness a rule, and it answers questions with a short written command instead of scrolling. That command is SQL.</p>
+<div class="callout"><strong>One exception worth knowing: SQLite.</strong> Most databases, such as SQL Server and PostgreSQL, refuse to put the word "four" in a whole-number column. SQLite, the one you'll use in Session 2, is more relaxed. A normal SQLite table treats the type as a recommendation, so it would store "four" anyway. It only refuses if the table was created with the word <code>STRICT</code> at the end. Also, putting the number 123 in a text column isn't usually an error: it's stored as the text "123".</div>
 
 <h2 id="c">Part C: What SQL is, and the shape of a SELECT</h2>
 <p><strong>SQL</strong> stands for Structured Query Language. It is the language almost every database speaks. You write a short statement that <em>describes</em> what you want, and the database figures out how to fetch it. The most common statement by far is <code>SELECT</code>, which reads data without changing anything.</p>
@@ -255,7 +256,7 @@ The data is the same, but the column headings in the result now read <code>anima
 
 <h3>Sources</h3>
 <ul>
-<li>SQL SELECT syntax, SQLite documentation: <a href="https://www.sqlite.org/lang_select.html">The SELECT statement</a> and <a href="https://www.sqlite.org/datatype3.html">datatypes in SQLite</a>.</li>
+<li>SQL SELECT syntax, SQLite documentation: <a href="https://www.sqlite.org/lang_select.html">The SELECT statement</a> and <a href="https://www.sqlite.org/datatype3.html">datatypes in SQLite</a>, and <a href="https://www.sqlite.org/stricttables.html">STRICT tables</a>.</li>
 <li>Sqlime, the in-browser SQLite playground used in Session 2: <a href="https://sqlime.org">sqlime.org</a>. It runs SQLite compiled to WebAssembly entirely in your browser, so your data stays on your machine (<a href="https://antonz.org/sqlite-playground/">how it works</a>).</li>
 </ul>
 <p><a href="../sql-lessons.html">&larr; All SQL lessons</a></p>
