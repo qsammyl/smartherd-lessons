@@ -20,7 +20,7 @@ Sam works in hospital IT in Accra, Ghana. He's strong on servers, networking, Li
 - `index.html`: the **central dashboard**. Reads `data/catalog.json`, shows the courses as a grid of cards with progress bars. Each card links to that course's curriculum page. Don't hand-edit course data into it.
 - `data/catalog.json`: the subject → course hierarchy that drives the dashboard.
 - **SmartHerd course:** `lessons.html` is its home and curriculum (the 52-week expandable path), reading `data/lessons.json` + `data/syllabus.json`. `data/lessons.json`: `current` (what Sam is on now) and `entries` (one per published page, oldest first); never delete entries. `data/syllabus.json`: the 52-week plan, each week = one lesson with 3 sessions (S1 Learn, S2 Build, S3 Submit).
-- **SQL course:** `sql-lessons.html` is its home and curriculum (12-week path), reading `data/sql-lessons.json` + `data/sql-syllabus.json`. Same JSON shapes as SmartHerd's.
+- **SQL course:** `sql-lessons.html` is its home and curriculum (12-week path), reading `data/sql-lessons.json` + `data/sql-syllabus.json`. Same JSON shapes as SmartHerd's. It's a group course for Sam's junior colleagues; see "The 12-week SQL course" below.
 - **SQL Server course:** everything is under `sql/`, with `data/sqlserver-lessons.json` and `data/sqlserver-syllabus.json`. See "SQL Server & Systems Programming course" below.
 - `lessons/`: one page per session. SmartHerd pages are `wNN-sN.html` (for example `w02-s1.html`); `lesson-01.html` holds all of Week 1. SQL pages are `sql-lesson-NN.html`. Never delete or rewrite a past page, except to fix a factual error.
 - `assets/style.css`: shared styles. Use its classes; don't add per-page CSS.
@@ -28,7 +28,7 @@ Sam works in hospital IT in Accra, Ghana. He's strong on servers, networking, Li
 - `login.html` + `assets/auth-guard.js`: invite-only sign-in and client-side route protection (see below).
 - `progress.html`: a learner's own "My progress" page. `admin.html`: the super-admin console (users, course assignments, everyone's progress). `db/progress-admin.sql`: the schema for both (see "Progress, roles and the admin console").
 
-**Two daily tasks publish here.** The SQL Server one is described in its own section below. The SmartHerd one is unchanged: it still appends to `data/lessons.json` and adds a `lessons/wNN-sN.html` page. New SmartHerd pages must link back to `../lessons.html` (the SmartHerd curriculum), not `../index.html` (which is now the hub).
+**Three scheduled tasks publish here.** The two database ones are described in their own sections below. The SmartHerd one is unchanged: it still appends to `data/lessons.json` and adds a `lessons/wNN-sN.html` page. New SmartHerd pages must link back to `../lessons.html` (the SmartHerd curriculum), not `../index.html` (which is now the hub).
 
 ## Page structure (copy lesson-01.html)
 
@@ -92,6 +92,18 @@ Every page except `login.html` is a protected page. A protected page must:
 - Wokwi doesn't simulate current, so a missing resistor still "works" there. Always say so when it matters.
 - When something can't be verified, say so on the page instead of guessing.
 
+## The 12-week SQL course
+
+This one is for Sam's **junior colleagues**, not for Sam. Several people take it at once, so nothing in it can depend on one person's progress.
+
+- Write for a complete beginner. Don't assume Linux, Python or hospital knowledge, and don't address the reader as Sam. Leave the name box empty (`submit.js` fills it from the sign-in).
+- All practice uses SQLite in the browser and made-up data. Never hospital data.
+- One page per week, `lessons/sql-lesson-NN.html`, holding all three sessions (copy `lessons/sql-lesson-01.html`). A new one opens every Monday, whoever has or hasn't submitted.
+- In `data/sql-lessons.json`, every entry's `status` is "Open". There is no shared "Passed": `sql-lessons.html` shows each learner their own submitted weeks. `marked_through` is the time of the newest submission already reviewed.
+- Submissions go to Supabase only (`course = 'sql'`), never to GitHub issues.
+- **This repo is public.** Never put a learner's name, email, answers, score or feedback in it, including commit messages. Reviews go to Sam only.
+- Commit message: `Add SQL course Lesson N: <title>`.
+
 ## SQL Server & Systems Programming course
 
 Sam's 120-day SQL Server, ASP.NET and systems programming programme (plus an optional advanced track, Days 121 to 150). The full plan is the Claude doc "SQL Server and ASP.NET Systems Programmer: 120-Day Programme" (https://claude.ai/artifact/RXgAnXHkHk6Ciidc5PdFGn). Its course id in `catalog.json` is `sqlserver`, and it counts in days (`"unit": "day"`, with `totalWeeks` holding the number of days).
@@ -99,7 +111,7 @@ Sam's 120-day SQL Server, ASP.NET and systems programming programme (plus an opt
 ### Files
 
 - `sql/index.html`: course home and curriculum. Reads the two data files. Don't hand-edit the day list.
-- `data/sqlserver-lessons.json`: `current` (day, title, status, next, blocked_since) and `entries` (one per published day, oldest first, with `status`, `score` and, once marked, `issue`). Never delete entries. Don't confuse it with `data/sql-lessons.json`, which is the 12-week course.
+- `data/sqlserver-lessons.json`: `current` (day, title, status, next, blocked_since) and `entries` (one per published day, oldest first, with `status`, `score` and, once marked, `issue` and/or `marked_at`). Never delete entries. Don't confuse it with `data/sql-lessons.json`, which is the 12-week course.
 - `data/sqlserver-syllabus.json`: all 150 days grouped by module, copied from the handbook. Doesn't change when a day is published.
 - `sql/day-NN.html`: one page per day, at least two digits (`day-01.html`, `day-120.html`). Never rewrite a past day except to fix a factual error.
 
@@ -116,7 +128,7 @@ Copy the `<h2 id="submit">` section from `sql/day-01.html`: the public-repo warn
 ### Rules for this course
 
 - All practice uses Sam's own lab and public or synthetic data (HarbourPointDB, Stack Overflow, generated telco records, Synthea, Contoso, PaySim, HammerDB). Never his workplace database, not even read-only. Workplace discovery is browser-only, as a normal user.
-- Read submissions with `gh api "repos/qsammyl/smartherd-lessons/issues?state=all"`. After marking, set that entry's `status` ("Passed" or "Needs another try"), `score` and `issue` in `data/sqlserver-lessons.json`. Publish the next day only after a pass.
+- Read submissions with `gh api "repos/qsammyl/smartherd-lessons/issues?state=all"`. If there's no issue for the day, check the hub's Supabase for Sam's row (`course = 'sqlserver'`) in case he submitted but didn't click Create on GitHub. After marking, set that entry's `status` ("Passed" or "Needs another try"), `score` and `issue` in `data/sqlserver-lessons.json`. Publish the next day only after a pass.
 - Commit message: `Add SQL Day N: <title>`.
 
 ## Writing style

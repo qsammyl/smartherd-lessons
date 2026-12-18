@@ -242,6 +242,14 @@
     }
     showSaved(box);
 
+    // Fill in the signed-in person's name if the box is still empty.
+    var nameEl = box.querySelector('[data-key="name"]');
+    if (nameEl && window.HUB_READY) {
+      window.HUB_READY.then(function (HUB) {
+        if (HUB && HUB.name && !nameEl.value.trim()) nameEl.value = HUB.name;
+      });
+    }
+
     var statusEl = box.querySelector("[data-sb-status]");
     var submitBtn = box.querySelector("[data-sb-submit]");
     var copyBtn = box.querySelector("[data-sb-copy]");
