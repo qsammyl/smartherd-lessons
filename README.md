@@ -90,6 +90,8 @@ Each learner has their own progress, an admin assigns courses to people, and one
 
 **Data model** (`db/progress-admin.sql`): `profiles` (one row per user, `role` = learner | admin), `enrollments` (which courses a user is assigned), and the new `submissions.user_id`. An `is_admin()` function and RLS policies let a learner see only their own rows while an admin sees all. A trigger creates a profile for each new sign-up; the migration backfills existing users.
 
+**Learners name themselves.** On the first sign-in (or any later one where the name is still blank), `auth-guard.js` shows a small "What should we call you?" card that saves the learner's name to `profiles.full_name`. That name, next to the email, is what the admin console lists, so you can tell who an address belongs to. The `"update own profile not role"` policy lets a user set their own name but keeps their role at `learner`, so no one can self-promote to admin. Existing deployments must re-run `db/progress-admin.sql` (safe to re-run) to add this policy; until then the card still appears but saving falls back to a "continue for now" link.
+
 ### Turn it on (one-time)
 
 1. **Run the migration.** In the Supabase project, open **SQL Editor** and run the whole of [`db/progress-admin.sql`](db/progress-admin.sql). It is safe to re-run. (Run it *after* the `submissions` table above already exists.) It includes the table `GRANT`s the signed-in role needs; if you ever see a `42501 permission denied` on submit, it means those grants are missing — re-run the migration, or run `grant insert, select on public.submissions to authenticated;` (plus `select, insert, update on public.profiles` and `select, insert, delete on public.enrollments`).

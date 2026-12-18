@@ -70,6 +70,18 @@ create policy "admin updates profiles"
   using (public.is_admin())
   with check (public.is_admin());
 
+-- A user may update their OWN profile so they can name themselves on first
+-- sign-in (so an admin can tell who an email address belongs to). The WITH
+-- CHECK keeps the row's role at 'learner', so no one can self-promote to admin
+-- this way. An admin's own edits still pass through the admin policy above
+-- (policies are OR-ed), so admins are not limited by this rule.
+drop policy if exists "update own profile not role" on public.profiles;
+create policy "update own profile not role"
+  on public.profiles for update
+  to authenticated
+  using (id = auth.uid())
+  with check (id = auth.uid() and role = 'learner');
+
 -- New sign-ups get a profile automatically.
 create or replace function public.handle_new_user()
 returns trigger

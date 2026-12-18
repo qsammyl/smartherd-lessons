@@ -108,11 +108,9 @@
     reveal();
 
     var u = HUB.user, meta = u.user_metadata || {};
-    var name = (profile && profile.full_name) || meta.full_name || meta.name ||
-      (u.email ? u.email.split("@")[0] : "");
-    HUB.name = name;
-    var hero = document.getElementById("heroName");
-    if (hero && name) hero.textContent = "Welcome back, " + name;
+    var storedName = ((profile && profile.full_name) || meta.full_name || meta.name || "").trim();
+    HUB.name = storedName || (u.email ? u.email.split("@")[0] : "");
+    updateGreeting();
 
     [].forEach.call(document.querySelectorAll("[data-signout]"), function (el) {
       el.addEventListener("click", function (e) {
@@ -128,5 +126,94 @@
     });
 
     done();
+
+    // First (or any) login where we still don't have a name: ask for it, so an
+    // admin can tell who an email address belongs to. See askForName below.
+    if (!storedName) askForName(sb);
+  }
+
+  function updateGreeting() {
+    var hero = document.getElementById("heroName");
+    if (hero && HUB.name) hero.textContent = "Welcome back, " + HUB.name;
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  // A small blocking card that lets the signed-in user type their name. It
+  // reuses the auth-* styles from style.css. Saving writes profiles.full_name
+  // (allowed by the "update own profile not role" policy); if that fails it
+  // never traps the user — a "continue for now" link appears and they are
+  // asked again next time.
+  function askForName(sb) {
+    var u = HUB.user || {};
+    if (document.getElementById("namegate")) return;
+    var wrap = document.createElement("div");
+    // "appwrap" carries the themed CSS variables (light + dark) that the
+    // auth-* card styles rely on; "namegate" makes it a centered overlay.
+    wrap.className = "appwrap namegate";
+    wrap.id = "namegate";
+    wrap.innerHTML =
+      '<div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="ngTitle">' +
+        '<div class="auth-brand"><span class="mark">C</span> CODECRAFT</div>' +
+        '<h1 id="ngTitle">What should we call you?</h1>' +
+        '<p class="auth-sub">Add your name so your tutor can see whose work is whose. ' +
+          "You're signed in as " + esc(u.email || "") + ".</p>" +
+        '<div class="auth-field">' +
+          '<label for="ngName">Your name</label>' +
+          '<input id="ngName" type="text" autocomplete="name" maxlength="120" ' +
+            'placeholder="First and last name">' +
+        "</div>" +
+        '<button type="button" class="auth-btn" id="ngSave">Save and continue</button>' +
+        '<p class="auth-status" id="ngStatus" role="status"></p>' +
+        '<p class="auth-status" id="ngSkip" hidden>' +
+          '<a href="#" id="ngSkipLink">Continue without this for now</a></p>' +
+      "</div>";
+    document.body.appendChild(wrap);
+
+    var input = wrap.querySelector("#ngName");
+    var btn = wrap.querySelector("#ngSave");
+    var st = wrap.querySelector("#ngStatus");
+    var skip = wrap.querySelector("#ngSkip");
+    input.focus();
+
+    function setSt(m, c) { st.textContent = m || ""; st.className = "auth-status" + (c ? " " + c : ""); }
+    function close() { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }
+
+    function save() {
+      var val = (input.value || "").trim().replace(/\s+/g, " ");
+      if (val.length < 2) { setSt("Please type your name.", "err"); input.focus(); return; }
+      btn.disabled = true; setSt("Saving…", "busy");
+      sb.from("profiles").update({ full_name: val }).eq("id", u.id).select("id")
+        .then(function (r) {
+          if (r.error) throw r.error;
+          if (r.data && r.data.length) return r;          // updated existing row
+          return sb.from("profiles").insert({ id: u.id, email: u.email, full_name: val });
+        })
+        .then(function (r) {
+          if (r && r.error) throw r.error;
+          HUB.name = val;
+          HUB.profile = HUB.profile || {};
+          HUB.profile.full_name = val;
+          updateGreeting();
+          close();
+        })
+        .catch(function (e) {
+          setSt((e && e.message) || "Could not save your name. Please try again.", "err");
+          btn.disabled = false;
+          skip.hidden = false;   // never trap the learner if saving fails
+        });
+    }
+
+    btn.addEventListener("click", save);
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); save(); }
+    });
+    wrap.querySelector("#ngSkipLink").addEventListener("click", function (e) {
+      e.preventDefault(); close();
+    });
   }
 })();
