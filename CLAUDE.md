@@ -25,12 +25,12 @@ Sam works in hospital IT in Accra, Ghana. He's strong on servers, networking, Li
 - `lessons/`: one page per session. SmartHerd pages are `wNN-sN.html` (for example `w02-s1.html`); `lesson-01.html` holds all of Week 1. SQL pages are `sql-lesson-NN.html`. Never delete or rewrite a past page, except to fix a factual error.
 - `assets/style.css`: shared styles. Use its classes; don't add per-page CSS.
 - `assets/submit.js` + `assets/supabase-config.js`: the submission boxes (see below).
-- `supabase/functions/check-submission/`: instant marking for both database courses (see "Instant marking" in the 12-week SQL course section).
+- `supabase/functions/check-submission/`: instant marking for all three courses (see "Instant marking" in the 12-week SQL course section).
 - `assets/results.js`: scores, corrections and tries (see "Progress, roles and the admin console"). Load it after `auth-guard.js` and before `submit.js`.
 - `login.html` + `assets/auth-guard.js`: invite-only sign-in and client-side route protection (see below).
 - `progress.html`: a learner's own "My progress" page. `admin.html`: the super-admin console (users, course assignments, everyone's progress). `db/progress-admin.sql`: the schema for both (see "Progress, roles and the admin console").
 
-**Three scheduled tasks publish here.** The two database ones are described in their own sections below. The SmartHerd one is unchanged: it still appends to `data/lessons.json` and adds a `lessons/wNN-sN.html` page. New SmartHerd pages must link back to `../lessons.html` (the SmartHerd curriculum), not `../index.html` (which is now the hub).
+**Three scheduled tasks publish here.** Each course has its own section below. The SmartHerd one reviews submissions, appends to `data/lessons.json` and adds a `lessons/wNN-sN.html` page. New SmartHerd pages must link back to `../lessons.html` (the SmartHerd curriculum), not `../index.html` (which is now the hub).
 
 ## Page structure (copy lesson-01.html)
 
@@ -82,7 +82,7 @@ Every page except `login.html` is a protected page. A protected page must:
 ### Progress, roles and the admin console
 
 - **Progress is derived from submissions** (chosen model): a week is "done" once the learner has submitted it. There is no mark-complete button and no progress table. Don't add one; compute from distinct `(course, lesson)` rows in `submissions` for the user.
-- **Scores, corrections and tries** live in the `reviews` table (`db/reviews.sql`), one row per reviewed submission: `status` (`passed` or `needs_corrections`), `score`, `max_score`, `summary`, and `feedback` (a list of `{q, result, note}`, where `q` is the question exactly as it appears in `payload.answers` and `result` is `right`, `partly` or `wrong`). A retry is a new submission, so tries = number of reviews. Learners read only their own; nothing on the website can write to it. `assets/results.js` (`window.HUB_RESULTS`) does all the working out; use it rather than re-deriving status in a page. Only courses with `"reviews": true` in `catalog.json` are marked this way (currently the two database courses). Pages fall back to "submitted" if the table isn't there.
+- **Scores, corrections and tries** live in the `reviews` table (`db/reviews.sql`), one row per reviewed submission: `status` (`passed` or `needs_corrections`), `score`, `max_score`, `summary`, and `feedback` (a list of `{q, result, note}`, where `q` is the question exactly as it appears in `payload.answers` and `result` is `right`, `partly` or `wrong`). A retry is a new submission, so tries = number of reviews. Learners read only their own; nothing on the website can write to it. `assets/results.js` (`window.HUB_RESULTS`) does all the working out; use it rather than re-deriving status in a page. Only courses with `"reviews": true` in `catalog.json` are marked this way (currently all three). Pages fall back to "submitted" if the table isn't there.
 - **Roles** live in the `profiles` table: `learner` or `admin`. There is one super admin (Sam). An admin gets `<html class="is-admin">`, which reveals `.admin-only` sidebar links; a page with `<body data-admin>` (only `admin.html`) is bounced for non-admins.
 - **Assignments** live in `enrollments` (`user_id`, `course_id` matching a `catalog.json` course id). Learners see only assigned courses on the dashboard and `progress.html`; the admin assigns them in `admin.html`.
 - The schema + RLS is `db/progress-admin.sql`, applied once in Supabase (see README). All of this degrades gracefully before the migration: queries that error are caught, the dashboard falls back to showing all courses, and the admin console shows a "not set up yet" message. Keep that fallback when editing these pages.
@@ -94,6 +94,18 @@ Every page except `login.html` is a protected page. A protected page must:
 - Wokwi's default ESP32 board is the **ESP32-DevKitC V4** (`board-esp32-devkit-c-v4`). Its pins: left side top to bottom 3V3, EN, VP, VN, 34, 35, 32, 33, 25, 26, 27, 14, 12, GND, 13, D2, D3, CMD, 5V; right side GND, 23, 22, TX, RX, 21, GND, 19, 18, 5, 17, 16, 4, 0, 2, 15, D1, D0, CLK. On this board D0 to D3, CMD and CLK are flash pins: never use them. GPIO 2 is the pin printed "2".
 - Wokwi doesn't simulate current, so a missing resistor still "works" there. Always say so when it matters.
 - When something can't be verified, say so on the page instead of guessing.
+
+## SmartHerd submissions and reviews
+
+Session 3 is sent through the form on the page, never in chat. Copy the `<h2 id="s3">` section from `lessons/lesson-01.html`.
+
+- **One box per question**, and the questions appear only in the form. Group them with `<fieldset><legend>`. The name box is empty (`submit.js` fills it from the sign-in), and the form doesn't address the learner as Sam, because other people can take this course.
+- Load `../assets/results.js` between `auth-guard.js` and `submit.js`, or scores and notes won't show.
+- Mix: proof that the build works, 3 to 7 multiple-choice quick checks (a `<select>`, options in full text), own-words questions, 3 to 5 practice problems, and one change the learner makes without instructions.
+- **Proof has to be readable by the reviewer.** A Wokwi link only shows a reviewer the code, not the circuit, so always ask for the `diagram.json` text too. Ask for pasted code, logs or output in the same way.
+- Quick checks are marked instantly from the private key in `answer_keys` (`course = 'smartherd'`, `lesson` = the week number). The instant marking and answer key rules in the 12-week SQL course section apply here too: labels match exactly, and no key or answers in this repo.
+- Marking: 2 points a question (right 2, partly 1, wrong 0). 70% is a pass, as long as the build works and the learner's own change is explained. Tries are unlimited. Notes give a hint on the first two tries; the full answer comes with a pass or from the third try.
+- The course moves at Sam's pace: the next week is published after Sam passes. `data/lessons.json` only ever holds Sam's status, and never anyone's score or answers.
 
 ## The 12-week SQL course
 
