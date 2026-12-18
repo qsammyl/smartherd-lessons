@@ -160,59 +160,119 @@
 <p>Click <strong>+</strong>, search <strong>breadboard</strong>, and add the half-size one. Build the same loop again, but route every connection through the breadboard. Wire 3V3 to a hole on the <strong>+</strong> rail and GND to a hole on the <strong>&#8722;</strong> rail. Then wire each part's legs to holes so each leg sits in its own strip, joining parts by sharing strips. Hover over holes to check you're in the strip you meant.</p>
 
 <h2 id="s3">Session 3: Submit for review</h2>
-<p>Send all of this in one message in our chat. Answer in your own words. Short and plain is fine, and copied text doesn't count.</p>
-<p><strong>1. Your Wokwi link</strong> for Build 2, the button circuit. (Plus Build 3 if you did it.)</p>
-<p><strong>2. Concept questions</strong></p>
-<ol><li>Explain voltage, current and resistance using the water picture.</li>
-<li>Why does the LED stay dark when it's wired backwards?</li>
-<li>In Build 2, trace the path the current takes while the button is pressed. Name every pin it passes through, starting at 3V3 and ending at GND.</li>
-<li>Why would wiring 3V3 to <strong>1.l</strong> and the resistor to <strong>1.r</strong> not work as a switch?</li>
-<li>On the board in Wokwi, which pin is GPIO 2? Why must you never use the pin printed D2?</li>
-<li>In Experiment 2, what did Wokwi show? What would happen with real parts?</li></ol>
-<p><strong>3. Ohm's law problems</strong> (show your working)</p>
-<ol><li>A 9 V battery is connected across a 450 &#937; resistor. What current flows, in mA?</li>
-<li>You want 15 mA through an LED that uses 2 V, powered from 5 V. What resistor do you need?</li>
-<li>Two 100 &#937; resistors are connected end to end, in one loop. What's the total resistance?</li>
-<li>Your LED circuit uses 1 k&#937; instead of 220 &#937;. Is the LED brighter or dimmer on real hardware? Roughly what current flows?</li>
-<li>Use Ohm's law to explain what happens if an LED is connected to 3V3 with no resistor.</li></ol>
-<p><strong>4. Read these resistors</strong> (4-band, gold last)</p>
-<ol><li>Brown, black, red</li><li>Yellow, violet, brown</li><li>Orange, orange, brown</li></ol>
-<div class="callout"><strong>How I'll check it:</strong> the link must open and work. Your answers must be right and in your own words. Then I'll ask you to change one thing in your circuit without new instructions, and explain what happens. Pass all three and Lesson 2 starts on this site the next morning.</div>
+<p>All the questions are in the form below, one box each. Here's how it works:</p>
+<ol><li><strong>Fill it in at your own pace.</strong> Your answers are saved on this device as you type, so you can stop and come back.</li>
+<li><strong>Use your own words.</strong> Short and plain is fine. Copied text doesn't count.</li>
+<li><strong>Press Submit for review.</strong> Your answers are saved under your own sign-in. Only you and the course admin can see them.</li>
+<li><strong>Come back for your result.</strong> Once your work has been reviewed, your score and a note on each answer show at the top of the form and on <a href="../progress.html">My progress</a>.</li></ol>
 
-<p>You can send everything in chat, or fill it in here and press <strong>Submit for review</strong>. Your answers are saved on this device as you type, so you won't lose them.</p>
-
+<!-- Each label below is the question as it's stored with the submission and its review. Changing one unlinks it from past reviews. -->
 <section class="submit-box" data-course="smartherd" data-lesson="1" data-title="SmartHerd Lesson 1: Electricity, parts and your first circuit">
   <h3>Submit your work</h3>
-  <p class="sb-intro">Four parts: your circuit link, the concept questions, the Ohm's law problems, and the resistor readings.</p>
+  <p class="sb-intro">Five parts: your circuit, quick checks, questions in your own words, Ohm's law, and one change you make yourself.</p>
 
   <div class="sb-field">
-    <label for="sh-name">Your name</label>
-    <input id="sh-name" data-key="name" type="text" autocomplete="name" value="Sam">
+    <label for="sh-name">Your name
+      <span class="hint">Filled in from your sign-in. Change it if it's wrong.</span></label>
+    <input id="sh-name" data-key="name" type="text" autocomplete="name" maxlength="120">
   </div>
 
-  <div class="sb-field">
-    <label for="sh-wokwi">1. Your Wokwi link
-      <span class="hint">The share link for Build 2, the button circuit. Add the Build 3 link too if you did it.</span></label>
-    <input id="sh-wokwi" data-key="wokwi_link" type="url" placeholder="https://wokwi.com/projects/...">
-  </div>
+  <fieldset>
+    <legend>1. Your circuit</legend>
+    <div class="sb-field">
+      <label for="sh-wokwi">1a. Your Wokwi link for Build 2, the button circuit
+        <span class="hint">In Wokwi, click SAVE, then SHARE, and copy the link. Open it in a private window first to check it works for other people.</span></label>
+      <input id="sh-wokwi" data-key="wokwi_link" type="url" placeholder="https://wokwi.com/projects/...">
+    </div>
+    <div class="sb-field">
+      <label for="sh-wokwi3">1b. Your Wokwi link for Build 3 (optional)
+        <span class="hint">Only if you did the breadboard version. It doesn't affect your score.</span></label>
+      <input id="sh-wokwi3" data-key="wokwi_link_3" type="url" placeholder="https://wokwi.com/projects/...">
+    </div>
+  </fieldset>
 
-  <div class="sb-field">
-    <label for="sh-concepts">2. Concept questions
-      <span class="hint">In your own words: (1) voltage, current and resistance using the water picture; (2) why the LED stays dark wired backwards; (3) trace the current while the button is pressed, naming every pin from 3V3 to GND; (4) why wiring 3V3 to 1.l and the resistor to 1.r would not work as a switch; (5) which pin is GPIO 2 in Wokwi, and why never use the pin printed D2; (6) what Wokwi showed in Experiment 2 and what real parts would do.</span></label>
-    <textarea id="sh-concepts" data-key="concepts" style="min-height:150px"></textarea>
-  </div>
+  <fieldset>
+    <legend>2. Quick checks</legend>
+    <div class="sb-field">
+      <label for="sh-c1">2a. You wire 3V3 to 1.l and the resistor to 1.r. What does the LED do?</label>
+      <select id="sh-c1" data-key="c1"><option value="">Choose one</option><option>It lights only while the button is pressed</option><option>It stays on, pressed or not</option><option>It stays off, pressed or not</option><option>It lights only when the button is let go</option></select>
+    </div>
+    <div class="sb-field">
+      <label for="sh-c2">2b. On the ESP32 board in Wokwi, which pin is GPIO 2?</label>
+      <select id="sh-c2" data-key="c2"><option value="">Choose one</option><option>The pin printed D2, on the left side</option><option>The pin printed 2, on the left side</option><option>The pin printed D2, on the right side</option><option>The pin printed 2, on the right side</option></select>
+    </div>
+    <div class="sb-field">
+      <label for="sh-c3">2c. Why must you never wire a part to the pin printed D2 on this board?</label>
+      <select id="sh-c3" data-key="c3"><option value="">Choose one</option><option>It gives 5 V, which is too much for an LED</option><option>It's a second GND pin</option><option>It's used by the memory that stores your program</option><option>It isn't connected to anything</option></select>
+    </div>
+    <div class="sb-field">
+      <label for="sh-c4">2d. In Experiment 2 you used a 100 k&#937; resistor. How bright is the LED?</label>
+      <select id="sh-c4" data-key="c4"><option value="">Choose one</option><option>Full brightness in Wokwi and with real parts</option><option>Almost invisible in Wokwi and with real parts</option><option>Almost invisible in Wokwi, full brightness with real parts</option><option>Full brightness in Wokwi, almost invisible with real parts</option></select>
+    </div>
+    <div class="sb-field">
+      <label for="sh-r1">2e. Read this resistor: brown, black, red, gold</label>
+      <select id="sh-r1" data-key="r1"><option value="">Choose one</option><option>12 &#937;</option><option>100 &#937;</option><option>1 k&#937;</option><option>10 k&#937;</option></select>
+    </div>
+    <div class="sb-field">
+      <label for="sh-r2">2f. Read this resistor: yellow, violet, brown, gold</label>
+      <select id="sh-r2" data-key="r2"><option value="">Choose one</option><option>47 &#937;</option><option>470 &#937;</option><option>471 &#937;</option><option>4.7 k&#937;</option></select>
+    </div>
+    <div class="sb-field">
+      <label for="sh-r3">2g. Read this resistor: orange, orange, brown, gold</label>
+      <select id="sh-r3" data-key="r3"><option value="">Choose one</option><option>33 &#937;</option><option>220 &#937;</option><option>330 &#937;</option><option>3.3 k&#937;</option></select>
+    </div>
+  </fieldset>
 
-  <div class="sb-field">
-    <label for="sh-ohms">3. Ohm's law problems (show your working)
-      <span class="hint">(1) 9 V across 450 &#937;, current in mA? (2) 15 mA through a 2 V LED from 5 V, what resistor? (3) two 100 &#937; resistors end to end, total? (4) 1 k&#937; instead of 220 &#937; on real hardware: brighter or dimmer, and roughly what current? (5) use Ohm's law to explain an LED on 3V3 with no resistor.</span></label>
-    <textarea id="sh-ohms" data-key="ohms_law" style="min-height:130px"></textarea>
-  </div>
+  <fieldset>
+    <legend>3. In your own words</legend>
+    <div class="sb-field">
+      <label for="sh-w1">3a. Explain voltage, current and resistance using the water picture</label>
+      <textarea id="sh-w1" data-key="concepts"></textarea>
+    </div>
+    <div class="sb-field">
+      <label for="sh-w2">3b. Why does the LED stay dark when it's wired backwards?</label>
+      <textarea id="sh-w2" data-key="w2"></textarea>
+    </div>
+    <div class="sb-field">
+      <label for="sh-w3">3c. In Build 2, what path does the current take while the button is pressed?
+        <span class="hint">Name every pin it passes through, starting at 3V3 and ending at GND.</span></label>
+      <textarea id="sh-w3" data-key="w3"></textarea>
+    </div>
+  </fieldset>
 
-  <div class="sb-field">
-    <label for="sh-res">4. Read these resistors (4-band, gold last)
-      <span class="hint">(1) Brown, black, red. (2) Yellow, violet, brown. (3) Orange, orange, brown.</span></label>
-    <textarea id="sh-res" data-key="resistors"></textarea>
-  </div>
+  <fieldset>
+    <legend>4. Ohm's law</legend>
+    <p class="sb-intro">Show your working, not just the answer. One line is enough.</p>
+    <div class="sb-field">
+      <label for="sh-o1">4a. A 9 V battery is connected across a 450 &#937; resistor. What current flows, in mA?</label>
+      <textarea id="sh-o1" data-key="ohms_law"></textarea>
+    </div>
+    <div class="sb-field">
+      <label for="sh-o2">4b. You want 15 mA through an LED that uses 2 V, powered from 5 V. What resistor do you need?</label>
+      <textarea id="sh-o2" data-key="o2"></textarea>
+    </div>
+    <div class="sb-field">
+      <label for="sh-o3">4c. Two 100 &#937; resistors are connected end to end, in one loop. What's the total resistance?</label>
+      <textarea id="sh-o3" data-key="o3"></textarea>
+    </div>
+    <div class="sb-field">
+      <label for="sh-o4">4d. Your LED circuit uses 1 k&#937; instead of 220 &#937;. On real hardware, is the LED brighter or dimmer, and roughly what current flows?</label>
+      <textarea id="sh-o4" data-key="o4"></textarea>
+    </div>
+    <div class="sb-field">
+      <label for="sh-o5">4e. Use Ohm's law to explain what happens if an LED is connected to 3V3 with no resistor</label>
+      <textarea id="sh-o5" data-key="o5"></textarea>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>5. Make one change</legend>
+    <div class="sb-field">
+      <label for="sh-change">5. Change one thing in your Build 2 circuit. What did you change, what did you expect, and what happened?
+        <span class="hint">Pick something this page didn't walk you through. Ideas: use a different GND pin, use the other two button legs, or add a second LED with its own resistor. Don't save it over Build 2, so your link in 1a still opens the original.</span></label>
+      <textarea id="sh-change" data-key="change"></textarea>
+    </div>
+  </fieldset>
 
   <div class="sb-actions">
     <button type="button" class="sb-btn" data-sb-submit>Submit for review</button>
@@ -220,7 +280,7 @@
     <span class="sb-status" data-sb-status></span>
   </div>
   <p class="sb-saved" data-sb-saved></p>
-  <p class="sb-note">How it's checked: the link must open and work, and your answers must be right and in your own words. Then I'll ask you to change one thing in your circuit without new instructions and explain what happens. Pass all three and Lesson 2 opens the next morning.</p>
+  <p class="sb-note">How it's checked: your link must open and work, your answers must be right and in your own words, and you need to explain the change you made. If something needs fixing, correct just that part and submit again. The answers you got right stay locked in, and there's no limit on tries. If sending ever fails, your work is still saved here, and <strong>Copy my answers</strong> gives you a copy to keep.</p>
 </section>
 
 <h2 id="words">Word list</h2>
@@ -258,6 +318,7 @@
 <script src="../assets/lesson.js" defer></script>
 <script src="../assets/supabase-config.js" defer></script>
 <script src="../assets/auth-guard.js" defer></script>
+<script src="../assets/results.js" defer></script>
 <script src="../assets/submit.js" defer></script>
 </body>
 </html>
