@@ -174,10 +174,21 @@ create policy "read own or admin all submissions"
   to authenticated
   using (user_id = auth.uid() or public.is_admin());
 
+-- ---------------------------------------------------------------------------
+-- 4. Table privileges for the signed-in (authenticated) role.
+--    RLS decides WHICH ROWS a request may touch; these GRANTs decide whether
+--    the role may touch the table AT ALL. You need BOTH. Supabase does not
+--    auto-grant freshly created tables, so without these an insert fails with
+--    "42501 permission denied" even when the policy is correct.
+-- ---------------------------------------------------------------------------
+grant insert, select         on public.submissions to authenticated;
+grant select, insert, update on public.profiles    to authenticated;
+grant select, insert, delete on public.enrollments to authenticated;
+
 commit;
 
 -- ---------------------------------------------------------------------------
--- 4. Make yourself the super admin (run separately, filling in your email).
+-- 5. Make yourself the super admin (run separately, filling in your email).
 --    Kept out of the committed migration so no email is checked into the repo.
 -- ---------------------------------------------------------------------------
 --   update public.profiles set role = 'admin' where email = 'you@example.com';

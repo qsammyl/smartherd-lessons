@@ -92,7 +92,7 @@ Each learner has their own progress, an admin assigns courses to people, and one
 
 ### Turn it on (one-time)
 
-1. **Run the migration.** In the Supabase project, open **SQL Editor** and run the whole of [`db/progress-admin.sql`](db/progress-admin.sql). It is safe to re-run. (Run it *after* the `submissions` table above already exists.)
+1. **Run the migration.** In the Supabase project, open **SQL Editor** and run the whole of [`db/progress-admin.sql`](db/progress-admin.sql). It is safe to re-run. (Run it *after* the `submissions` table above already exists.) It includes the table `GRANT`s the signed-in role needs; if you ever see a `42501 permission denied` on submit, it means those grants are missing — re-run the migration, or run `grant insert, select on public.submissions to authenticated;` (plus `select, insert, update on public.profiles` and `select, insert, delete on public.enrollments`).
 2. **Make yourself the super admin.** In the SQL Editor run, with your own email:
 
    ```sql
