@@ -76,6 +76,48 @@ code, .formula { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, mon
 .formula { display: block; text-align: center; font-size: 26px; padding: 14px; background: var(--card); border-radius: var(--radius); margin: 14px 0; }
 .toc { background: var(--card); border: 1px solid var(--grid); border-radius: var(--radius); padding: 10px 18px; }
 .toc ol { margin: 6px 0; }
+
+/* Smooth jumps when a table-of-contents link is clicked */
+html { scroll-behavior: smooth; }
+.wrap [id] { scroll-margin-top: 24px; }
+/* Pages with the sticky session stepper need the jump target to clear it */
+.wrap:has(nav.lsn-steps) [id] { scroll-margin-top: 96px; }
+
+/* Wide screens: lift "On this page" into a sticky left rail next to the article.
+   Only when the page actually has a .toc (:has), so pages without one are
+   unaffected. main.wrap becomes a 2-column grid; the .toc sits in column 1 and
+   stays put while the article (everything else) scrolls past in column 2. */
+@media (min-width: 1080px) {
+  main.wrap:has(> .toc) {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 760px);
+    column-gap: 44px;
+    align-items: start;
+    max-width: 1064px;
+  }
+  main.wrap:has(> .toc) > * { grid-column: 2; min-width: 0; }
+  main.wrap:has(> .toc) > .toc {
+    grid-column: 1;
+    grid-row: 1 / 500;          /* span the article's rows so sticky can travel the whole page */
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    margin: 0;
+    max-height: calc(100vh - 48px);
+    overflow: auto;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  main.wrap:has(> .toc) > .toc strong {
+    display: block; font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .04em; color: var(--quiet); margin-bottom: 8px;
+  }
+  main.wrap:has(> .toc) > .toc ol { margin: 0; padding-left: 20px; }
+  main.wrap:has(> .toc) > .toc li { margin: 5px 0; max-width: none; }
+  main.wrap:has(> .toc) > .toc a { text-decoration: none; }
+  main.wrap:has(> .toc) > .toc a:hover { text-decoration: underline; }
+}
 .card { background: var(--card); border: 1px solid var(--grid); border-radius: var(--radius); padding: 16px 18px; margin: 14px 0; }
 .status { display: inline-block; font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--tint); color: var(--quiet); }
 .status.waiting { color: var(--warn); }
