@@ -1,7 +1,7 @@
 {
-  "updated": "18 December 2026",
+  "updated": "21 December 2026",
   "current": {
-    "title": "Lesson 2: Asking for just the rows you want with WHERE",
+    "title": "Lesson 3: Putting rows in order with ORDER BY and LIMIT",
     "status": "Open",
     "next": "Work through the lessons in order. Submitting one opens the next."
   },
@@ -26,6 +26,17 @@
       "summary": "Filtering rows with WHERE: comparisons, AND, OR and NOT, lists, ranges, text patterns, and why missing values need IS NULL.",
       "published": "18 December 2026",
       "file": "lessons/sql-lesson-02.html",
+      "status": "Open"
+    },
+    {
+      "id": "SQL03",
+      "lesson": 3,
+      "session": "1-3",
+      "label": "Week 3, Sessions 1 to 3",
+      "title": "Lesson 3: Putting rows in order with ORDER BY and LIMIT",
+      "summary": "Sorting results with ORDER BY, ascending and descending, by more than one column, where NULLs go, and taking just the top few rows with LIMIT and OFFSET.",
+      "published": "21 December 2026",
+      "file": "lessons/sql-lesson-03.html",
       "status": "Open"
     }
   ],

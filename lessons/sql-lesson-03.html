@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Lesson 3: Putting rows in order with ORDER BY and LIMIT</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<script>document.documentElement.classList.add('auth-pending');setTimeout(function(){document.documentElement.classList.remove('auth-pending');},6000);</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="inner">
+<a class="brand" href="../index.html">CODECRAFT</a>
+<nav><a href="../sql-lessons.html">All SQL lessons</a><a href="../index.html">Hub</a><a href="../login.html" data-signout>Sign out</a></nav>
+</div></header>
+<main class="wrap">
+
+<p class="meta">SQL Lesson 3 &middot; Week 3 &middot; Sessions 1 to 3 &middot; Published 21 December 2026</p>
+<h1>Order and limits: ORDER BY and LIMIT</h1>
+<p class="lead">So far you've picked columns and filtered rows, but the rows came back in whatever order the database liked. Now you'll decide the order yourself, and keep just the first few. By the end you can answer "which three animals are the heaviest?" or "show me the second page of names" with one query.</p>
+
+<p><strong>Time:</strong> about 3 to 4 hours over 3 sessions, or less if you've met some of this before. <strong>Cost:</strong> nothing. You only need a web browser.</p>
+<p><strong>How to use this page:</strong> look at each drawing first, then read the words under it. If you already know how to sort and limit, skip to Session 2 and test yourself.</p>
+
+<div class="toc"><strong>On this page</strong><ol>
+<li><a href="#a">Session 1, Part A: ORDER BY sorts the answer</a></li>
+<li><a href="#b">Part B: Sorting by more than one column</a></li>
+<li><a href="#c">Part C: How SQLite sorts gaps, numbers and text</a></li>
+<li><a href="#d">Part D: Keeping the first few with LIMIT and OFFSET</a></li>
+<li><a href="#e">Part E: Putting it all in the right order</a></li>
+<li><a href="#s2">Session 2: Run it yourself</a></li>
+<li><a href="#s3">Session 3: Submit for review</a></li>
+<li><a href="#words">Word list</a></li></ol></div>
+
+<h2 id="a">Session 1, Part A: ORDER BY sorts the answer</h2>
+<figure><svg viewBox="0 0 760 304" role="img" aria-label="ORDER BY age takes the rows as stored and hands them back sorted from youngest to oldest" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">ORDER BY sorts the answer. The table itself stays as it was.</text><text x="30" y="62" font-size="12" font-weight="600" style="fill:var(--quiet)">animals, as stored</text>
+<rect x="30" y="72" width="200" height="28" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="40" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">name</text>
+<text x="150" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">age</text>
+<rect x="30" y="100" width="200" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="119" font-size="12" style="fill:var(--ink)">Asani</text>
+<text x="150" y="119" font-size="12" style="fill:var(--ink)">4</text>
+<rect x="30" y="128" width="200" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="147" font-size="12" style="fill:var(--ink)">Bisa</text>
+<text x="150" y="147" font-size="12" style="fill:var(--ink)">2</text>
+<rect x="30" y="156" width="200" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="175" font-size="12" style="fill:var(--ink)">Kofi</text>
+<text x="150" y="175" font-size="12" style="fill:var(--ink)">3</text>
+<rect x="30" y="184" width="200" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="203" font-size="12" style="fill:var(--ink)">Lumo</text>
+<text x="150" y="203" font-size="12" style="fill:var(--ink)">1</text>
+<rect x="30" y="212" width="200" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="231" font-size="12" style="fill:var(--ink)">Nana</text>
+<text x="150" y="231" font-size="12" style="fill:var(--ink)">5</text>
+<path d="M240 156H280" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M278 150L288 156L278 162z" style="fill:var(--accent)"/>
+<rect x="290" y="132" width="170" height="48" rx="8" style="fill:var(--bg);stroke:var(--accent)" stroke-width="1.5"/>
+<text x="375" y="161" font-size="14" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">ORDER BY age</text>
+<path d="M462 156H516" style="stroke:var(--good)" stroke-width="2.5"/><path d="M514 150L524 156L514 162z" style="fill:var(--good)"/>
+<text x="530" y="62" font-size="12" font-weight="600" style="fill:var(--quiet)">the answer</text>
+<rect x="530" y="72" width="200" height="28" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="540" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">name</text>
+<text x="650" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">age</text>
+<rect x="530" y="100" width="200" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="540" y="119" font-size="12" style="fill:var(--ink)">Lumo</text>
+<text x="650" y="119" font-size="12" style="fill:var(--ink)">1</text>
+<rect x="530" y="128" width="200" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="540" y="147" font-size="12" style="fill:var(--ink)">Bisa</text>
+<text x="650" y="147" font-size="12" style="fill:var(--ink)">2</text>
+<rect x="530" y="156" width="200" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="540" y="175" font-size="12" style="fill:var(--ink)">Kofi</text>
+<text x="650" y="175" font-size="12" style="fill:var(--ink)">3</text>
+<rect x="530" y="184" width="200" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="540" y="203" font-size="12" style="fill:var(--ink)">Asani</text>
+<text x="650" y="203" font-size="12" style="fill:var(--ink)">4</text>
+<rect x="530" y="212" width="200" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="540" y="231" font-size="12" style="fill:var(--ink)">Nana</text>
+<text x="650" y="231" font-size="12" style="fill:var(--ink)">5</text>
+<text x="530" y="262" font-size="12" style="fill:var(--quiet)">Smallest age at the top. That is ASC.</text>
+<text x="30" y="290" font-size="12.5" font-weight="600" style="fill:var(--ink)">Write ORDER BY age DESC to flip it: Nana (5) comes first and Lumo (1) comes last.</text>
+</svg><figcaption>The rows on the left are in the order they were added. ORDER BY only changes the order you are shown.</figcaption></figure>
+<p><code>ORDER BY</code> goes after <code>FROM</code> (and after <code>WHERE</code>, if you have one), followed by the column to sort by:</p>
+<pre><code>SELECT name, age
+FROM   animals
+ORDER BY age;        -- youngest first</code></pre>
+<p>On its own, <code>ORDER BY age</code> sorts from smallest to largest. That's called <strong>ascending</strong> order, and you can say it out loud with <code>ASC</code>, but you don't have to, because it's the default. To go from largest to smallest, add <code>DESC</code>, short for <strong>descending</strong>:</p>
+<pre><code>SELECT name, age FROM animals ORDER BY age DESC;   -- oldest first</code></pre>
+<p>For text, smallest to largest means A to Z. For dates written like <code>2026-03-14</code> (year, then month, then day), it means oldest date first, which is one good reason to always write dates that way.</p>
+<div class="callout"><strong>No ORDER BY means no promise.</strong> Without <code>ORDER BY</code>, SQLite's documentation says the order of the rows is <em>undefined</em>. Today they might come back in the order they were added. After the table grows, or after a change you can't see, they might not. If the order matters to you, ask for it.</div>
+<div class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/IrovoxmHGMc" title="SQL ORDER BY and LIMIT Tutorial for Beginners" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p><strong>SQL ORDER BY and LIMIT Tutorial for Beginners.</strong> A short run through this whole lesson on a different table. <a href="https://www.youtube.com/watch?v=IrovoxmHGMc">Open on YouTube</a></p></div>
+
+<h2 id="b">Part B: Sorting by more than one column</h2>
+<figure><svg viewBox="0 0 760 420" role="img" aria-label="ORDER BY species, name groups rows by species, then sorts names inside each group" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">ORDER BY species, name: species first, then name inside each species</text><text x="40" y="58" font-size="12" font-weight="700" style="fill:var(--accent)">1st: species</text>
+<text x="150" y="58" font-size="12" font-weight="700" style="fill:var(--accent)">2nd: name</text>
+<rect x="30" y="66" width="230" height="28" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="40" y="85" font-size="12" font-weight="700" style="fill:var(--ink)">species</text>
+<text x="150" y="85" font-size="12" font-weight="700" style="fill:var(--ink)">name</text>
+<rect x="30" y="94" width="230" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="113" font-size="12" style="fill:var(--ink)">cow</text>
+<text x="150" y="113" font-size="12" style="fill:var(--ink)">Asani</text>
+<rect x="30" y="122" width="230" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="141" font-size="12" style="fill:var(--ink)">cow</text>
+<text x="150" y="141" font-size="12" style="fill:var(--ink)">Bisa</text>
+<rect x="30" y="150" width="230" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="169" font-size="12" style="fill:var(--ink)">cow</text>
+<text x="150" y="169" font-size="12" style="fill:var(--ink)">Sisi</text>
+<rect x="30" y="178" width="230" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="40" y="197" font-size="12" style="fill:var(--ink)">goat</text>
+<text x="150" y="197" font-size="12" style="fill:var(--ink)">Baako</text>
+<rect x="30" y="206" width="230" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="40" y="225" font-size="12" style="fill:var(--ink)">goat</text>
+<text x="150" y="225" font-size="12" style="fill:var(--ink)">Bella</text>
+<rect x="30" y="234" width="230" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="40" y="253" font-size="12" style="fill:var(--ink)">goat</text>
+<text x="150" y="253" font-size="12" style="fill:var(--ink)">Kofi</text>
+<rect x="30" y="262" width="230" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="40" y="281" font-size="12" style="fill:var(--ink)">goat</text>
+<text x="150" y="281" font-size="12" style="fill:var(--ink)">Lumo</text>
+<rect x="30" y="290" width="230" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="309" font-size="12" style="fill:var(--ink)">sheep</text>
+<text x="150" y="309" font-size="12" style="fill:var(--ink)">Adoma</text>
+<rect x="30" y="318" width="230" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="337" font-size="12" style="fill:var(--ink)">sheep</text>
+<text x="150" y="337" font-size="12" style="fill:var(--ink)">Kunto</text>
+<rect x="30" y="346" width="230" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="365" font-size="12" style="fill:var(--ink)">sheep</text>
+<text x="150" y="365" font-size="12" style="fill:var(--ink)">Nana</text>
+<path d="M272 98h10V174h-10" fill="none" style="stroke:var(--accent)" stroke-width="2"/>
+<path d="M272 182h10V286h-10" fill="none" style="stroke:var(--accent)" stroke-width="2"/>
+<path d="M272 294h10V370h-10" fill="none" style="stroke:var(--accent)" stroke-width="2"/>
+<text x="296" y="132" font-size="12.5" style="fill:var(--ink)">Three cows. Same species, so name decides:</text>
+<text x="296" y="150" font-size="12.5" style="fill:var(--quiet)">Asani, then Bisa, then Sisi.</text>
+<text x="296" y="230" font-size="12.5" style="fill:var(--ink)">Four goats, again sorted by name:</text>
+<text x="296" y="248" font-size="12.5" style="fill:var(--quiet)">Baako, Bella, Kofi, Lumo.</text>
+<text x="296" y="328" font-size="12.5" style="fill:var(--ink)">Three sheep: Adoma, Kunto, Nana.</text>
+<text x="30" y="404" font-size="12.5" font-weight="600" style="fill:var(--ink)">Species is sorted first. Name only breaks ties inside each species.</text>
+</svg><figcaption>The second column only matters when two rows have the same value in the first one.</figcaption></figure>
+<p>Put a comma between columns to sort by more than one. The database sorts by the first column. Only when two rows <strong>tie</strong> (have the same value) in the first column does it look at the second.</p>
+<pre><code>SELECT species, name FROM animals ORDER BY species, name;</code></pre>
+<p>Each column gets its own direction. <code>ORDER BY species, age DESC</code> means species A to Z, and inside each species, oldest first. The <code>DESC</code> only belongs to <code>age</code>.</p>
+<p>Ties are where people get caught. Three animals in this lesson are aged 2. If you sort by age alone, those three can come back in any order. Adding a second column, such as <code>name</code>, is called a <strong>tie-breaker</strong>, and it makes the answer the same every time.</p>
+
+<h2 id="c">Part C: How SQLite sorts gaps, numbers and text</h2>
+<figure><svg viewBox="0 0 760 232" role="img" aria-label="SQLite sorts NULL first, then numbers, then text with capital letters before small letters" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">Smallest first: NULL, then numbers, then text</text><rect x="24" y="60" width="160" height="92" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.5"/>
+<text x="104" y="100" font-size="15" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">NULL</text>
+<text x="104" y="128" font-size="12" text-anchor="middle" style="fill:var(--quiet)">no value at all</text>
+<rect x="210" y="60" width="160" height="92" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.5"/>
+<text x="290" y="100" font-size="15" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">1, 2, 10</text>
+<text x="290" y="128" font-size="12" text-anchor="middle" style="fill:var(--quiet)">numbers, smallest first</text>
+<rect x="396" y="60" width="160" height="92" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.5"/>
+<text x="476" y="100" font-size="15" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">'Ada', 'Zebra'</text>
+<text x="476" y="128" font-size="12" text-anchor="middle" style="fill:var(--quiet)">text, capital letter first</text>
+<rect x="582" y="60" width="160" height="92" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.5"/>
+<text x="662" y="100" font-size="15" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">'ant', 'cow'</text>
+<text x="662" y="128" font-size="12" text-anchor="middle" style="fill:var(--quiet)">text, small letter first</text>
+<path d="M186 106H202" style="stroke:var(--edge)" stroke-width="2.5"/><path d="M200 100L210 106L200 112z" style="fill:var(--edge)"/>
+<path d="M372 106H388" style="stroke:var(--edge)" stroke-width="2.5"/><path d="M386 100L396 106L386 112z" style="fill:var(--edge)"/>
+<path d="M558 106H574" style="stroke:var(--edge)" stroke-width="2.5"/><path d="M572 100L582 106L572 112z" style="fill:var(--edge)"/>
+<path d="M24 186H734" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M732 180L742 186L732 192z" style="fill:var(--accent)"/>
+<text x="383" y="214" font-size="12.5" font-weight="600" text-anchor="middle" style="fill:var(--ink)">ASC (the default) reads left to right. DESC reads right to left.</text>
+</svg><figcaption>This is the order SQLite uses when it sorts from smallest to largest. Every capital letter comes before every small letter.</figcaption></figure>
+<p>When a column has a mix of things in it, SQLite always sorts them the same way:</p>
+<ul>
+<li><strong>NULL comes first.</strong> A missing value counts as smaller than anything else. So <code>ORDER BY vaccinated</code> puts the animals with no date at the top, and <code>ORDER BY vaccinated DESC</code> puts them at the bottom.</li>
+<li>If you'd rather have the gaps at the other end, say so: <code>ORDER BY vaccinated NULLS LAST</code>. This works in recent versions of SQLite, including the one in the playground.</li>
+<li><strong>Numbers come before text</strong>, and numbers are compared as numbers, so 2 comes before 10.</li>
+<li><strong>Text is compared letter by letter</strong>, using each character's code. Every capital letter comes before every small letter, so <code>'Zebra'</code> sorts before <code>'ant'</code>. That's why it helps to type your data in one consistent style.</li>
+</ul>
+<div class="callout warn"><strong>Numbers stored as text sort like text.</strong> If someone saved ages as text, <code>'10'</code> comes before <code>'9'</code>, because the first character, 1, is smaller than 9. Keep numbers in number columns.</div>
+
+<h2 id="d">Part D: Keeping the first few with LIMIT and OFFSET</h2>
+<figure><svg viewBox="0 0 760 244" role="img" aria-label="OFFSET 4 skips the first four sorted rows and LIMIT 3 takes the next three" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">OFFSET skips rows, then LIMIT takes rows</text><text x="40" y="56" font-size="12" font-weight="600" style="fill:var(--quiet)">The animals sorted by name, numbered 1 to 10</text>
+<rect x="40" y="110" width="62" height="60" rx="6" style="fill:var(--card);stroke:var(--edge)" stroke-width="1"/>
+<text x="71" y="134" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--quiet)">1</text>
+<text x="71" y="156" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">Adoma</text>
+<rect x="108" y="110" width="62" height="60" rx="6" style="fill:var(--card);stroke:var(--edge)" stroke-width="1"/>
+<text x="139" y="134" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--quiet)">2</text>
+<text x="139" y="156" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">Asani</text>
+<rect x="176" y="110" width="62" height="60" rx="6" style="fill:var(--card);stroke:var(--edge)" stroke-width="1"/>
+<text x="207" y="134" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--quiet)">3</text>
+<text x="207" y="156" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">Baako</text>
+<rect x="244" y="110" width="62" height="60" rx="6" style="fill:var(--card);stroke:var(--edge)" stroke-width="1"/>
+<text x="275" y="134" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--quiet)">4</text>
+<text x="275" y="156" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">Bella</text>
+<rect x="312" y="110" width="62" height="60" rx="6" style="fill:var(--good);stroke:var(--good)" fill-opacity="0.18" stroke-width="1.5"/>
+<text x="343" y="134" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--ink)">5</text>
+<text x="343" y="156" font-size="11.5" text-anchor="middle" style="fill:var(--ink)">Bisa</text>
+<rect x="380" y="110" width="62" height="60" rx="6" style="fill:var(--good);stroke:var(--good)" fill-opacity="0.18" stroke-width="1.5"/>
+<text x="411" y="134" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--ink)">6</text>
+<text x="411" y="156" font-size="11.5" text-anchor="middle" style="fill:var(--ink)">Kofi</text>
+<rect x="448" y="110" width="62" height="60" rx="6" style="fill:var(--good);stroke:var(--good)" fill-opacity="0.18" stroke-width="1.5"/>
+<text x="479" y="134" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--ink)">7</text>
+<text x="479" y="156" font-size="11.5" text-anchor="middle" style="fill:var(--ink)">Kunto</text>
+<rect x="516" y="110" width="62" height="60" rx="6" style="fill:var(--card);stroke:var(--edge)" stroke-width="1"/>
+<text x="547" y="134" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--quiet)">8</text>
+<text x="547" y="156" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">Lumo</text>
+<rect x="584" y="110" width="62" height="60" rx="6" style="fill:var(--card);stroke:var(--edge)" stroke-width="1"/>
+<text x="615" y="134" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--quiet)">9</text>
+<text x="615" y="156" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">Nana</text>
+<rect x="652" y="110" width="62" height="60" rx="6" style="fill:var(--card);stroke:var(--edge)" stroke-width="1"/>
+<text x="683" y="134" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--quiet)">10</text>
+<text x="683" y="156" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">Sisi</text>
+<path d="M40 100V92H306V100" fill="none" style="stroke:var(--warn)" stroke-width="1.5"/>
+<text x="173" y="82" font-size="12.5" font-weight="700" text-anchor="middle" style="fill:var(--warn)">OFFSET 4: skip these</text>
+<path d="M312 100V92H510V100" fill="none" style="stroke:var(--good)" stroke-width="1.5"/>
+<text x="411" y="82" font-size="12.5" font-weight="700" text-anchor="middle" style="fill:var(--good)">LIMIT 3: take these</text>
+<path d="M516 100V92H714V100" fill="none" style="stroke:var(--quiet)" stroke-width="1.5"/>
+<text x="615" y="82" font-size="12.5" font-weight="700" text-anchor="middle" style="fill:var(--quiet)">never reached</text>
+<text x="40" y="202" font-size="12.5" font-weight="600" style="fill:var(--ink)">ORDER BY name LIMIT 3 OFFSET 4 gives Bisa, Kofi and Kunto.</text>
+<text x="40" y="228" font-size="12.5" style="fill:var(--quiet)">Sort first, then skip, then take. With no OFFSET, it starts at row 1.</text>
+</svg><figcaption>Rows 5, 6 and 7 come back. Change the OFFSET and the same LIMIT gives you the next "page" of rows.</figcaption></figure>
+<p><code>LIMIT</code> puts a ceiling on how many rows come back. <code>LIMIT 3</code> means "no more than three". It goes at the very end of the query:</p>
+<pre><code>SELECT name, age FROM animals ORDER BY age DESC LIMIT 3;   -- the three oldest</code></pre>
+<p><code>OFFSET</code> tells it how many rows to skip before it starts taking. Together they give you <strong>pages</strong>, the way a website shows 10 results at a time:</p>
+<table><tr><th>You want</th><th>With 10 rows a page, write</th></tr>
+<tr><td>Page 1 (rows 1 to 10)</td><td><code>LIMIT 10</code></td></tr>
+<tr><td>Page 2 (rows 11 to 20)</td><td><code>LIMIT 10 OFFSET 10</code></td></tr>
+<tr><td>Page 3 (rows 21 to 30)</td><td><code>LIMIT 10 OFFSET 20</code></td></tr></table>
+<p>The rule: to start at row <em>n</em>, skip <em>n</em> minus 1 rows.</p>
+<p>You may also see a short form with a comma, <code>LIMIT 20, 10</code>. Careful: there, the <em>first</em> number is the offset and the second is the limit, so it means "skip 20, take 10". SQLite's own documentation recommends the longer <code>OFFSET</code> form because it's harder to misread, so that's the one we'll use.</p>
+<div class="callout"><strong>LIMIT without ORDER BY is a lucky dip.</strong> "The first three rows" only means something once you've said what order they're in. Without <code>ORDER BY</code>, you get three rows, but not necessarily the three you wanted.</div>
+<div class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/wyWnJ7QYME4" title="The ORDER BY and LIMIT Clauses in SQL to Help With Sorting" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p><strong>The ORDER BY and LIMIT Clauses in SQL to Help With Sorting.</strong> Another walk through sorting and keeping the top rows. <a href="https://www.youtube.com/watch?v=wyWnJ7QYME4">Open on YouTube</a></p></div>
+
+<h2 id="e">Part E: Putting it all in the right order</h2>
+<figure><svg viewBox="0 0 760 282" role="img" aria-label="The database takes the table, filters with WHERE, sorts with ORDER BY, then keeps the first rows with LIMIT" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">Filter, then sort, then cut</text><text x="24" y="60" font-size="12" font-weight="600" style="fill:var(--quiet)">You write:</text>
+<text x="24" y="86" font-size="12.5" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">SELECT name, age FROM animals WHERE species = 'cow' ORDER BY age DESC LIMIT 2;</text>
+<text x="24" y="126" font-size="12" font-weight="600" style="fill:var(--quiet)">The database works it out in this order:</text>
+<rect x="24" y="138" width="160" height="70" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.5"/>
+<text x="104" y="166" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">FROM animals</text>
+<text x="104" y="192" font-size="12" text-anchor="middle" style="fill:var(--quiet)">all 10 rows</text>
+<rect x="210" y="138" width="160" height="70" rx="8" style="fill:var(--card);stroke:var(--accent)" stroke-width="1.5"/>
+<text x="290" y="166" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">WHERE species = 'cow'</text>
+<text x="290" y="192" font-size="12" text-anchor="middle" style="fill:var(--quiet)">3 cows are left</text>
+<rect x="396" y="138" width="160" height="70" rx="8" style="fill:var(--card);stroke:var(--accent)" stroke-width="1.5"/>
+<text x="476" y="166" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">ORDER BY age DESC</text>
+<text x="476" y="192" font-size="12" text-anchor="middle" style="fill:var(--quiet)">oldest cow first</text>
+<rect x="582" y="138" width="160" height="70" rx="8" style="fill:var(--card);stroke:var(--accent)" stroke-width="1.5"/>
+<text x="662" y="166" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">LIMIT 2</text>
+<text x="662" y="192" font-size="12" text-anchor="middle" style="fill:var(--quiet)">keep the top 2</text>
+<path d="M186 173H202" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M200 167L210 173L200 179z" style="fill:var(--accent)"/>
+<path d="M372 173H388" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M386 167L396 173L386 179z" style="fill:var(--accent)"/>
+<path d="M558 173H574" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M572 167L582 173L572 179z" style="fill:var(--accent)"/>
+<text x="24" y="240" font-size="13" font-weight="700" style="fill:var(--good)">Answer: Sisi (7) and Asani (4).</text>
+<text x="24" y="266" font-size="12.5" style="fill:var(--ink)">SELECT then picks which columns to show. LIMIT always cuts the list after it has been sorted.</text>
+</svg><figcaption>That is why the written order is always SELECT, FROM, WHERE, ORDER BY, LIMIT. Swap two of them and you get a syntax error.</figcaption></figure>
+<p>A query now has up to five parts, and they always go in this order:</p>
+<pre><code>SELECT   name, age              -- 1. which columns
+FROM     animals                -- 2. which table
+WHERE    species = 'cow'        -- 3. which rows
+ORDER BY age DESC               -- 4. what order
+LIMIT    2;                     -- 5. how many</code></pre>
+<p>A good way to remember it: <strong>filter, then sort, then cut</strong>. Questions like "the oldest cow" or "the cheapest item" are nearly always <code>WHERE</code> to narrow things down, <code>ORDER BY</code> to put the one you want at the top, and <code>LIMIT 1</code> to keep only that one.</p>
+<p>One extra: you can sort by a column you don't show. <code>SELECT name FROM animals ORDER BY age;</code> works fine.</p>
+
+<h2 id="s2">Session 2: Run it yourself</h2>
+<p>Do this in <a href="https://sqlime.org">Sqlime</a>, the same playground as before. Type the queries instead of pasting them. Your fingers learn faster than your eyes. Missing values are shown below as NULL; the playground may show them as an empty cell instead.</p>
+<ol>
+<li>Open <a href="https://sqlime.org">sqlime.org</a> in a new tab so you start with an empty database. Paste this in and run it. It's the same ten animals as Lesson 2.
+<pre><code>CREATE TABLE animals (
+  id         INTEGER PRIMARY KEY,
+  name       TEXT,
+  species    TEXT,
+  age        INTEGER,
+  weight_kg  REAL,
+  village    TEXT,
+  vaccinated TEXT
+);
+
+INSERT INTO animals (name, species, age, weight_kg, village, vaccinated) VALUES
+  ('Asani', 'cow', 4, 410.5, 'Dodowa', '2026-03-14'),
+  ('Bisa', 'cow', 2, 295.0, 'Prampram', NULL),
+  ('Kofi', 'goat', 3, 38.2, 'Dodowa', '2026-05-02'),
+  ('Lumo', 'goat', 1, 19.6, 'Ada', NULL),
+  ('Nana', 'sheep', 5, 54.8, 'Prampram', '2026-03-14'),
+  ('Baako', 'goat', 6, 41.0, 'Ada', '2026-05-02'),
+  ('Sisi', 'cow', 7, 455.0, 'Dodowa', '2026-01-20'),
+  ('Kunto', 'sheep', 2, 33.5, 'Ada', NULL),
+  ('Bella', 'goat', 2, 27.4, 'Prampram', '2026-05-02'),
+  ('Adoma', 'sheep', 4, 49.9, 'Dodowa', NULL);</code></pre>
+If it says the table already exists, you're in an old tab. Open a fresh one.</li>
+<li>Look at the order you get with no sorting at all:
+<pre><code>SELECT name FROM animals;</code></pre>
+<p>You'll most likely see the names in the order they were added: Asani, Bisa, Kofi and so on. That's luck, not a promise. Nothing in the query asked for it.</p></li>
+<li>Sort by name, A to Z:
+<pre><code>SELECT name, species FROM animals ORDER BY name;</code></pre>
+<p>You should see 10 rows:</p><table><tr><th>name</th><th>species</th></tr><tr><td>Adoma</td><td>sheep</td></tr><tr><td>Asani</td><td>cow</td></tr><tr><td>Baako</td><td>goat</td></tr><tr><td>Bella</td><td>goat</td></tr><tr><td>Bisa</td><td>cow</td></tr><tr><td>Kofi</td><td>goat</td></tr><tr><td>Kunto</td><td>sheep</td></tr><tr><td>Lumo</td><td>goat</td></tr><tr><td>Nana</td><td>sheep</td></tr><tr><td>Sisi</td><td>cow</td></tr></table></li>
+<li>Oldest first. Before you run it, find the ties in the data above.
+<pre><code>SELECT name, age FROM animals ORDER BY age DESC;</code></pre>
+<p>You should see 10 rows:</p><table><tr><th>name</th><th>age</th></tr><tr><td>Sisi</td><td>7</td></tr><tr><td>Baako</td><td>6</td></tr><tr><td>Nana</td><td>5</td></tr><tr><td>Asani</td><td>4</td></tr><tr><td>Adoma</td><td>4</td></tr><tr><td>Kofi</td><td>3</td></tr><tr><td>Bisa</td><td>2</td></tr><tr><td>Kunto</td><td>2</td></tr><tr><td>Bella</td><td>2</td></tr><tr><td>Lumo</td><td>1</td></tr></table>
+<p>Asani and Adoma are both 4. Bisa, Kunto and Bella are all 2. Your playground might show the tied animals in a different order from this table, and both are correct, because you didn't say how to break the tie.</p></li>
+<li>Add a tie-breaker, so the answer is the same every time:
+<pre><code>SELECT name, age FROM animals ORDER BY age DESC, name;</code></pre>
+<p>You should see 10 rows:</p><table><tr><th>name</th><th>age</th></tr><tr><td>Sisi</td><td>7</td></tr><tr><td>Baako</td><td>6</td></tr><tr><td>Nana</td><td>5</td></tr><tr><td>Adoma</td><td>4</td></tr><tr><td>Asani</td><td>4</td></tr><tr><td>Kofi</td><td>3</td></tr><tr><td>Bella</td><td>2</td></tr><tr><td>Bisa</td><td>2</td></tr><tr><td>Kunto</td><td>2</td></tr><tr><td>Lumo</td><td>1</td></tr></table>
+<p>The ages still go from 7 down to 1. Only the tied rows moved, into A to Z order.</p></li>
+<li>Sort by two text columns:
+<pre><code>SELECT name, village FROM animals ORDER BY village, name;</code></pre>
+<p>You should see 10 rows:</p><table><tr><th>name</th><th>village</th></tr><tr><td>Baako</td><td>Ada</td></tr><tr><td>Kunto</td><td>Ada</td></tr><tr><td>Lumo</td><td>Ada</td></tr><tr><td>Adoma</td><td>Dodowa</td></tr><tr><td>Asani</td><td>Dodowa</td></tr><tr><td>Kofi</td><td>Dodowa</td></tr><tr><td>Sisi</td><td>Dodowa</td></tr><tr><td>Bella</td><td>Prampram</td></tr><tr><td>Bisa</td><td>Prampram</td></tr><tr><td>Nana</td><td>Prampram</td></tr></table></li>
+<li>See where the gaps go:
+<pre><code>SELECT name, vaccinated FROM animals ORDER BY vaccinated;</code></pre>
+<p>You should see 10 rows:</p><table><tr><th>name</th><th>vaccinated</th></tr><tr><td>Bisa</td><td>NULL</td></tr><tr><td>Lumo</td><td>NULL</td></tr><tr><td>Kunto</td><td>NULL</td></tr><tr><td>Adoma</td><td>NULL</td></tr><tr><td>Sisi</td><td>2026-01-20</td></tr><tr><td>Asani</td><td>2026-03-14</td></tr><tr><td>Nana</td><td>2026-03-14</td></tr><tr><td>Kofi</td><td>2026-05-02</td></tr><tr><td>Baako</td><td>2026-05-02</td></tr><tr><td>Bella</td><td>2026-05-02</td></tr></table>
+<p>The four animals with no date come first, because NULL counts as the smallest value.</p></li>
+<li>Move the gaps to the end:
+<pre><code>SELECT name, vaccinated FROM animals ORDER BY vaccinated NULLS LAST;</code></pre>
+<p>You should see 10 rows:</p><table><tr><th>name</th><th>vaccinated</th></tr><tr><td>Sisi</td><td>2026-01-20</td></tr><tr><td>Asani</td><td>2026-03-14</td></tr><tr><td>Nana</td><td>2026-03-14</td></tr><tr><td>Kofi</td><td>2026-05-02</td></tr><tr><td>Baako</td><td>2026-05-02</td></tr><tr><td>Bella</td><td>2026-05-02</td></tr><tr><td>Bisa</td><td>NULL</td></tr><tr><td>Lumo</td><td>NULL</td></tr><tr><td>Kunto</td><td>NULL</td></tr><tr><td>Adoma</td><td>NULL</td></tr></table></li>
+<li>Keep just the three lightest animals:
+<pre><code>SELECT name, weight_kg FROM animals ORDER BY weight_kg LIMIT 3;</code></pre>
+<p>You should see 3 rows:</p><table><tr><th>name</th><th>weight_kg</th></tr><tr><td>Lumo</td><td>19.6</td></tr><tr><td>Bella</td><td>27.4</td></tr><tr><td>Kunto</td><td>33.5</td></tr></table></li>
+<li>Show "page 2" of the names, four to a page. Page 1 is rows 1 to 4, so skip those four:
+<pre><code>SELECT name FROM animals ORDER BY name LIMIT 4 OFFSET 4;</code></pre>
+<p>You should see 4 rows:</p><table><tr><th>name</th></tr><tr><td>Bisa</td></tr><tr><td>Kofi</td></tr><tr><td>Kunto</td></tr><tr><td>Lumo</td></tr></table>
+<p>Check it against step 3: these are the 5th to 8th names.</p></li>
+<li>Filter, sort and cut in one go. The two most recently vaccinated animals in Dodowa:
+<pre><code>SELECT name, vaccinated FROM animals
+WHERE village = 'Dodowa'
+ORDER BY vaccinated DESC
+LIMIT 2;</code></pre>
+<p>You should see 2 rows:</p><table><tr><th>name</th><th>vaccinated</th></tr><tr><td>Kofi</td><td>2026-05-02</td></tr><tr><td>Asani</td><td>2026-03-14</td></tr></table>
+<p>Adoma lives in Dodowa too, but has no date. With <code>DESC</code>, NULL goes to the bottom, so the <code>LIMIT</code> cut it off.</p></li>
+<li>See the capital-letter rule for yourself. A comparison gives back 1 for true and 0 for false:
+<pre><code>SELECT 'cow' &lt; 'Goat', 'Zebra' &lt; 'ant';</code></pre>
+<p>You should see 1 row:</p><table><tr><th>'cow' &lt; 'Goat'</th><th>'Zebra' &lt; 'ant'</th></tr><tr><td>0</td><td>1</td></tr></table>
+<p>'cow' isn't smaller than 'Goat', because capital G comes before small c. And 'Zebra' is smaller than 'ant' for the same reason.</p></li>
+</ol>
+<div class="callout"><strong>If something goes wrong:</strong> "near ORDER: syntax error" or "near WHERE: syntax error" usually means two parts are in the wrong order. It's always <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>, <code>ORDER BY</code>, <code>LIMIT</code>. If the order looks backwards, check whether you meant <code>DESC</code>. If tied rows keep jumping around, add a tie-breaker column.</div>
+
+<h2 id="s3">Session 3: Submit for review</h2>
+<p>All of these use the ten-animal table from Session 2. Work each query out in Sqlime, then paste just the query here, not the results. The order of the rows counts in these, so check it carefully. Your answers are saved on this device as you type.</p>
+
+<section class="submit-box" data-course="sql" data-lesson="3" data-title="SQL Lesson 3: Putting rows in order with ORDER BY and LIMIT" data-lessons="../data/sql-lessons.json">
+  <h3>Submit your work</h3>
+  <p class="sb-intro">Four quick checks, five queries and two questions in your own words.</p>
+
+  <div class="sb-field">
+    <label for="sb-name">Your name</label>
+    <input id="sb-name" data-key="name" type="text" autocomplete="name">
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-c1">1a. A query has no ORDER BY. What order do its rows come back in?</label>
+    <select id="sb-c1" data-key="c1"><option value="">Choose one</option><option>Always the order they were added</option><option>Alphabetical by the first column</option><option>No promised order, so it could change</option><option>Smallest id last</option></select>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-c2">1b. In ORDER BY species, name, what job does name do?</label>
+    <select id="sb-c2" data-key="c2"><option value="">Choose one</option><option>It sorts the whole result before species does</option><option>It only decides the order of rows that have the same species</option><option>It hides the name column</option><option>Nothing, because only the first column counts</option></select>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-c3">1c. Rows are sorted by name. Which rows does LIMIT 5 OFFSET 10 give you?</label>
+    <select id="sb-c3" data-key="c3"><option value="">Choose one</option><option>Rows 5 to 10</option><option>Rows 10 to 15</option><option>Rows 11 to 15</option><option>Rows 6 to 15</option></select>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-c4">1d. In SQLite, where do animals with a NULL vaccinated date go in ORDER BY vaccinated?</label>
+    <select id="sb-c4" data-key="c4"><option value="">Choose one</option><option>At the top, before every date</option><option>At the bottom, after every date</option><option>They are left out</option><option>Wherever they were added</option></select>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p1">2a. Show the name and weight_kg of every animal, heaviest first</label>
+    <textarea id="sb-p1" data-key="p1" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p2">2b. Show the name, species and age of every animal, sorted by species from A to Z, and from oldest to youngest inside each species</label>
+    <textarea id="sb-p2" data-key="p2" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p3">2c. Show the name and age of the three youngest animals, youngest first. When ages tie, sort by name from A to Z</label>
+    <textarea id="sb-p3" data-key="p3" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p4">2d. Sorted by name from A to Z, show the name and village of the 4th, 5th and 6th animals</label>
+    <textarea id="sb-p4" data-key="p4" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p5">2e. Show the name and weight_kg of the heaviest goat</label>
+    <textarea id="sb-p5" data-key="p5" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-w1">3a. In your own words, why should you always use ORDER BY when you use LIMIT?</label>
+    <textarea id="sb-w1" data-key="w1"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-w2">3b. A list shows 4 animals per page. In your own words, how would you get page 3, and why?</label>
+    <textarea id="sb-w2" data-key="w2"></textarea>
+  </div>
+
+  <div class="sb-actions">
+    <button type="button" class="sb-btn" data-sb-submit>Submit for review</button>
+    <button type="button" class="sb-btn ghost" data-sb-copy>Copy my answers</button>
+    <span class="sb-status" data-sb-status></span>
+  </div>
+  <p class="sb-saved" data-sb-saved></p>
+  <p class="sb-note">How it's checked: multiple choice and queries are marked as soon as you submit. Queries are judged by what they return, so any query that gives the right result in the right order counts. Your own-words answers are reviewed separately, usually the next weekday morning. 70% is a pass. If something needs fixing, correct just that part and submit again. There's no limit on tries. <strong>Submitting this lesson opens the next one straight away</strong>, so you never have to wait for your score.</p>
+</section>
+
+<h2 id="words">Word list</h2>
+<table><tr><th>Word</th><th>What it means</th></tr>
+<tr><td>ORDER BY</td><td>The part of a query that sorts the rows in the answer.</td></tr>
+<tr><td>Ascending (ASC)</td><td>Smallest first: 1 to 10, A to Z, oldest date first. The default.</td></tr>
+<tr><td>Descending (DESC)</td><td>Largest first: 10 to 1, Z to A, newest date first.</td></tr>
+<tr><td>Tie</td><td>Two or more rows with the same value in the column you're sorting by.</td></tr>
+<tr><td>Tie-breaker</td><td>A second column in ORDER BY that decides the order of tied rows.</td></tr>
+<tr><td>NULLS FIRST / NULLS LAST</td><td>Words you add after a sort column to choose where missing values go.</td></tr>
+<tr><td>LIMIT</td><td>The most rows you want back. Goes at the very end of the query.</td></tr>
+<tr><td>OFFSET</td><td>How many rows to skip before LIMIT starts taking.</td></tr>
+<tr><td>Page</td><td>One slice of a long, sorted list, such as rows 11 to 20.</td></tr>
+<tr><td>Undefined order</td><td>No promised order. What you get without ORDER BY.</td></tr></table>
+
+<h3>Sources</h3>
+<ul>
+<li>SQLite documentation: <a href="https://www.sqlite.org/lang_select.html">the SELECT statement</a> (ORDER BY, ASC and DESC, NULLS FIRST and NULLS LAST, undefined order without ORDER BY, LIMIT and OFFSET, and the comma form of LIMIT).</li>
+<li>SQLite documentation: <a href="https://www.sqlite.org/datatype3.html">Datatypes in SQLite</a> (sort order of NULL, numbers and text, and the default BINARY way of comparing text).</li>
+<li>Sqlime, the in-browser SQLite playground: <a href="https://sqlime.org">sqlime.org</a>.</li>
+<li>Every result shown in Session 2 came from running that query in SQLite.</li>
+</ul>
+<p><a href="../sql-lessons.html">&larr; All SQL lessons</a></p>
+
+<footer>SQL, part of the Databases subject on CODECRAFT. Finish the three sessions and submit above to open Lesson 4.</footer>
+</main>
+<script src="../assets/lesson.js" defer></script>
+<script src="../assets/supabase-config.js" defer></script>
+<script src="../assets/auth-guard.js" defer></script>
+<script src="../assets/results.js" defer></script>
+<script src="../assets/submit.js" defer></script>
+</body>
+</html>
