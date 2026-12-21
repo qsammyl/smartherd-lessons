@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Lesson 4: Counting and summarising with aggregates</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<script>document.documentElement.classList.add('auth-pending');setTimeout(function(){document.documentElement.classList.remove('auth-pending');},6000);</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="inner">
+<a class="brand" href="../index.html">CODECRAFT</a>
+<nav><a href="../sql-lessons.html">All SQL lessons</a><a href="../index.html">Hub</a><a href="../login.html" data-signout>Sign out</a></nav>
+</div></header>
+<main class="wrap">
+
+<p class="meta">SQL Lesson 4 &middot; Week 4 &middot; Sessions 1 to 3 &middot; Published 21 December 2026</p>
+<h1>Counting and summarising: aggregates</h1>
+<p class="lead">Until now every query has handed back rows from the table. This time you'll ask questions whose answer is a single number: how many, how much, what's the average, what's the biggest. By the end you can tell how much money a market stall took in a week with one line of SQL.</p>
+
+<p><strong>Time:</strong> about 3 to 4 hours over 3 sessions, or less if you've met some of this before. <strong>Cost:</strong> nothing. You only need a web browser.</p>
+<p><strong>How to use this page:</strong> look at each drawing first, then read the words under it. If you already know COUNT, SUM and AVG, skip to Session 2 and test yourself.</p>
+
+<div class="toc"><strong>On this page</strong><ol>
+<li><a href="#a">Session 1, Part A: Many rows in, one row out</a></li>
+<li><a href="#b">Part B: The five everyday aggregates</a></li>
+<li><a href="#c">Part C: Gaps and repeats: COUNT(*), COUNT(column) and DISTINCT</a></li>
+<li><a href="#d">Part D: Doing sums inside SELECT, and ROUND</a></li>
+<li><a href="#e">Part E: WHERE first, then summarise</a></li>
+<li><a href="#f">Part F: A value or a summary, not both (yet)</a></li>
+<li><a href="#s2">Session 2: Run it yourself</a></li>
+<li><a href="#s3">Session 3: Submit for review</a></li>
+<li><a href="#words">Word list</a></li></ol></div>
+
+<p>This lesson uses a new, made-up table called <code>sales</code>: a week of sales at a small farm stall. Each row is one sale. <code>quantity</code> is how many were bought, <code>price</code> is the price of one, in Ghana cedis, and <code>buyer</code> is the customer's name when the stall knows it. Any currency would work the same way.</p>
+
+<h2 id="a">Session 1, Part A: Many rows in, one row out</h2>
+<figure><svg viewBox="0 0 760 304" role="img" aria-label="SUM takes five quantity values and returns a single row holding 9" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">Many rows in, one row out</text><text x="30" y="62" font-size="12" font-weight="600" style="fill:var(--quiet)">sales (first five rows)</text>
+<rect x="30" y="72" width="220" height="28" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="40" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">item</text>
+<text x="150" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">quantity</text>
+<rect x="30" y="100" width="220" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="119" font-size="12" style="fill:var(--ink)">eggs</text>
+<text x="150" y="119" font-size="12" style="fill:var(--ink)">2</text>
+<rect x="30" y="128" width="220" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="147" font-size="12" style="fill:var(--ink)">milk</text>
+<text x="150" y="147" font-size="12" style="fill:var(--ink)">3</text>
+<rect x="30" y="156" width="220" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="175" font-size="12" style="fill:var(--ink)">honey</text>
+<text x="150" y="175" font-size="12" style="fill:var(--ink)">1</text>
+<rect x="30" y="184" width="220" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="203" font-size="12" style="fill:var(--ink)">milk</text>
+<text x="150" y="203" font-size="12" style="fill:var(--ink)">1</text>
+<rect x="30" y="212" width="220" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="231" font-size="12" style="fill:var(--ink)">cheese</text>
+<text x="150" y="231" font-size="12" style="fill:var(--ink)">2</text>
+<path d="M260 156H294" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M292 150L302 156L292 162z" style="fill:var(--accent)"/>
+<rect x="304" y="132" width="180" height="48" rx="8" style="fill:var(--bg);stroke:var(--accent)" stroke-width="1.5"/>
+<text x="394" y="161" font-size="14" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">SUM(quantity)</text>
+<path d="M486 156H532" style="stroke:var(--good)" stroke-width="2.5"/><path d="M530 150L540 156L530 162z" style="fill:var(--good)"/>
+<text x="546" y="128" font-size="12" font-weight="600" style="fill:var(--quiet)">the answer</text>
+<rect x="546" y="138" width="160" height="28" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="556" y="157" font-size="12" font-weight="700" style="fill:var(--ink)">SUM(quantity)</text>
+<rect x="546" y="166" width="160" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="556" y="185" font-size="12" style="fill:var(--ink)">9</text>
+<text x="30" y="262" font-size="12.5" font-weight="600" style="fill:var(--ink)">Five rows go in.</text>
+<text x="546" y="222" font-size="12.5" font-weight="600" style="fill:var(--ink)">One row comes out.</text>
+<text x="30" y="290" font-size="12.5" style="fill:var(--quiet)">An aggregate squeezes a whole column down to a single number: 2 + 3 + 1 + 1 + 2 = 9.</text>
+</svg><figcaption>The table is untouched. You get back one row with one number in it, a summary of the rows that went in.</figcaption></figure>
+<p>An <strong>aggregate function</strong> (or just "aggregate") takes a whole column of values and turns them into one value. A <strong>function</strong> is a named job you hand some values to. You write its name, then what it works on in brackets:</p>
+<pre><code>SELECT SUM(quantity) FROM sales;</code></pre>
+<p>However many rows are in the table, this gives back <strong>exactly one row</strong>. SQLite's documentation says so directly: a summary query like this always returns one row, even if no rows went in at all.</p>
+<p>The heading on the answer is the text you typed, <code>SUM(quantity)</code>. You can give it a better name with <code>AS</code>, just like in Lesson 1: <code>SELECT SUM(quantity) AS items_sold FROM sales;</code></p>
+
+<h2 id="b">Part B: The five everyday aggregates</h2>
+<figure><svg viewBox="0 0 760 286" role="img" aria-label="COUNT, SUM, AVG, MIN and MAX applied to the same five quantities give 5, 9, 1.8, 1 and 3" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">The five everyday aggregates, used on one column</text><rect x="30" y="60" width="120" height="28" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="40" y="79" font-size="12" font-weight="700" style="fill:var(--ink)">quantity</text>
+<rect x="30" y="88" width="120" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="107" font-size="12" style="fill:var(--ink)">2</text>
+<rect x="30" y="116" width="120" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="135" font-size="12" style="fill:var(--ink)">3</text>
+<rect x="30" y="144" width="120" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="163" font-size="12" style="fill:var(--ink)">1</text>
+<rect x="30" y="172" width="120" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="191" font-size="12" style="fill:var(--ink)">1</text>
+<rect x="30" y="200" width="120" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="219" font-size="12" style="fill:var(--ink)">2</text>
+<text x="200" y="84" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">COUNT(quantity)</text>
+<path d="M352 80H388" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M386 74L396 80L386 86z" style="fill:var(--accent)"/>
+<text x="406" y="84" font-size="14" font-weight="700" style="fill:var(--good)">5</text>
+<text x="460" y="84" font-size="12.5" style="fill:var(--quiet)">how many values there are</text>
+<text x="200" y="120" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">SUM(quantity)</text>
+<path d="M352 116H388" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M386 110L396 116L386 122z" style="fill:var(--accent)"/>
+<text x="406" y="120" font-size="14" font-weight="700" style="fill:var(--good)">9</text>
+<text x="460" y="120" font-size="12.5" style="fill:var(--quiet)">all of them added up</text>
+<text x="200" y="156" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">AVG(quantity)</text>
+<path d="M352 152H388" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M386 146L396 152L386 158z" style="fill:var(--accent)"/>
+<text x="406" y="156" font-size="14" font-weight="700" style="fill:var(--good)">1.8</text>
+<text x="460" y="156" font-size="12.5" style="fill:var(--quiet)">the average: 9 divided by 5</text>
+<text x="200" y="192" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">MIN(quantity)</text>
+<path d="M352 188H388" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M386 182L396 188L386 194z" style="fill:var(--accent)"/>
+<text x="406" y="192" font-size="14" font-weight="700" style="fill:var(--good)">1</text>
+<text x="460" y="192" font-size="12.5" style="fill:var(--quiet)">the smallest</text>
+<text x="200" y="228" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">MAX(quantity)</text>
+<path d="M352 224H388" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M386 218L396 224L386 230z" style="fill:var(--accent)"/>
+<text x="406" y="228" font-size="14" font-weight="700" style="fill:var(--good)">3</text>
+<text x="460" y="228" font-size="12.5" style="fill:var(--quiet)">the largest</text>
+<text x="30" y="270" font-size="12.5" font-weight="600" style="fill:var(--ink)">Five different questions, five single-number answers, all from the same column.</text>
+</svg><figcaption>Each function asks a different question of the same five numbers.</figcaption></figure>
+<table><tr><th>Function</th><th>What it gives you</th><th>Works on</th></tr>
+<tr><td><code>COUNT(...)</code></td><td>How many</td><td>Anything</td></tr>
+<tr><td><code>SUM(...)</code></td><td>Everything added up</td><td>Numbers</td></tr>
+<tr><td><code>AVG(...)</code></td><td>The average (the <strong>mean</strong>: add them up, then divide by how many)</td><td>Numbers</td></tr>
+<tr><td><code>MIN(...)</code></td><td>The smallest</td><td>Numbers, text and dates</td></tr>
+<tr><td><code>MAX(...)</code></td><td>The largest</td><td>Numbers, text and dates</td></tr></table>
+<p><code>MIN</code> and <code>MAX</code> use the same "smallest" and "largest" as sorting did in Lesson 3. So on text they give the first and last in A to Z order, and on dates written as <code>2026-06-01</code> they give the earliest and the latest.</p>
+<p>You can use several aggregates in the same query, separated by commas: <code>SELECT MIN(day), MAX(day) FROM sales;</code></p>
+<p><code>AVG</code> always gives a decimal number, even when every value is whole. Capital letters don't matter in function names: <code>sum</code>, <code>Sum</code> and <code>SUM</code> all work.</p>
+<div class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/jcoJuc5e3RE" title="Basic Aggregate Functions in SQL (COUNT, SUM, AVG, MAX, and MIN)" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p><strong>Basic Aggregate Functions in SQL (COUNT, SUM, AVG, MAX, and MIN).</strong> The same five functions on a different table. <a href="https://www.youtube.com/watch?v=jcoJuc5e3RE">Open on YouTube</a></p></div>
+
+<h2 id="c">Part C: Gaps and repeats: COUNT(*), COUNT(column) and DISTINCT</h2>
+<figure><svg viewBox="0 0 760 306" role="img" aria-label="COUNT star counts all five rows; COUNT buyer skips the two NULL buyers and gives 3" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">COUNT(*) counts rows. COUNT(column) counts values.</text><text x="30" y="56" font-size="12" font-weight="600" style="fill:var(--quiet)">sales (first five rows)</text>
+<rect x="30" y="64" width="220" height="28" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="40" y="83" font-size="12" font-weight="700" style="fill:var(--ink)">item</text>
+<text x="140" y="83" font-size="12" font-weight="700" style="fill:var(--ink)">buyer</text>
+<rect x="30" y="92" width="220" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="111" font-size="12" style="fill:var(--ink)">eggs</text>
+<text x="140" y="111" font-size="12" style="fill:var(--ink)">Ama</text>
+<rect x="30" y="120" width="220" height="28" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="40" y="139" font-size="12" style="fill:var(--ink)">milk</text>
+<text x="140" y="139" font-size="12" style="fill:var(--ink)">NULL</text>
+<rect x="30" y="148" width="220" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="167" font-size="12" style="fill:var(--ink)">honey</text>
+<text x="140" y="167" font-size="12" style="fill:var(--ink)">Kwesi</text>
+<rect x="30" y="176" width="220" height="28" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="40" y="195" font-size="12" style="fill:var(--ink)">milk</text>
+<text x="140" y="195" font-size="12" style="fill:var(--ink)">NULL</text>
+<rect x="30" y="204" width="220" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="223" font-size="12" style="fill:var(--ink)">cheese</text>
+<text x="140" y="223" font-size="12" style="fill:var(--ink)">Efua</text>
+<rect x="300" y="78" width="200" height="56" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.5"/>
+<text x="400" y="104" font-size="14" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">COUNT(*)</text>
+<text x="400" y="124" font-size="12" text-anchor="middle" style="fill:var(--quiet)">counts rows</text>
+<path d="M504 106H540" style="stroke:var(--good)" stroke-width="2.5"/><path d="M538 100L548 106L538 112z" style="fill:var(--good)"/>
+<text x="560" y="112" font-size="18" font-weight="700" style="fill:var(--good)">5</text>
+<rect x="300" y="158" width="200" height="56" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.5"/>
+<text x="400" y="184" font-size="14" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">COUNT(buyer)</text>
+<text x="400" y="204" font-size="12" text-anchor="middle" style="fill:var(--quiet)">counts values that are there</text>
+<path d="M504 186H540" style="stroke:var(--good)" stroke-width="2.5"/><path d="M538 180L548 186L538 192z" style="fill:var(--good)"/>
+<text x="560" y="192" font-size="18" font-weight="700" style="fill:var(--good)">3</text>
+<text x="590" y="112" font-size="12.5" style="fill:var(--quiet)">every row</text>
+<text x="590" y="192" font-size="12.5" style="fill:var(--quiet)">the 2 gaps are skipped</text>
+<text x="30" y="266" font-size="12.5" font-weight="600" style="fill:var(--ink)">The other aggregates skip gaps too. AVG of 10, 20 and NULL is (10 + 20) / 2 = 15.</text>
+<text x="30" y="290" font-size="12.5" style="fill:var(--quiet)">The gap is left out completely. It is not treated as 0.</text>
+</svg><figcaption>The shaded rows have no buyer. COUNT(*) still counts them, because they are still rows. COUNT(buyer) does not.</figcaption></figure>
+<p><code>COUNT</code> comes in two shapes, and they answer different questions:</p>
+<ul>
+<li><code>COUNT(*)</code> counts <strong>rows</strong>. The star means "the whole row", the same star as in <code>SELECT *</code>. A row with gaps in it is still a row.</li>
+<li><code>COUNT(buyer)</code> counts <strong>values</strong>: the rows where <code>buyer</code> isn't NULL.</li>
+</ul>
+<p>So <code>COUNT(*)</code> answers "how many sales?", and <code>COUNT(buyer)</code> answers "how many sales have a buyer's name?".</p>
+<p><code>SUM</code>, <code>AVG</code>, <code>MIN</code> and <code>MAX</code> also skip NULLs. That's usually what you want, but be aware of it: an average of the values that are there is not the same as an average that treats gaps as zero.</p>
+<p>Put <code>DISTINCT</code> inside the brackets to count each different value only once. <code>COUNT(item)</code> counts every sale that has an item. <code>COUNT(DISTINCT item)</code> counts how many <em>different</em> items there are.</p>
+<div class="callout warn"><strong>When nothing matches.</strong> If <code>WHERE</code> throws away every row, <code>COUNT</code> gives 0, but <code>SUM</code>, <code>AVG</code>, <code>MIN</code> and <code>MAX</code> give NULL, because there was nothing to add up. SQLite has an extra function, <code>TOTAL</code>, that works like <code>SUM</code> but gives 0.0 instead of NULL. It's special to SQLite, so most other databases won't have it.</div>
+
+<h2 id="d">Part D: Doing sums inside SELECT, and ROUND</h2>
+<figure><svg viewBox="0 0 760 252" role="img" aria-label="Multiplying quantity by price on every row, and how dividing two whole numbers drops the fraction" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">You can do sums inside SELECT</text><text x="332" y="56" font-size="12" font-weight="700" style="fill:var(--accent)">worked out for every row</text>
+<rect x="30" y="64" width="440" height="28" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="40" y="83" font-size="12" font-weight="700" style="fill:var(--ink)">item</text>
+<text x="130" y="83" font-size="12" font-weight="700" style="fill:var(--ink)">quantity</text>
+<text x="230" y="83" font-size="12" font-weight="700" style="fill:var(--ink)">price</text>
+<text x="332" y="83" font-size="12" font-weight="700" style="fill:var(--ink)">quantity * price</text>
+<rect x="30" y="92" width="440" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="111" font-size="12" style="fill:var(--ink)">eggs</text>
+<text x="130" y="111" font-size="12" style="fill:var(--ink)">2</text>
+<text x="230" y="111" font-size="12" style="fill:var(--ink)">45</text>
+<text x="332" y="111" font-size="12" style="fill:var(--ink)">90</text>
+<rect x="30" y="120" width="440" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="139" font-size="12" style="fill:var(--ink)">milk</text>
+<text x="130" y="139" font-size="12" style="fill:var(--ink)">3</text>
+<text x="230" y="139" font-size="12" style="fill:var(--ink)">12.5</text>
+<text x="332" y="139" font-size="12" style="fill:var(--ink)">37.5</text>
+<rect x="30" y="148" width="440" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="40" y="167" font-size="12" style="fill:var(--ink)">honey</text>
+<text x="130" y="167" font-size="12" style="fill:var(--ink)">1</text>
+<text x="230" y="167" font-size="12" style="fill:var(--ink)">60</text>
+<text x="332" y="167" font-size="12" style="fill:var(--ink)">60</text>
+<rect x="322" y="92" width="148" height="84" style="fill:var(--accent);stroke:none" fill-opacity="0.10"/>
+<rect x="506" y="64" width="236" height="112" rx="8" style="fill:var(--card);stroke:var(--warn)" stroke-width="1.5"/>
+<text x="520" y="88" font-size="12" font-weight="700" style="fill:var(--ink)">Watch out when dividing</text>
+<text x="520" y="116" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">7 / 2</text>
+<text x="640" y="116" font-size="13" font-weight="700" style="fill:var(--warn)">gives 3</text>
+<text x="520" y="140" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">7 / 2.0</text>
+<text x="640" y="140" font-size="13" font-weight="700" style="fill:var(--good)">gives 3.5</text>
+<text x="520" y="164" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">7 * 1.0 / 2</text>
+<text x="640" y="164" font-size="13" font-weight="700" style="fill:var(--good)">gives 3.5</text>
+<text x="30" y="212" font-size="12.5" font-weight="600" style="fill:var(--ink)">ROUND(x, 2) keeps two digits after the point: ROUND(36.0833, 2) gives 36.08.</text>
+<text x="30" y="236" font-size="12.5" style="fill:var(--quiet)">ROUND(x) keeps none: ROUND(412.6) gives 413.0.</text>
+</svg><figcaption>The shaded column is not stored anywhere. SQLite works it out for each row as it builds the answer.</figcaption></figure>
+<p>You can do arithmetic right in the <code>SELECT</code> list: <code>+</code> to add, <code>-</code> to take away, <code>*</code> to multiply and <code>/</code> to divide. On its own, this works row by row and doesn't summarise anything:</p>
+<pre><code>SELECT item, quantity * price AS line_total FROM sales;   -- one answer per sale</code></pre>
+<p>Put it inside an aggregate and it does both: works out each row, then sums them up. This is how you get the money a stall took:</p>
+<pre><code>SELECT SUM(quantity * price) FROM sales;</code></pre>
+<p>As in school maths, <code>*</code> and <code>/</code> are done before <code>+</code> and <code>-</code>. Use brackets when you want something else.</p>
+<div class="callout warn"><strong>Whole-number division.</strong> When both numbers are whole (SQL calls them <strong>integers</strong>), SQLite's <code>/</code> gives a whole-number answer and cuts off the fraction: <code>7 / 2</code> is 3, not 3.5. If either side has a decimal point, you get the full answer. A common trick is to multiply by 1.0 first: <code>7 * 1.0 / 2</code> is 3.5. Dividing by zero doesn't cause an error in SQLite. It quietly gives NULL.</div>
+<p><code>ROUND(x, n)</code> rounds a number to <code>n</code> digits after the decimal point. Leave out <code>n</code> and it rounds to a whole number (but still shows it as a decimal, like 413.0). You'll use it a lot with <code>AVG</code>, which tends to give long tails like 36.083333333333336.</p>
+
+<h2 id="e">Part E: WHERE first, then summarise</h2>
+<figure><svg viewBox="0 0 760 224" role="img" aria-label="WHERE keeps the four milk rows, then SUM adds their line totals to give 128" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">WHERE picks the rows, then the aggregate sums them up</text><text x="24" y="56" font-size="12.5" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">SELECT SUM(quantity * price) FROM sales WHERE item = 'milk';</text>
+<rect x="24" y="90" width="140" height="80" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.5"/>
+<text x="94" y="124" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">FROM sales</text>
+<text x="94" y="148" font-size="12" text-anchor="middle" style="fill:var(--quiet)">all 12 rows</text>
+<path d="M166 130H192" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M190 124L200 130L190 136z" style="fill:var(--accent)"/>
+<rect x="200" y="90" width="180" height="80" rx="8" style="fill:var(--bg);stroke:var(--accent)" stroke-width="1.5"/>
+<text x="290" y="124" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">WHERE item = 'milk'</text>
+<text x="290" y="148" font-size="12" text-anchor="middle" style="fill:var(--quiet)">4 milk rows are kept</text>
+<path d="M382 130H406" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M404 124L414 130L404 136z" style="fill:var(--accent)"/>
+<rect x="414" y="90" width="190" height="80" rx="8" style="fill:var(--bg);stroke:var(--accent)" stroke-width="1.5"/>
+<text x="509" y="124" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">SUM(quantity * price)</text>
+<text x="509" y="148" font-size="12" text-anchor="middle" style="fill:var(--quiet)">37.5 + 12.5 + 26 + 52</text>
+<path d="M606 130H628" style="stroke:var(--good)" stroke-width="2.5"/><path d="M626 124L636 130L626 136z" style="fill:var(--good)"/>
+<rect x="636" y="90" width="106" height="80" rx="8" style="fill:var(--card);stroke:var(--good)" stroke-width="1.5"/>
+<text x="689" y="138" font-size="20" font-weight="700" text-anchor="middle" style="fill:var(--good)">128</text>
+<text x="24" y="206" font-size="12.5" font-weight="600" style="fill:var(--ink)">WHERE goes first and throws away the rows you don't want. The aggregate only sees what is left.</text>
+</svg><figcaption>Read it as: take the sales, keep the milk, add up what it brought in.</figcaption></figure>
+<p><code>WHERE</code> works exactly as before. It decides which rows go in, and then the aggregate summarises only those rows. That's how you ask "how many?" or "how much?" about just part of the table:</p>
+<pre><code>SELECT COUNT(*) FROM sales WHERE buyer = 'Ama';           -- how many sales to Ama
+SELECT MAX(price) FROM sales WHERE day = '2026-06-03';    -- dearest item on the 3rd</code></pre>
+<p>The order you write things in doesn't change: <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>. You can't put an aggregate inside <code>WHERE</code> itself, because <code>WHERE</code> looks at one row at a time and there's nothing to sum yet. SQLite will stop you with an error that starts "misuse of aggregate". Lesson 8 shows the right tool for filtering on a total.</p>
+<div class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/YZhLnJn30f4" title="SQL Aggregate Functions - COUNT, SUM, AVG, MIN, MAX" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p><strong>SQL Aggregate Functions: COUNT, SUM, AVG, MIN, MAX.</strong> Another walk through the functions, with filtering. <a href="https://www.youtube.com/watch?v=YZhLnJn30f4">Open on YouTube</a></p></div>
+
+<h2 id="f">Part F: A value or a summary, not both (yet)</h2>
+<p>A <strong>value</strong> belongs to one row: the quantity of one sale, the name of one buyer. A <strong>summary</strong> is worked out from many rows: the total quantity, the number of buyers. A query that mixes them asks two different kinds of question at once:</p>
+<pre><code>SELECT item, SUM(quantity) FROM sales;   -- which item? there are four</code></pre>
+<p>The sum is one number for the whole table, but <code>item</code> is different on every row. SQLite runs this anyway and fills <code>item</code> from just one of the rows, which looks like an answer but isn't one. Many other databases refuse it with an error. For now, keep summaries on their own. In Lesson 8, <code>GROUP BY</code> will give you one total per item, which is what that query was really after.</p>
+
+<h2 id="s2">Session 2: Run it yourself</h2>
+<p>Do this in <a href="https://sqlime.org">Sqlime</a>, the same playground as before. Type the queries instead of pasting them. Missing values are shown below as NULL; the playground may show them as an empty cell instead. Long decimals may also be shown slightly differently there. The value is the same.</p>
+<ol>
+<li>Open <a href="https://sqlime.org">sqlime.org</a> in a new tab so you start with an empty database. Paste this in and run it. It makes the <code>sales</code> table with twelve sales over four days.
+<pre><code>CREATE TABLE sales (
+  id        INTEGER PRIMARY KEY,
+  day       TEXT,
+  item      TEXT,
+  quantity  INTEGER,
+  price     REAL,
+  buyer     TEXT
+);
+
+INSERT INTO sales (day, item, quantity, price, buyer) VALUES
+  ('2026-06-01', 'eggs', 2, 45.0, 'Ama'),
+  ('2026-06-01', 'milk', 3, 12.5, NULL),
+  ('2026-06-01', 'honey', 1, 60.0, 'Kwesi'),
+  ('2026-06-02', 'milk', 1, 12.5, NULL),
+  ('2026-06-02', 'cheese', 2, 35.75, 'Efua'),
+  ('2026-06-02', 'eggs', 4, 45.0, 'Ama'),
+  ('2026-06-03', 'eggs', 2, 42.0, 'Yaw'),
+  ('2026-06-03', 'honey', 2, 60.0, NULL),
+  ('2026-06-03', 'milk', 2, 13.0, 'Kwesi'),
+  ('2026-06-04', 'cheese', 1, 35.75, NULL),
+  ('2026-06-04', 'milk', 4, 13.0, 'Efua'),
+  ('2026-06-04', 'honey', 1, 58.5, 'Ama');</code></pre>
+<code>REAL</code> means a number that can have a decimal point. If it says the table already exists, open a fresh tab.</li>
+<li>Look at the whole table first, so you know what you're summarising:
+<pre><code>SELECT * FROM sales;</code></pre>
+<p>You should see 12 rows:</p><table><tr><th>id</th><th>day</th><th>item</th><th>quantity</th><th>price</th><th>buyer</th></tr><tr><td>1</td><td>2026-06-01</td><td>eggs</td><td>2</td><td>45</td><td>Ama</td></tr><tr><td>2</td><td>2026-06-01</td><td>milk</td><td>3</td><td>12.5</td><td>NULL</td></tr><tr><td>3</td><td>2026-06-01</td><td>honey</td><td>1</td><td>60</td><td>Kwesi</td></tr><tr><td>4</td><td>2026-06-02</td><td>milk</td><td>1</td><td>12.5</td><td>NULL</td></tr><tr><td>5</td><td>2026-06-02</td><td>cheese</td><td>2</td><td>35.75</td><td>Efua</td></tr><tr><td>6</td><td>2026-06-02</td><td>eggs</td><td>4</td><td>45</td><td>Ama</td></tr><tr><td>7</td><td>2026-06-03</td><td>eggs</td><td>2</td><td>42</td><td>Yaw</td></tr><tr><td>8</td><td>2026-06-03</td><td>honey</td><td>2</td><td>60</td><td>NULL</td></tr><tr><td>9</td><td>2026-06-03</td><td>milk</td><td>2</td><td>13</td><td>Kwesi</td></tr><tr><td>10</td><td>2026-06-04</td><td>cheese</td><td>1</td><td>35.75</td><td>NULL</td></tr><tr><td>11</td><td>2026-06-04</td><td>milk</td><td>4</td><td>13</td><td>Efua</td></tr><tr><td>12</td><td>2026-06-04</td><td>honey</td><td>1</td><td>58.5</td><td>Ama</td></tr></table></li>
+<li>Count the sales:
+<pre><code>SELECT COUNT(*) FROM sales;</code></pre>
+<p>You should see 1 row:</p><table><tr><th>COUNT(*)</th></tr><tr><td>12</td></tr></table>
+<p>Twelve rows went in, one row came out.</p></li>
+<li>Count rows and count buyers side by side:
+<pre><code>SELECT COUNT(*), COUNT(buyer) FROM sales;</code></pre>
+<p>You should see 1 row:</p><table><tr><th>COUNT(*)</th><th>COUNT(buyer)</th></tr><tr><td>12</td><td>8</td></tr></table>
+<p>Four sales have no buyer's name, so <code>COUNT(buyer)</code> is 4 smaller.</p></li>
+<li>Add up how many things were sold in total:
+<pre><code>SELECT SUM(quantity) FROM sales;</code></pre>
+<p>You should see 1 row:</p><table><tr><th>SUM(quantity)</th></tr><tr><td>25</td></tr></table></li>
+<li>Find the average price of one item:
+<pre><code>SELECT AVG(price) FROM sales;</code></pre>
+<p>You should see 1 row:</p><table><tr><th>AVG(price)</th></tr><tr><td>36.0833333333</td></tr></table>
+<p>That tail is too long to be useful. Round it to two digits and give it a proper heading:</p>
+<pre><code>SELECT ROUND(AVG(price), 2) AS average_price FROM sales;</code></pre>
+<p>You should see 1 row:</p><table><tr><th>average_price</th></tr><tr><td>36.08</td></tr></table></li>
+<li>Use MIN and MAX on dates. They're stored as text, but written year first, so they still come out right:
+<pre><code>SELECT MIN(day) AS first_day, MAX(day) AS last_day FROM sales;</code></pre>
+<p>You should see 1 row:</p><table><tr><th>first_day</th><th>last_day</th></tr><tr><td>2026-06-01</td><td>2026-06-04</td></tr></table></li>
+<li>Do a sum on every row, with no aggregate at all:
+<pre><code>SELECT item, quantity, price, quantity * price AS line_total FROM sales;</code></pre>
+<p>You should see 12 rows:</p><table><tr><th>item</th><th>quantity</th><th>price</th><th>line_total</th></tr><tr><td>eggs</td><td>2</td><td>45</td><td>90</td></tr><tr><td>milk</td><td>3</td><td>12.5</td><td>37.5</td></tr><tr><td>honey</td><td>1</td><td>60</td><td>60</td></tr><tr><td>milk</td><td>1</td><td>12.5</td><td>12.5</td></tr><tr><td>cheese</td><td>2</td><td>35.75</td><td>71.5</td></tr><tr><td>eggs</td><td>4</td><td>45</td><td>180</td></tr><tr><td>eggs</td><td>2</td><td>42</td><td>84</td></tr><tr><td>honey</td><td>2</td><td>60</td><td>120</td></tr><tr><td>milk</td><td>2</td><td>13</td><td>26</td></tr><tr><td>cheese</td><td>1</td><td>35.75</td><td>35.75</td></tr><tr><td>milk</td><td>4</td><td>13</td><td>52</td></tr><tr><td>honey</td><td>1</td><td>58.5</td><td>58.5</td></tr></table>
+<p>Twelve rows, because nothing was summarised. Each row just got an extra column.</p></li>
+<li>Now filter and sum together. How much did milk bring in?
+<pre><code>SELECT SUM(quantity * price) AS milk_takings FROM sales WHERE item = 'milk';</code></pre>
+<p>You should see 1 row:</p><table><tr><th>milk_takings</th></tr><tr><td>128</td></tr></table>
+<p>Check it against step 8: the four milk rows were 37.5, 12.5, 26 and 52.</p></li>
+<li>See whole-number division happen. You don't need a table for this:
+<pre><code>SELECT 7 / 2, 7 / 2.0, 7 * 1.0 / 2;</code></pre>
+<p>You should see 1 row:</p><table><tr><th>7 / 2</th><th>7 / 2.0</th><th>7 * 1.0 / 2</th></tr><tr><td>3</td><td>3.5</td><td>3.5</td></tr></table></li>
+<li>Count items, then count different items:
+<pre><code>SELECT COUNT(item), COUNT(DISTINCT item) FROM sales;</code></pre>
+<p>You should see 1 row:</p><table><tr><th>COUNT(item)</th><th>COUNT(DISTINCT item)</th></tr><tr><td>12</td><td>4</td></tr></table>
+<p>Twelve sales, but only four kinds of thing: eggs, milk, honey and cheese.</p></li>
+</ol>
+<div class="callout"><strong>If something goes wrong:</strong> "no such function" means a name is misspelt. It's <code>AVG</code>, not <code>AVERAGE</code>. "misuse of aggregate" means an aggregate ended up inside <code>WHERE</code>. If a number looks oddly whole, check for whole-number division. If you get NULL, check whether your <code>WHERE</code> matched any rows at all.</div>
+
+<h2 id="s3">Session 3: Submit for review</h2>
+<p>All of these use the <code>sales</code> table from Session 2. Work each query out in Sqlime, then paste just the query here, not the results. Your answers are saved on this device as you type.</p>
+
+<section class="submit-box" data-course="sql" data-lesson="4" data-title="SQL Lesson 4: Counting and summarising with aggregates" data-lessons="../data/sql-lessons.json">
+  <h3>Submit your work</h3>
+  <p class="sb-intro">Four quick checks, five queries and two questions in your own words.</p>
+
+  <div class="sb-field">
+    <label for="sb-name">Your name</label>
+    <input id="sb-name" data-key="name" type="text" autocomplete="name">
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-c1">1a. How many rows does SELECT SUM(quantity) FROM sales; give back?</label>
+    <select id="sb-c1" data-key="c1"><option value="">Choose one</option><option>One row for every sale</option><option>Exactly one</option><option>None, it only changes the table</option><option>One row for each item</option></select>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-c2">1b. Why does SELECT 7 / 2; give 3 in SQLite, not 3.5?</label>
+    <select id="sb-c2" data-key="c2"><option value="">Choose one</option><option>SQLite always rounds down</option><option>Both numbers are whole, so the answer is cut to a whole number</option><option>The / sign means remainder</option><option>3.5 is too long to show</option></select>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-c3">1c. A column holds 2, 4 and NULL. What does AVG give for it?</label>
+    <select id="sb-c3" data-key="c3"><option value="">Choose one</option><option>2</option><option>3</option><option>NULL</option><option>An error</option></select>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-c4">1d. In a query with SUM and WHERE, what happens first?</label>
+    <select id="sb-c4" data-key="c4"><option value="">Choose one</option><option>SUM adds up every row, then WHERE checks the total</option><option>WHERE keeps the rows that pass, then SUM adds them up</option><option>They happen at the same time, one row at a time</option><option>WHERE is ignored when there's a SUM</option></select>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p1">2a. Show how many sales were of eggs</label>
+    <textarea id="sb-p1" data-key="p1" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p2">2b. Show the total quantity of honey sold</label>
+    <textarea id="sb-p2" data-key="p2" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p3">2c. Show the lowest price and the highest price in the table, as two columns</label>
+    <textarea id="sb-p3" data-key="p3" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p4">2d. Show the money taken from all sales, rounded to the nearest whole cedi, with the heading takings</label>
+    <textarea id="sb-p4" data-key="p4" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p5">2e. Show the average quantity of eggs per sale, rounded to 1 decimal place</label>
+    <textarea id="sb-p5" data-key="p5" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-w1">3a. In your own words, what is the difference between a value and a summary?</label>
+    <textarea id="sb-w1" data-key="w1"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-w2">3b. In your own words, why can COUNT(*) and COUNT(buyer) give different numbers?</label>
+    <textarea id="sb-w2" data-key="w2"></textarea>
+  </div>
+
+  <div class="sb-actions">
+    <button type="button" class="sb-btn" data-sb-submit>Submit for review</button>
+    <button type="button" class="sb-btn ghost" data-sb-copy>Copy my answers</button>
+    <span class="sb-status" data-sb-status></span>
+  </div>
+  <p class="sb-saved" data-sb-saved></p>
+  <p class="sb-note">How it's checked: multiple choice and queries are marked as soon as you submit. Queries are judged by what they return, so any query that gives the right result counts. Your own-words answers are reviewed separately, usually the next weekday morning. 70% is a pass. If something needs fixing, correct just that part and submit again. There's no limit on tries. <strong>Submitting this lesson opens the next one straight away</strong>, so you never have to wait for your score.</p>
+</section>
+
+<h2 id="words">Word list</h2>
+<table><tr><th>Word</th><th>What it means</th></tr>
+<tr><td>Function</td><td>A named job you hand values to, written as a name and brackets, like ROUND(x, 2).</td></tr>
+<tr><td>Aggregate function</td><td>A function that turns many rows into one value: COUNT, SUM, AVG, MIN, MAX.</td></tr>
+<tr><td>Summary</td><td>A value worked out from many rows, such as a total or an average.</td></tr>
+<tr><td>COUNT(*)</td><td>How many rows.</td></tr>
+<tr><td>COUNT(column)</td><td>How many rows have a value (not NULL) in that column.</td></tr>
+<tr><td>DISTINCT</td><td>Inside an aggregate: use each different value only once.</td></tr>
+<tr><td>SUM</td><td>All the values added up.</td></tr>
+<tr><td>AVG</td><td>The average, or mean: the sum divided by how many values there are.</td></tr>
+<tr><td>MIN and MAX</td><td>The smallest and the largest value.</td></tr>
+<tr><td>Integer</td><td>A whole number, with no decimal point.</td></tr>
+<tr><td>REAL</td><td>SQLite's word for a number that can have a decimal point.</td></tr>
+<tr><td>Whole-number division</td><td>Dividing two integers in SQLite, which drops the fraction: 7 / 2 is 3.</td></tr>
+<tr><td>ROUND</td><td>Rounds a number to a given count of digits after the decimal point.</td></tr></table>
+
+<h3>Sources</h3>
+<ul>
+<li>SQLite documentation: <a href="https://www.sqlite.org/lang_aggfunc.html">built-in aggregate functions</a> (COUNT(*) and COUNT(X), SUM and TOTAL, AVG, MIN, MAX, NULL handling and DISTINCT).</li>
+<li>SQLite documentation: <a href="https://www.sqlite.org/lang_select.html">the SELECT statement</a> (a summary query with no GROUP BY returns exactly one row).</li>
+<li>SQLite documentation: <a href="https://www.sqlite.org/lang_expr.html">SQL language expressions</a> (arithmetic operators, their order, and whole-number division).</li>
+<li>SQLite documentation: <a href="https://www.sqlite.org/lang_corefunc.html">built-in scalar functions</a> (ROUND) and <a href="https://www.sqlite.org/datatype3.html">Datatypes in SQLite</a> (division by zero gives NULL).</li>
+<li>Sqlime, the in-browser SQLite playground: <a href="https://sqlime.org">sqlime.org</a>.</li>
+<li>Every result shown in Session 2 came from running that query in SQLite.</li>
+</ul>
+<p><a href="../sql-lessons.html">&larr; All SQL lessons</a></p>
+
+<footer>SQL, part of the Databases subject on CODECRAFT. Finish the three sessions and submit above to open Lesson 5.</footer>
+</main>
+<script src="../assets/lesson.js" defer></script>
+<script src="../assets/supabase-config.js" defer></script>
+<script src="../assets/auth-guard.js" defer></script>
+<script src="../assets/results.js" defer></script>
+<script src="../assets/submit.js" defer></script>
+</body>
+</html>
