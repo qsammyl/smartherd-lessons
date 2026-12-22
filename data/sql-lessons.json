@@ -1,7 +1,7 @@
 {
-  "updated": "21 December 2026",
+  "updated": "22 December 2026",
   "current": {
-    "title": "Lesson 4: Counting and summarising with aggregates",
+    "title": "Lesson 5: Why data lives in more than one table",
     "status": "Open",
     "next": "Work through the lessons in order. Submitting one opens the next."
   },
@@ -48,6 +48,17 @@
       "summary": "Turning many rows into one number with COUNT, SUM, AVG, MIN and MAX, how NULLs and DISTINCT change a count, arithmetic and ROUND in SELECT, and filtering before summarising.",
       "published": "21 December 2026",
       "file": "lessons/sql-lesson-04.html",
+      "status": "Open"
+    },
+    {
+      "id": "SQL05",
+      "lesson": 5,
+      "session": "1-3",
+      "label": "Week 5, Sessions 1 to 3",
+      "title": "Lesson 5: Why data lives in more than one table",
+      "summary": "Why one big table goes wrong, splitting data into linked tables, primary keys and foreign keys, the three kinds of relationship, and drawing them as a diagram.",
+      "published": "22 December 2026",
+      "file": "lessons/sql-lesson-05.html",
       "status": "Open"
     }
   ],

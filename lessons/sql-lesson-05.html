@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Lesson 5: Why data lives in more than one table</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<script>document.documentElement.classList.add('auth-pending');setTimeout(function(){document.documentElement.classList.remove('auth-pending');},6000);</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="inner">
+<a class="brand" href="../index.html">CODECRAFT</a>
+<nav><a href="../sql-lessons.html">All SQL lessons</a><a href="../index.html">Hub</a><a href="../login.html" data-signout>Sign out</a></nav>
+</div></header>
+<main class="wrap">
+
+<p class="meta">SQL Lesson 5 &middot; Week 5 &middot; Sessions 1 to 3 &middot; Published 22 December 2026</p>
+<h1>Why data lives in more than one table</h1>
+<p class="lead">So far every lesson has used one table. Real databases almost never do. This week you'll see what goes wrong when everything is crammed into one big table, how splitting it into a few linked tables fixes that, and how keys hold those tables together. By the end you can draw a small database, point to its keys, and follow a link from one table to another by hand.</p>
+
+<p><strong>Time:</strong> about 3 to 4 hours over 3 sessions, or less if you've met some of this before. <strong>Cost:</strong> nothing. You only need a web browser, plus a pen and paper for one step.</p>
+<p><strong>How to use this page:</strong> look at each drawing first, then read the words under it. If you already know what primary and foreign keys are, skip to Session 2 and test yourself.</p>
+
+<div class="toc"><strong>On this page</strong><ol>
+<li><a href="#a">Session 1, Part A: One big table repeats itself</a></li>
+<li><a href="#b">Part B: Three ways repeats go wrong</a></li>
+<li><a href="#c">Part C: Split it up, one kind of thing per table</a></li>
+<li><a href="#d">Part D: Primary keys</a></li>
+<li><a href="#e">Part E: Foreign keys</a></li>
+<li><a href="#f">Part F: Relationships, and how to draw them</a></li>
+<li><a href="#s2">Session 2: Run it yourself</a></li>
+<li><a href="#s3">Session 3: Submit for review</a></li>
+<li><a href="#words">Word list</a></li></ol></div>
+
+<p>This lesson uses a made-up set of farmers in a few villages, their animals, and the visits a vet made to those animals. None of it is real.</p>
+
+<h2 id="a">Session 1, Part A: One big table repeats itself</h2>
+<figure><svg viewBox="0 0 760 306" role="img" aria-label="A table of vet visits where the farmer&#x27;s village and phone are repeated on every row, and two copies disagree" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">One big table repeats the same facts on many rows</text>
+<text x="24" y="50" font-size="12" font-weight="600" style="fill:var(--quiet)">visit_log: one row per vet visit</text>
+<rect x="24" y="60" width="440" height="28" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="32" y="79.04" font-size="12" font-weight="700" style="fill:var(--ink)">visit_date</text>
+<text x="124" y="79.04" font-size="12" font-weight="700" style="fill:var(--ink)">animal</text>
+<text x="186" y="79.04" font-size="12" font-weight="700" style="fill:var(--ink)">farmer</text>
+<text x="244" y="79.04" font-size="12" font-weight="700" style="fill:var(--ink)">village</text>
+<text x="318" y="79.04" font-size="12" font-weight="700" style="fill:var(--ink)">phone</text>
+<text x="422" y="79.04" font-size="12" font-weight="700" style="fill:var(--ink)">cost</text>
+<rect x="24" y="88" width="440" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="107.04" font-size="12" style="fill:var(--ink)">2026-03-14</text>
+<text x="124" y="107.04" font-size="12" style="fill:var(--ink)">Asani</text>
+<rect x="178" y="88" width="58" height="28" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="186" y="107.04" font-size="12" style="fill:var(--ink)">Ama</text>
+<rect x="236" y="88" width="74" height="28" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="244" y="107.04" font-size="12" style="fill:var(--ink)">Dodowa</text>
+<rect x="310" y="88" width="104" height="28" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="318" y="107.04" font-size="12" style="fill:var(--ink)">024 555 0101</text>
+<text x="422" y="107.04" font-size="12" style="fill:var(--ink)">80</text>
+<rect x="24" y="116" width="440" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="135.04" font-size="12" style="fill:var(--ink)">2026-03-14</text>
+<text x="124" y="135.04" font-size="12" style="fill:var(--ink)">Kofi</text>
+<rect x="178" y="116" width="58" height="28" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="186" y="135.04" font-size="12" style="fill:var(--ink)">Ama</text>
+<rect x="236" y="116" width="74" height="28" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="244" y="135.04" font-size="12" style="fill:var(--ink)">Dodowa</text>
+<rect x="310" y="116" width="104" height="28" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="318" y="135.04" font-size="12" style="fill:var(--ink)">024 555 0101</text>
+<text x="422" y="135.04" font-size="12" style="fill:var(--ink)">40</text>
+<rect x="24" y="144" width="440" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="163.04" font-size="12" style="fill:var(--ink)">2026-04-02</text>
+<text x="124" y="163.04" font-size="12" style="fill:var(--ink)">Asani</text>
+<rect x="178" y="144" width="58" height="28" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="186" y="163.04" font-size="12" style="fill:var(--ink)">Ama</text>
+<rect x="236" y="144" width="74" height="28" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="244" y="163.04" font-size="12" style="fill:var(--ink)">Dodowa</text>
+<rect x="310" y="144" width="104" height="28" style="fill:var(--red);stroke:var(--grid)" fill-opacity="0.22"/>
+<text x="318" y="163.04" font-size="12" style="fill:var(--ink)">024 555 0199</text>
+<text x="422" y="163.04" font-size="12" style="fill:var(--ink)">150</text>
+<rect x="24" y="172" width="440" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="191.04" font-size="12" style="fill:var(--ink)">2026-04-10</text>
+<text x="124" y="191.04" font-size="12" style="fill:var(--ink)">Nana</text>
+<text x="186" y="191.04" font-size="12" style="fill:var(--ink)">Efua</text>
+<text x="244" y="191.04" font-size="12" style="fill:var(--ink)">Prampram</text>
+<text x="318" y="191.04" font-size="12" style="fill:var(--ink)">024 555 0103</text>
+<text x="422" y="191.04" font-size="12" style="fill:var(--ink)">45</text>
+<rect x="24" y="200" width="440" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="219.04" font-size="12" style="fill:var(--ink)">2026-05-02</text>
+<text x="124" y="219.04" font-size="12" style="fill:var(--ink)">Bisa</text>
+<text x="186" y="219.04" font-size="12" style="fill:var(--ink)">Kwesi</text>
+<text x="244" y="219.04" font-size="12" style="fill:var(--ink)">Ada</text>
+<text x="318" y="219.04" font-size="12" style="fill:var(--ink)">024 555 0102</text>
+<text x="422" y="219.04" font-size="12" style="fill:var(--ink)">60</text>
+<rect x="24" y="228" width="440" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="247.04" font-size="12" style="fill:var(--ink)">2026-05-02</text>
+<text x="124" y="247.04" font-size="12" style="fill:var(--ink)">Sisi</text>
+<rect x="178" y="228" width="58" height="28" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="186" y="247.04" font-size="12" style="fill:var(--ink)">Ama</text>
+<rect x="236" y="228" width="74" height="28" style="fill:var(--red);stroke:var(--grid)" fill-opacity="0.22"/>
+<text x="244" y="247.04" font-size="12" style="fill:var(--ink)">Dodwa</text>
+<rect x="310" y="228" width="104" height="28" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="318" y="247.04" font-size="12" style="fill:var(--ink)">024 555 0101</text>
+<text x="422" y="247.04" font-size="12" style="fill:var(--ink)">80</text>
+<text x="480" y="82" font-size="12.5" font-weight="700" style="fill:var(--ink)">Ama's farmer, village and phone</text>
+<text x="480" y="100" font-size="12.5" font-weight="700" style="fill:var(--ink)">are copied onto 4 rows.</text>
+<text x="480" y="132" font-size="12.5" font-weight="600" style="fill:var(--red)">Row 3 has a different phone.</text>
+<text x="480" y="150" font-size="12.5" font-weight="600" style="fill:var(--red)">Row 6 spells Dodowa wrong.</text>
+<text x="480" y="182" font-size="12.5" font-weight="400" style="fill:var(--quiet)">Which phone is right?</text>
+<text x="480" y="200" font-size="12.5" font-weight="400" style="fill:var(--quiet)">The table can't tell you.</text>
+<text x="24" y="290" font-size="12.5" font-weight="600" style="fill:var(--ink)">Every repeat is a chance for the copies to stop agreeing with each other.</text>
+</svg><figcaption>The shaded cells all describe the same person, Ama. Two of them have drifted: one phone number and one village are different from the rest.</figcaption></figure>
+<p>Imagine you keep a record of every time the vet visits an animal. The easy way is one table with a row per visit, and every detail you might need written on that row: the date, the animal, its owner, the owner's village and phone number, and what the visit cost.</p>
+<p>It works at first. But look at what happens to Ama. She owns three animals that have had four visits between them, so her village and phone number are written out four times. Nobody planned for the copies to disagree, and yet they do: someone typed a different phone number on one row, and someone else misspelt her village on another.</p>
+<p>Repeating the same fact in many places has a name: <strong>redundancy</strong> (pronounced ri-DUN-dun-see). It wastes space, but that isn't the real problem. The real problem is that every copy can drift away from the others.</p>
+
+<h2 id="b">Part B: Three ways repeats go wrong</h2>
+<figure><svg viewBox="0 0 760 296" role="img" aria-label="Three panels: update, insert and delete anomalies in a single big table" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">Three ways a big table hurts you</text>
+<rect x="24" y="50" width="228" height="200" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<rect x="24" y="50" width="228" height="44" rx="8" style="fill:var(--red);stroke:var(--edge)" stroke-width="1.25" fill-opacity="0.12"/>
+<text x="138" y="72" font-size="14" font-weight="700" text-anchor="middle" style="fill:var(--ink)">Update anomaly</text>
+<text x="138" y="88" font-size="11.5" font-weight="400" text-anchor="middle" style="fill:var(--quiet)">goes wrong when changing</text>
+<text x="38" y="122" font-size="12.5" style="fill:var(--ink)">Ama gets a new phone.</text>
+<text x="38" y="142" font-size="12.5" style="fill:var(--ink)">It's on 4 rows, so 4 rows</text>
+<text x="38" y="162" font-size="12.5" style="fill:var(--ink)">must change. Miss one and</text>
+<text x="38" y="182" font-size="12.5" style="fill:var(--ink)">the table now holds two</text>
+<text x="38" y="202" font-size="12.5" style="fill:var(--ink)">numbers for her.</text>
+<rect x="266" y="50" width="228" height="200" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<rect x="266" y="50" width="228" height="44" rx="8" style="fill:var(--red);stroke:var(--edge)" stroke-width="1.25" fill-opacity="0.12"/>
+<text x="380" y="72" font-size="14" font-weight="700" text-anchor="middle" style="fill:var(--ink)">Insert anomaly</text>
+<text x="380" y="88" font-size="11.5" font-weight="400" text-anchor="middle" style="fill:var(--quiet)">goes wrong when adding</text>
+<text x="280" y="122" font-size="12.5" style="fill:var(--ink)">Akosua joins, but none of</text>
+<text x="280" y="142" font-size="12.5" style="fill:var(--ink)">her animals has seen the</text>
+<text x="280" y="162" font-size="12.5" style="fill:var(--ink)">vet yet. Each row is a</text>
+<text x="280" y="182" font-size="12.5" style="fill:var(--ink)">visit, so there's nowhere</text>
+<text x="280" y="202" font-size="12.5" style="fill:var(--ink)">to write her down.</text>
+<rect x="508" y="50" width="228" height="200" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<rect x="508" y="50" width="228" height="44" rx="8" style="fill:var(--red);stroke:var(--edge)" stroke-width="1.25" fill-opacity="0.12"/>
+<text x="622" y="72" font-size="14" font-weight="700" text-anchor="middle" style="fill:var(--ink)">Delete anomaly</text>
+<text x="622" y="88" font-size="11.5" font-weight="400" text-anchor="middle" style="fill:var(--quiet)">goes wrong when removing</text>
+<text x="522" y="122" font-size="12.5" style="fill:var(--ink)">Bisa had one visit. Delete</text>
+<text x="522" y="142" font-size="12.5" style="fill:var(--ink)">that row, and the only</text>
+<text x="522" y="162" font-size="12.5" style="fill:var(--ink)">record of Bisa, and of</text>
+<text x="522" y="182" font-size="12.5" style="fill:var(--ink)">Kwesi's phone number,</text>
+<text x="522" y="202" font-size="12.5" style="fill:var(--ink)">goes with it.</text>
+<text x="24" y="280" font-size="12.5" font-weight="600" style="fill:var(--ink)">All three have the same cause: one fact is mixed into rows that are really about something else.</text>
+</svg><figcaption>"Anomaly" just means something odd that shouldn't happen. Each one comes from storing facts about farmers inside rows about visits.</figcaption></figure>
+<p>Database people call these three problems <strong>anomalies</strong>. You don't need to memorise the word, but you'll meet it in books and videos, so here's what each one means:</p>
+<ul>
+<li><strong>Update anomaly:</strong> one fact is stored in several places, so changing it means changing every copy. Miss one and the table contradicts itself.</li>
+<li><strong>Insert anomaly:</strong> you can't record one thing until something else exists. A new farmer can't go in until one of her animals has had a visit, because every row is a visit.</li>
+<li><strong>Delete anomaly:</strong> removing one thing removes something else by accident. Delete Bisa's only visit and you also lose the only place Kwesi's phone number was written.</li>
+</ul>
+<p>There's a quieter problem too. When a query asks for <code>village = 'Dodowa'</code>, the misspelt row doesn't match, so Sisi's visit silently goes missing from the answer. You'll see this happen in Session 2.</p>
+<div class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/27VeGN1h0Pw" title="Introduction to Database Normalization" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p><strong>Introduction to Database Normalization.</strong> The same problems with a different example. It goes further than this lesson does; the first part is what matters this week. <a href="https://www.youtube.com/watch?v=27VeGN1h0Pw">Open on YouTube</a></p></div>
+
+<h2 id="c">Part C: Split it up, one kind of thing per table</h2>
+<figure><svg viewBox="0 0 760 346" role="img" aria-label="The big visit_log table split into farmers, animals and vet_visits, with id columns added and linking columns" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">Split it up: each fact lives in exactly one place</text>
+<text x="24" y="58" font-size="12" font-weight="600" style="fill:var(--quiet)">before: one table</text>
+<rect x="24" y="66" width="170" height="30" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="36" y="86" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">visit_log</text>
+<rect x="24" y="96" width="170" height="26" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="36" y="114" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">farmer</text>
+<rect x="24" y="122" width="170" height="26" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="36" y="140" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">village</text>
+<rect x="24" y="148" width="170" height="26" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="36" y="166" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">phone</text>
+<rect x="24" y="174" width="170" height="26" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="36" y="192" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">animal</text>
+<rect x="24" y="200" width="170" height="26" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="36" y="218" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">species</text>
+<rect x="24" y="226" width="170" height="26" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="36" y="244" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">visit_date</text>
+<rect x="24" y="252" width="170" height="26" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="36" y="270" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">reason</text>
+<rect x="24" y="278" width="170" height="26" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="36" y="296" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">cost</text>
+<path d="M206 190H254" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M252 184L262 190L252 196z" style="fill:var(--accent)"/>
+<text x="234" y="176" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--accent)">split</text>
+<text x="300" y="58" font-size="12" font-weight="600" style="fill:var(--quiet)">after: three tables, each about one kind of thing</text>
+<rect x="300" y="66" width="136" height="30" style="fill:var(--accent);stroke:var(--edge)" stroke-width="1" fill-opacity="0.22"/>
+<text x="312" y="86" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">farmers</text>
+<rect x="300" y="96" width="136" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="312" y="114" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">id</text>
+<rect x="300" y="122" width="136" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="312" y="140" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">name</text>
+<rect x="300" y="148" width="136" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="312" y="166" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">village</text>
+<rect x="300" y="174" width="136" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="312" y="192" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">phone</text>
+<rect x="450" y="66" width="136" height="30" style="fill:var(--good);stroke:var(--edge)" stroke-width="1" fill-opacity="0.22"/>
+<text x="462" y="86" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">animals</text>
+<rect x="450" y="96" width="136" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="462" y="114" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">id</text>
+<rect x="450" y="122" width="136" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="462" y="140" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">name</text>
+<rect x="450" y="148" width="136" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="462" y="166" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">species</text>
+<rect x="450" y="174" width="136" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="462" y="192" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">farmer_id</text>
+<rect x="600" y="66" width="136" height="30" style="fill:var(--warn);stroke:var(--edge)" stroke-width="1" fill-opacity="0.22"/>
+<text x="612" y="86" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">vet_visits</text>
+<rect x="600" y="96" width="136" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="612" y="114" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">id</text>
+<rect x="600" y="122" width="136" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="612" y="140" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">animal_id</text>
+<rect x="600" y="148" width="136" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="612" y="166" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">visit_date</text>
+<rect x="600" y="174" width="136" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="612" y="192" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">reason</text>
+<rect x="600" y="200" width="136" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="612" y="218" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">cost</text>
+<text x="300" y="266" font-size="12.5" font-weight="600" style="fill:var(--ink)">The bold columns are new: every table gets an id,</text>
+<text x="300" y="286" font-size="12.5" font-weight="600" style="fill:var(--ink)">and farmer_id and animal_id link the tables back together.</text>
+<text x="24" y="330" font-size="12.5" font-weight="600" style="fill:var(--ink)">Now Ama's phone is written in exactly one place: her row in farmers.</text>
+</svg><figcaption>The colours show where each old column went. The bold columns are new: an id for every row, and two columns that point from one table to another.</figcaption></figure>
+<p>The fix is to give each kind of thing its own table. Ask yourself, "what is this row <em>about</em>?" A row in <code>visit_log</code> was trying to be about a visit, an animal and a farmer all at once. So:</p>
+<ul>
+<li><code>farmers</code> holds one row per farmer: name, village, phone.</li>
+<li><code>animals</code> holds one row per animal: name and species.</li>
+<li><code>vet_visits</code> holds one row per visit: date, reason, cost.</li>
+</ul>
+<p>Now each fact lives in one place. Ama's phone number is written once, on her row in <code>farmers</code>. If it changes, you change one cell, and every visit "sees" the new number. Akosua can be added to <code>farmers</code> before any of her animals is ever seen by a vet. Deleting a visit only deletes a visit.</p>
+<p>Splitting tables like this, so that each fact is stored once, is called <strong>normalisation</strong> (often spelt normalization). There are formal rules for it with names like "third normal form". You don't need them yet. The plain version, "one kind of thing per table, each fact in one place", gets you most of the way.</p>
+<p>But splitting creates a new question: if the visit row doesn't say whose animal it was, how do you find out? That's what keys are for.</p>
+
+<h2 id="d">Part D: Primary keys</h2>
+<figure><svg viewBox="0 0 760 306" role="img" aria-label="Two rows share the name Kofi so a name can&#x27;t identify a row; an id column is the primary key of farmers" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">A primary key gives every row its own label</text>
+<text x="24" y="58" font-size="12" font-weight="600" style="fill:var(--quiet)">Using the name to find a row</text>
+<rect x="24" y="68" width="190" height="28" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="32" y="87.04" font-size="12" font-weight="700" style="fill:var(--ink)">name</text>
+<text x="122" y="87.04" font-size="12" font-weight="700" style="fill:var(--ink)">village</text>
+<rect x="24" y="96" width="190" height="28" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="32" y="115.04" font-size="12" style="fill:var(--ink)">Kofi</text>
+<text x="122" y="115.04" font-size="12" style="fill:var(--ink)">Ada</text>
+<rect x="24" y="124" width="190" height="28" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="32" y="143.04" font-size="12" style="fill:var(--ink)">Kofi</text>
+<text x="122" y="143.04" font-size="12" style="fill:var(--ink)">Keta</text>
+<rect x="24" y="152" width="190" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="171.04" font-size="12" style="fill:var(--ink)">Esi</text>
+<text x="122" y="171.04" font-size="12" style="fill:var(--ink)">Ada</text>
+<text x="24" y="208" font-size="12.5" font-weight="600" style="fill:var(--red)">"Kofi's row" could mean either one.</text>
+<text x="24" y="228" font-size="12.5" font-weight="400" style="fill:var(--quiet)">Names repeat, and people change them.</text>
+<text x="300" y="58" font-size="12" font-weight="600" style="fill:var(--quiet)">farmers, with a primary key</text>
+<rect x="300" y="68" width="220" height="28" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="308" y="87.04" font-size="12" font-weight="700" style="fill:var(--ink)">id</text>
+<text x="358" y="87.04" font-size="12" font-weight="700" style="fill:var(--ink)">name</text>
+<text x="438" y="87.04" font-size="12" font-weight="700" style="fill:var(--ink)">village</text>
+<rect x="300" y="96" width="220" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="308" y="115.04" font-size="12" style="fill:var(--ink)">1</text>
+<text x="358" y="115.04" font-size="12" style="fill:var(--ink)">Ama</text>
+<text x="438" y="115.04" font-size="12" style="fill:var(--ink)">Dodowa</text>
+<rect x="300" y="124" width="220" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="308" y="143.04" font-size="12" style="fill:var(--ink)">2</text>
+<text x="358" y="143.04" font-size="12" style="fill:var(--ink)">Kwesi</text>
+<text x="438" y="143.04" font-size="12" style="fill:var(--ink)">Ada</text>
+<rect x="300" y="152" width="220" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="308" y="171.04" font-size="12" style="fill:var(--ink)">3</text>
+<text x="358" y="171.04" font-size="12" style="fill:var(--ink)">Efua</text>
+<text x="438" y="171.04" font-size="12" style="fill:var(--ink)">Prampram</text>
+<rect x="300" y="180" width="220" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="308" y="199.04" font-size="12" style="fill:var(--ink)">4</text>
+<text x="358" y="199.04" font-size="12" style="fill:var(--ink)">Yaw</text>
+<text x="438" y="199.04" font-size="12" style="fill:var(--ink)">Ada</text>
+<rect x="300" y="208" width="220" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="308" y="227.04" font-size="12" style="fill:var(--ink)">5</text>
+<text x="358" y="227.04" font-size="12" style="fill:var(--ink)">Akosua</text>
+<text x="438" y="227.04" font-size="12" style="fill:var(--ink)">Ada</text>
+<rect x="300" y="68" width="50" height="168" style="fill:var(--accent);stroke:var(--accent)" stroke-width="2" fill-opacity="0.12"/>
+<text x="325" y="254" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--accent)">primary key</text>
+<text x="550" y="82" font-size="12.5" font-weight="700" style="fill:var(--ink)">A good primary key is</text>
+<circle cx="556" cy="104" r="4" style="fill:var(--good)"/>
+<text x="568" y="108" font-size="12.5" style="fill:var(--ink)">Different on every row</text>
+<circle cx="556" cy="130" r="4" style="fill:var(--good)"/>
+<text x="568" y="134" font-size="12.5" style="fill:var(--ink)">Never empty</text>
+<circle cx="556" cy="156" r="4" style="fill:var(--good)"/>
+<text x="568" y="160" font-size="12.5" style="fill:var(--ink)">Never changes</text>
+<circle cx="556" cy="182" r="4" style="fill:var(--good)"/>
+<text x="568" y="186" font-size="12.5" style="fill:var(--ink)">No other meaning</text>
+<text x="24" y="290" font-size="12.5" font-weight="600" style="fill:var(--ink)">An id is like a receipt number: its only job is to point at exactly one row.</text>
+</svg><figcaption>On the left, a name is not enough to pick out one row. On the right, the id column does the job: no two rows share an id.</figcaption></figure>
+<p>A <strong>primary key</strong> is a column whose value picks out exactly one row in its table. Think of a receipt number or a ticket number. In this course it's the <code>id</code> column, and you've been creating it since Lesson 1 without looking at it closely:</p>
+<pre><code>CREATE TABLE farmers (
+  id       INTEGER PRIMARY KEY,   -- this line makes id the primary key
+  name     TEXT,
+  village  TEXT,
+  phone    TEXT
+);</code></pre>
+<p>Why not just use the name? Because two farmers can both be called Kofi, and people sometimes change their names. A primary key has to stay different on every row, forever, so it's safest to use a plain number that means nothing else.</p>
+<p>Some things SQLite does for you, all from its official documentation:</p>
+<ul>
+<li>A table can have <strong>at most one</strong> primary key. (A key can be made of two columns together, called a <strong>composite key</strong>, but it still counts as one key. You won't need that yet.)</li>
+<li>Every row must have a different value in it. Try to add a second farmer with id 1 and SQLite refuses with <code>UNIQUE constraint failed: farmers.id</code>.</li>
+<li>When a column is declared exactly <code>INTEGER PRIMARY KEY</code> and you don't give it a value, SQLite picks the next number for you. That's why the <code>INSERT</code> statements in this course never mention <code>id</code>, and the rows still get 1, 2, 3 and so on.</li>
+</ul>
+<div class="callout warn"><strong>A quirk worth knowing.</strong> In most databases a primary key can never be empty. In SQLite, a primary key that is <em>not</em> <code>INTEGER PRIMARY KEY</code> (one on a text column, say) is allowed to hold NULL, because of an old mistake that SQLite has kept so it doesn't break existing databases. Adding <code>NOT NULL</code> to the column closes that gap. The <code>INTEGER PRIMARY KEY</code> used in this course isn't affected.</div>
+<div class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/IK1neYTx8cU" title="Database Systems - Primary Keys and Foreign Keys" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p><strong>Database Systems: Primary Keys and Foreign Keys.</strong> Covers this part and the next one. <a href="https://www.youtube.com/watch?v=IK1neYTx8cU">Open on YouTube</a></p></div>
+
+<h2 id="e">Part E: Foreign keys</h2>
+<figure><svg viewBox="0 0 760 336" role="img" aria-label="Arrows from each animal&#x27;s farmer_id to the farmer with that id in the farmers table" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">A foreign key points at a row in another table</text>
+<text x="24" y="56" font-size="12" font-weight="600" style="fill:var(--quiet)">animals: the child table</text>
+<text x="24" y="72" font-size="11.5" font-weight="400" style="fill:var(--quiet)">farmer_id is the foreign key</text>
+<rect x="24" y="82" width="194" height="28" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="32" y="101.04" font-size="12" font-weight="700" style="fill:var(--ink)">id</text>
+<text x="72" y="101.04" font-size="12" font-weight="700" style="fill:var(--ink)">name</text>
+<text x="142" y="101.04" font-size="12" font-weight="700" style="fill:var(--ink)">farmer_id</text>
+<rect x="24" y="110" width="194" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="129.04" font-size="12" style="fill:var(--ink)">1</text>
+<text x="72" y="129.04" font-size="12" style="fill:var(--ink)">Asani</text>
+<rect x="134" y="110" width="84" height="28" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.14"/>
+<text x="142" y="129.04" font-size="12" style="fill:var(--ink)">1</text>
+<rect x="24" y="138" width="194" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="157.04" font-size="12" style="fill:var(--ink)">2</text>
+<text x="72" y="157.04" font-size="12" style="fill:var(--ink)">Bisa</text>
+<rect x="134" y="138" width="84" height="28" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.14"/>
+<text x="142" y="157.04" font-size="12" style="fill:var(--ink)">2</text>
+<rect x="24" y="166" width="194" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="185.04" font-size="12" style="fill:var(--ink)">3</text>
+<text x="72" y="185.04" font-size="12" style="fill:var(--ink)">Kofi</text>
+<rect x="134" y="166" width="84" height="28" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.14"/>
+<text x="142" y="185.04" font-size="12" style="fill:var(--ink)">1</text>
+<rect x="24" y="194" width="194" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="213.04" font-size="12" style="fill:var(--ink)">4</text>
+<text x="72" y="213.04" font-size="12" style="fill:var(--ink)">Lumo</text>
+<rect x="134" y="194" width="84" height="28" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.14"/>
+<text x="142" y="213.04" font-size="12" style="fill:var(--ink)">4</text>
+<rect x="24" y="222" width="194" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="241.04" font-size="12" style="fill:var(--ink)">5</text>
+<text x="72" y="241.04" font-size="12" style="fill:var(--ink)">Nana</text>
+<rect x="134" y="222" width="84" height="28" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.14"/>
+<text x="142" y="241.04" font-size="12" style="fill:var(--ink)">3</text>
+<text x="520" y="56" font-size="12" font-weight="600" style="fill:var(--quiet)">farmers: the parent table</text>
+<text x="520" y="72" font-size="11.5" font-weight="400" style="fill:var(--quiet)">id is the primary key</text>
+<rect x="520" y="82" width="134" height="28" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="528" y="101.04" font-size="12" font-weight="700" style="fill:var(--ink)">id</text>
+<text x="572" y="101.04" font-size="12" font-weight="700" style="fill:var(--ink)">name</text>
+<rect x="520" y="110" width="134" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<rect x="520" y="110" width="44" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.14"/>
+<text x="528" y="129.04" font-size="12" style="fill:var(--ink)">1</text>
+<text x="572" y="129.04" font-size="12" style="fill:var(--ink)">Ama</text>
+<rect x="520" y="138" width="134" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<rect x="520" y="138" width="44" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.14"/>
+<text x="528" y="157.04" font-size="12" style="fill:var(--ink)">2</text>
+<text x="572" y="157.04" font-size="12" style="fill:var(--ink)">Kwesi</text>
+<rect x="520" y="166" width="134" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<rect x="520" y="166" width="44" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.14"/>
+<text x="528" y="185.04" font-size="12" style="fill:var(--ink)">3</text>
+<text x="572" y="185.04" font-size="12" style="fill:var(--ink)">Efua</text>
+<rect x="520" y="194" width="134" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<rect x="520" y="194" width="44" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.14"/>
+<text x="528" y="213.04" font-size="12" style="fill:var(--ink)">4</text>
+<text x="572" y="213.04" font-size="12" style="fill:var(--ink)">Yaw</text>
+<rect x="520" y="222" width="134" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<rect x="520" y="222" width="44" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.14"/>
+<text x="528" y="241.04" font-size="12" style="fill:var(--ink)">5</text>
+<text x="572" y="241.04" font-size="12" style="fill:var(--ink)">Akosua</text>
+<path d="M222 124 C369.0 124 369.0 124 508 124" fill="none" style="stroke:var(--accent)" stroke-width="1.75"/>
+<path d="M506 119L516 124L506 129z" style="fill:var(--accent)"/>
+<path d="M222 152 C369.0 152 369.0 152 508 152" fill="none" style="stroke:var(--accent)" stroke-width="1.75"/>
+<path d="M506 147L516 152L506 157z" style="fill:var(--accent)"/>
+<path d="M222 180 C369.0 180 369.0 124 508 124" fill="none" style="stroke:var(--accent)" stroke-width="1.75"/>
+<path d="M506 119L516 124L506 129z" style="fill:var(--accent)"/>
+<path d="M222 208 C369.0 208 369.0 208 508 208" fill="none" style="stroke:var(--accent)" stroke-width="1.75"/>
+<path d="M506 203L516 208L506 213z" style="fill:var(--accent)"/>
+<path d="M222 236 C369.0 236 369.0 180 508 180" fill="none" style="stroke:var(--accent)" stroke-width="1.75"/>
+<path d="M506 175L516 180L506 185z" style="fill:var(--accent)"/>
+<text x="520" y="266" font-size="12.5" font-weight="600" style="fill:var(--quiet)">Nothing points at Akosua yet.</text>
+<text x="520" y="284" font-size="12.5" font-weight="400" style="fill:var(--quiet)">That's allowed.</text>
+<text x="24" y="266" font-size="12.5" font-weight="600" style="fill:var(--ink)">Two of these animals point at 1, so both belong to Ama.</text>
+<text x="24" y="284" font-size="12.5" font-weight="400" style="fill:var(--quiet)">Ama's details are still written only once.</text>
+<text x="24" y="320" font-size="12.5" font-weight="600" style="fill:var(--ink)">A foreign key holds a copy of another table's primary key. That copy is the link.</text>
+</svg><figcaption>Follow an arrow from farmer_id to the farmers row with the same id. Kofi's farmer_id is 1, so Kofi belongs to Ama.</figcaption></figure>
+<p>A <strong>foreign key</strong> is a column that holds another table's primary key. In <code>animals</code>, the column <code>farmer_id</code> holds the <code>id</code> of the farmer who owns that animal. "Foreign" just means it belongs to a different table.</p>
+<p>So Kofi's row doesn't say "Ama, Dodowa, 024 555 0101". It says <code>farmer_id = 1</code>, and you look up farmer 1 to find the rest. That one small number is the whole link. The same idea joins visits to animals: <code>vet_visits.animal_id</code> holds the <code>id</code> of the animal that was seen.</p>
+<p>Writing <code>table.column</code>, like <code>farmers.id</code>, is the usual way to say which table a column lives in. You'll use it in queries next week.</p>
+<p>SQLite's documentation uses two more words you'll see around: the table being pointed <em>at</em> (here <code>farmers</code>) is the <strong>parent table</strong>, and the table that holds the foreign key (here <code>animals</code>) is the <strong>child table</strong>. In the table definition, a foreign key is written with <code>REFERENCES</code>:</p>
+<pre><code>CREATE TABLE animals (
+  id         INTEGER PRIMARY KEY,
+  name       TEXT,
+  species    TEXT,
+  farmer_id  INTEGER REFERENCES farmers(id)   -- points at a row in farmers
+);</code></pre>
+<p>That line also asks the database to <strong>check</strong> the link: it should refuse an animal whose <code>farmer_id</code> doesn't match any farmer. An animal pointing at a farmer who doesn't exist is called an <strong>orphan</strong>, and orphans are exactly what this check is meant to stop.</p>
+<div class="callout warn"><strong>SQLite doesn't check unless you ask.</strong> For the sake of very old databases, SQLite switches foreign key checking <em>off</em> by default, and you turn it on for each connection with <code>PRAGMA foreign_keys = ON;</code>. A <strong>PRAGMA</strong> is a special SQLite command that changes a setting rather than reading data. Until you run it, SQLite will quietly accept an orphan. Most other databases check foreign keys all the time. You'll see both behaviours in Session 2.</div>
+<p>One more thing from the same documentation: a foreign key is allowed to be NULL. An animal with no <code>farmer_id</code> at all passes the check, because NULL means "not linked to anyone", which is different from "linked to someone who doesn't exist". If that should never happen, the column needs <code>NOT NULL</code> too. You'll write constraints like that yourself in Lesson 10.</p>
+
+<h2 id="f">Part F: Relationships, and how to draw them</h2>
+<figure><svg viewBox="0 0 760 392" role="img" aria-label="Diagram of farmers, animals and vet_visits with primary and foreign keys, one-to-many links and the three kinds of relationship" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">Drawing the tables and their links shows the whole database at a glance</text>
+<rect x="24" y="50" width="192" height="30" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="36" y="70" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">farmers</text>
+<rect x="24" y="80" width="192" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="36" y="98" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">id</text>
+<text x="202" y="98" font-size="11.5" font-weight="700" text-anchor="end" style="fill:var(--accent)">PK</text>
+<rect x="24" y="106" width="192" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="36" y="124" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">name</text>
+<rect x="24" y="132" width="192" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="36" y="150" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">village</text>
+<rect x="24" y="158" width="192" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="36" y="176" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">phone</text>
+<rect x="284" y="50" width="192" height="30" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="296" y="70" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">animals</text>
+<rect x="284" y="80" width="192" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="296" y="98" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">id</text>
+<text x="462" y="98" font-size="11.5" font-weight="700" text-anchor="end" style="fill:var(--accent)">PK</text>
+<rect x="284" y="106" width="192" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="296" y="124" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">name</text>
+<rect x="284" y="132" width="192" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="296" y="150" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">species</text>
+<rect x="284" y="158" width="192" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="296" y="176" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">farmer_id</text>
+<text x="462" y="176" font-size="11.5" font-weight="700" text-anchor="end" style="fill:var(--good)">FK</text>
+<rect x="544" y="50" width="192" height="30" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="556" y="70" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">vet_visits</text>
+<rect x="544" y="80" width="192" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="556" y="98" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">id</text>
+<text x="722" y="98" font-size="11.5" font-weight="700" text-anchor="end" style="fill:var(--accent)">PK</text>
+<rect x="544" y="106" width="192" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="556" y="124" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">animal_id</text>
+<text x="722" y="124" font-size="11.5" font-weight="700" text-anchor="end" style="fill:var(--good)">FK</text>
+<rect x="544" y="132" width="192" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="556" y="150" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">visit_date</text>
+<rect x="544" y="158" width="192" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="556" y="176" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">reason</text>
+<rect x="544" y="184" width="192" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="556" y="202" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">cost</text>
+<path d="M216 93 H236 V171 H284" fill="none" style="stroke:var(--ink)" stroke-width="1.75"/>
+<path d="M222 85V101M228 85V101" fill="none" style="stroke:var(--ink)" stroke-width="1.75"/>
+<path d="M270 171L284 163M270 171L284 171M270 171L284 179" fill="none" style="stroke:var(--ink)" stroke-width="1.75"/><path d="M264 163V179" fill="none" style="stroke:var(--ink)" stroke-width="1.75"/>
+<path d="M476 93 H500 V119 H544" fill="none" style="stroke:var(--ink)" stroke-width="1.75"/>
+<path d="M482 85V101M488 85V101" fill="none" style="stroke:var(--ink)" stroke-width="1.75"/>
+<path d="M530 119L544 111M530 119L544 119M530 119L544 127" fill="none" style="stroke:var(--ink)" stroke-width="1.75"/><path d="M524 111V127" fill="none" style="stroke:var(--ink)" stroke-width="1.75"/>
+<text x="24" y="236" font-size="12.5" font-weight="600" style="fill:var(--ink)">one farmer has many animals</text>
+<text x="284" y="236" font-size="12.5" font-weight="600" style="fill:var(--ink)">one animal has many visits</text>
+<text x="24" y="270" font-size="12.5" font-weight="700" style="fill:var(--ink)">How to read the line ends:</text>
+<path d="M230 266 H270" fill="none" style="stroke:var(--ink)" stroke-width="1.75"/><path d="M236 258V274M242 258V274" fill="none" style="stroke:var(--ink)" stroke-width="1.75"/>
+<text x="280" y="270" font-size="12.5" style="fill:var(--ink)">exactly one</text>
+<path d="M390 266 H430" fill="none" style="stroke:var(--ink)" stroke-width="1.75"/><path d="M416 266L430 258M416 266L430 266M416 266L430 274" fill="none" style="stroke:var(--ink)" stroke-width="1.75"/><path d="M410 258V274" fill="none" style="stroke:var(--ink)" stroke-width="1.75"/>
+<text x="440" y="270" font-size="12.5" style="fill:var(--ink)">many (this is called a crow's foot)</text>
+<rect x="24" y="296" width="228" height="78" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="38" y="320" font-size="13" font-weight="700" style="fill:var(--accent)">One-to-one</text>
+<text x="38" y="342" font-size="12" style="fill:var(--ink)">one row matches at most one</text>
+<text x="38" y="362" font-size="12" style="fill:var(--quiet)">e.g. a farm and its licence</text>
+<rect x="266" y="296" width="228" height="78" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="280" y="320" font-size="13" font-weight="700" style="fill:var(--accent)">One-to-many</text>
+<text x="280" y="342" font-size="12" style="fill:var(--ink)">one row matches many rows</text>
+<text x="280" y="362" font-size="12" style="fill:var(--quiet)">e.g. a farmer and their animals</text>
+<rect x="508" y="296" width="228" height="78" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="522" y="320" font-size="13" font-weight="700" style="fill:var(--accent)">Many-to-many</text>
+<text x="522" y="342" font-size="12" style="fill:var(--ink)">needs a middle table</text>
+<text x="522" y="362" font-size="12" style="fill:var(--quiet)">e.g. animals and vets</text>
+</svg><figcaption>This kind of drawing is called an entity relationship diagram. PK marks the primary key, FK a foreign key. The lines join each foreign key to the key it points at.</figcaption></figure>
+<p>A <strong>relationship</strong> is the link between two tables made by a foreign key. Relationships come in three kinds, named by how many rows can be on each end:</p>
+<ul>
+<li><strong>One-to-many</strong> is by far the most common. One farmer has many animals, but each animal has one farmer. The foreign key always goes on the "many" side: <code>farmer_id</code> is in <code>animals</code>, not the other way round. (A farmer row can't hold a list of animal ids, because each cell holds one value.)</li>
+<li><strong>One-to-one</strong>: each row matches at most one row on the other side, like a farm and its licence. It's rarer, and often the two could simply be one table.</li>
+<li><strong>Many-to-many</strong>: an animal can be seen by many vets, and a vet sees many animals. No single foreign key can hold that, so you add a <strong>middle table</strong> (also called a junction or link table) with two foreign keys, one to each side. Our <code>vet_visits</code> table is halfway there already: if it also had a <code>vet_id</code>, it would link animals and vets.</li>
+</ul>
+<p>The drawing above is an <strong>entity relationship diagram</strong>, or ERD. An <strong>entity</strong> is just a kind of thing you keep records about: farmers, animals, visits. There are several drawing styles. This one, with a crow's foot on the "many" end, is very common. Drawing your tables before you build them is a habit worth getting into: it's much easier to move a box on paper than to fix a table full of data.</p>
+<div class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/T0f12qbXyBY" title="Three Types of Relationships in Databases Using ERD Diagram (Ep. 2)" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p><strong>Three Types of Relationships in Databases Using ERD Diagram (Ep. 2).</strong> One-to-one, one-to-many and many-to-many, drawn out. <a href="https://www.youtube.com/watch?v=T0f12qbXyBY">Open on YouTube</a></p></div>
+
+<h2 id="s2">Session 2: Run it yourself</h2>
+<p>Do this in <a href="https://sqlime.org">Sqlime</a>, the same playground as before. You'll build the one big table first and see its problems, then build the three linked tables and use the keys by hand. Type the queries instead of pasting them where you can. Numbers like <code>80.0</code> may show as <code>80</code> in the playground. The value is the same.</p>
+<ol>
+<li>Open <a href="https://sqlime.org">sqlime.org</a> in a new tab so you start with an empty database. Paste this in and run it. It makes the one big table from Part A.
+<pre><code>CREATE TABLE visit_log (
+  visit_date  TEXT,
+  animal      TEXT,
+  species     TEXT,
+  farmer      TEXT,
+  village     TEXT,
+  phone       TEXT,
+  reason      TEXT,
+  cost        REAL
+);
+
+INSERT INTO visit_log VALUES
+  ('2026-03-14', 'Asani', 'cow', 'Ama', 'Dodowa', '024 555 0101', 'vaccination', 80),
+  ('2026-03-14', 'Kofi', 'goat', 'Ama', 'Dodowa', '024 555 0101', 'vaccination', 40),
+  ('2026-04-02', 'Asani', 'cow', 'Ama', 'Dodowa', '024 555 0199', 'limping', 150),
+  ('2026-04-10', 'Nana', 'sheep', 'Efua', 'Prampram', '024 555 0103', 'vaccination', 45),
+  ('2026-05-02', 'Bisa', 'cow', 'Kwesi', 'Ada', '024 555 0102', 'check-up', 60),
+  ('2026-05-02', 'Sisi', 'cow', 'Ama', 'Dodwa', '024 555 0101', 'vaccination', 80);</code></pre>
+The phone numbers are made up. If it says the table already exists, open a fresh tab.</li>
+<li>Ask for everything the table knows about Ama:
+<pre><code>SELECT visit_date, animal, farmer, village, phone FROM visit_log WHERE farmer = 'Ama';</code></pre>
+<p>You should see 4 rows:</p><table><tr><th>visit_date</th><th>animal</th><th>farmer</th><th>village</th><th>phone</th></tr><tr><td>2026-03-14</td><td>Asani</td><td>Ama</td><td>Dodowa</td><td>024 555 0101</td></tr><tr><td>2026-03-14</td><td>Kofi</td><td>Ama</td><td>Dodowa</td><td>024 555 0101</td></tr><tr><td>2026-04-02</td><td>Asani</td><td>Ama</td><td>Dodowa</td><td>024 555 0199</td></tr><tr><td>2026-05-02</td><td>Sisi</td><td>Ama</td><td>Dodwa</td><td>024 555 0101</td></tr></table>
+<p>Two different phone numbers and two spellings of her village. Which is right? Nothing in the table can tell you.</p></li>
+<li>Now see the misspelling hide a row. Ask for every visit in Dodowa:
+<pre><code>SELECT animal, village FROM visit_log WHERE village = 'Dodowa';</code></pre>
+<p>You should see 3 rows:</p><table><tr><th>animal</th><th>village</th></tr><tr><td>Asani</td><td>Dodowa</td></tr><tr><td>Kofi</td><td>Dodowa</td></tr><tr><td>Asani</td><td>Dodowa</td></tr></table>
+<p>Sisi's visit is missing, with no warning. That's the quiet problem from Part B.</p></li>
+<li>Now build the three linked tables. In the same tab, paste this and run it:
+<pre><code>CREATE TABLE farmers (
+  id       INTEGER PRIMARY KEY,
+  name     TEXT,
+  village  TEXT,
+  phone    TEXT
+);
+
+CREATE TABLE animals (
+  id         INTEGER PRIMARY KEY,
+  name       TEXT,
+  species    TEXT,
+  farmer_id  INTEGER REFERENCES farmers(id)
+);
+
+CREATE TABLE vet_visits (
+  id          INTEGER PRIMARY KEY,
+  animal_id   INTEGER REFERENCES animals(id),
+  visit_date  TEXT,
+  reason      TEXT,
+  cost        REAL
+);
+
+INSERT INTO farmers (name, village, phone) VALUES
+  ('Ama', 'Dodowa', '024 555 0101'),
+  ('Kwesi', 'Ada', '024 555 0102'),
+  ('Efua', 'Prampram', '024 555 0103'),
+  ('Yaw', 'Ada', '024 555 0104'),
+  ('Akosua', 'Ada', '024 555 0105');
+
+INSERT INTO animals (name, species, farmer_id) VALUES
+  ('Asani', 'cow', 1),
+  ('Bisa', 'cow', 2),
+  ('Kofi', 'goat', 1),
+  ('Lumo', 'goat', 4),
+  ('Nana', 'sheep', 3),
+  ('Baako', 'goat', 2),
+  ('Sisi', 'cow', 1),
+  ('Kunto', 'sheep', 4);
+
+INSERT INTO vet_visits (animal_id, visit_date, reason, cost) VALUES
+  (1, '2026-03-14', 'vaccination', 80),
+  (3, '2026-03-14', 'vaccination', 40),
+  (1, '2026-04-02', 'limping', 150),
+  (5, '2026-04-10', 'vaccination', 45),
+  (2, '2026-05-02', 'check-up', 60),
+  (7, '2026-05-02', 'vaccination', 80),
+  (5, '2026-05-20', 'cough', 120),
+  (1, '2026-06-11', 'check-up', 60),
+  (4, '2026-06-11', 'vaccination', 40),
+  (5, '2026-06-30', 'check-up', 55);</code></pre>
+<code>REFERENCES</code> marks the two foreign keys. The numbers in <code>farmer_id</code> and <code>animal_id</code> are the ids of rows in the other tables.</li>
+<li>Look at each table on its own, starting with the parent:
+<pre><code>SELECT * FROM farmers;</code></pre>
+<p>You should see 5 rows:</p><table><tr><th>id</th><th>name</th><th>village</th><th>phone</th></tr><tr><td>1</td><td>Ama</td><td>Dodowa</td><td>024 555 0101</td></tr><tr><td>2</td><td>Kwesi</td><td>Ada</td><td>024 555 0102</td></tr><tr><td>3</td><td>Efua</td><td>Prampram</td><td>024 555 0103</td></tr><tr><td>4</td><td>Yaw</td><td>Ada</td><td>024 555 0104</td></tr><tr><td>5</td><td>Akosua</td><td>Ada</td><td>024 555 0105</td></tr></table>
+<p>Each farmer appears once. The ids 1 to 5 were filled in by SQLite, because the <code>INSERT</code> didn't give any.</p></li>
+<li>Then the animals:
+<pre><code>SELECT * FROM animals;</code></pre>
+<p>You should see 8 rows:</p><table><tr><th>id</th><th>name</th><th>species</th><th>farmer_id</th></tr><tr><td>1</td><td>Asani</td><td>cow</td><td>1</td></tr><tr><td>2</td><td>Bisa</td><td>cow</td><td>2</td></tr><tr><td>3</td><td>Kofi</td><td>goat</td><td>1</td></tr><tr><td>4</td><td>Lumo</td><td>goat</td><td>4</td></tr><tr><td>5</td><td>Nana</td><td>sheep</td><td>3</td></tr><tr><td>6</td><td>Baako</td><td>goat</td><td>2</td></tr><tr><td>7</td><td>Sisi</td><td>cow</td><td>1</td></tr><tr><td>8</td><td>Kunto</td><td>sheep</td><td>4</td></tr></table>
+<p>No village, no phone. Just a number in <code>farmer_id</code> saying whose animal it is.</p></li>
+<li>Then the visits:
+<pre><code>SELECT * FROM vet_visits;</code></pre>
+<p>You should see 10 rows:</p><table><tr><th>id</th><th>animal_id</th><th>visit_date</th><th>reason</th><th>cost</th></tr><tr><td>1</td><td>1</td><td>2026-03-14</td><td>vaccination</td><td>80</td></tr><tr><td>2</td><td>3</td><td>2026-03-14</td><td>vaccination</td><td>40</td></tr><tr><td>3</td><td>1</td><td>2026-04-02</td><td>limping</td><td>150</td></tr><tr><td>4</td><td>5</td><td>2026-04-10</td><td>vaccination</td><td>45</td></tr><tr><td>5</td><td>2</td><td>2026-05-02</td><td>check-up</td><td>60</td></tr><tr><td>6</td><td>7</td><td>2026-05-02</td><td>vaccination</td><td>80</td></tr><tr><td>7</td><td>5</td><td>2026-05-20</td><td>cough</td><td>120</td></tr><tr><td>8</td><td>1</td><td>2026-06-11</td><td>check-up</td><td>60</td></tr><tr><td>9</td><td>4</td><td>2026-06-11</td><td>vaccination</td><td>40</td></tr><tr><td>10</td><td>5</td><td>2026-06-30</td><td>check-up</td><td>55</td></tr></table></li>
+<li>Follow a key by hand. Who owns Sisi? First find Sisi's foreign key:
+<pre><code>SELECT farmer_id FROM animals WHERE name = 'Sisi';</code></pre>
+<p>You should see 1 row:</p><table><tr><th>farmer_id</th></tr><tr><td>1</td></tr></table>
+<p>Then look up that id in the parent table:</p>
+<pre><code>SELECT name, village, phone FROM farmers WHERE id = 1;</code></pre>
+<p>You should see 1 row:</p><table><tr><th>name</th><th>village</th><th>phone</th></tr><tr><td>Ama</td><td>Dodowa</td><td>024 555 0101</td></tr></table>
+<p>Two queries, one link followed. Next lesson, <code>JOIN</code> will do both steps in one query.</p></li>
+<li>Follow the same link the other way. Which animals belong to farmer 1?
+<pre><code>SELECT name, species FROM animals WHERE farmer_id = 1;</code></pre>
+<p>You should see 3 rows:</p><table><tr><th>name</th><th>species</th></tr><tr><td>Asani</td><td>cow</td></tr><tr><td>Kofi</td><td>goat</td></tr><tr><td>Sisi</td><td>cow</td></tr></table></li>
+<li>Summarise one animal's visits, using what you learned in Lesson 4:
+<pre><code>SELECT COUNT(*) AS visits, SUM(cost) AS spent FROM vet_visits WHERE animal_id = 1;</code></pre>
+<p>You should see 1 row:</p><table><tr><th>visits</th><th>spent</th></tr><tr><td>3</td><td>290</td></tr></table>
+<p>Animal 1 is Asani. You can check that with <code>SELECT name FROM animals WHERE id = 1;</code>.</p></li>
+<li>Find the farmer with no animals. Sort the animals by owner and look for a gap:
+<pre><code>SELECT name, farmer_id FROM animals ORDER BY farmer_id;</code></pre>
+<p>You should see 8 rows:</p><table><tr><th>name</th><th>farmer_id</th></tr><tr><td>Asani</td><td>1</td></tr><tr><td>Kofi</td><td>1</td></tr><tr><td>Sisi</td><td>1</td></tr><tr><td>Bisa</td><td>2</td></tr><tr><td>Baako</td><td>2</td></tr><tr><td>Nana</td><td>3</td></tr><tr><td>Lumo</td><td>4</td></tr><tr><td>Kunto</td><td>4</td></tr></table>
+<p>Farmer ids 1, 2, 3 and 4 are there. 5 isn't, so Akosua has no animals yet. In one big table she couldn't have been recorded at all.</p></li>
+<li>Try to break the primary key. Run this, which tries to add a second farmer with id 1:
+<pre><code>INSERT INTO farmers (id, name, village, phone) VALUES (1, 'Kojo', 'Ada', '024 555 0199');</code></pre>
+<p>You should get an error: <strong>UNIQUE constraint failed: farmers.id</strong>. Nothing was added. The primary key did its job.</p></li>
+<li>Now try to make an orphan, an animal whose farmer doesn't exist:
+<pre><code>INSERT INTO animals (name, species, farmer_id) VALUES ('Zuri', 'goat', 99);
+SELECT id, name, farmer_id FROM animals WHERE farmer_id = 99;</code></pre>
+<p>You should see 1 row:</p><table><tr><th>id</th><th>name</th><th>farmer_id</th></tr><tr><td>9</td><td>Zuri</td><td>99</td></tr></table>
+<p>No error. There is no farmer 99, but SQLite let it in, because foreign key checks are off until you switch them on (the callout in Part E).</p></li>
+<li>Switch the checks on, then try again with another goat:
+<pre><code>PRAGMA foreign_keys = ON;</code></pre>
+<pre><code>INSERT INTO animals (name, species, farmer_id) VALUES ('Tano', 'goat', 99);</code></pre>
+<p>Now you should get an error: <strong>FOREIGN KEY constraint failed</strong>, and Tano is not added. Zuri is still there, though: switching the checks on doesn't go back and fix rows that are already wrong.</p>
+<p>If you get no error here, run the two lines on their own, one at a time. SQLite ignores this setting if it's changed in the middle of a transaction (a group of changes saved together, which you'll meet in Lesson 9), and we haven't been able to confirm exactly how Sqlime runs your statements. The idea is the same either way.</p></li>
+<li>Draw it. On paper, draw a box for each of the three tables with its columns inside. Write PK next to each primary key and FK next to each foreign key. Draw a line from each foreign key to the key it points at, and mark the "one" and "many" ends. Use Part F as a guide, but draw it yourself from the tables you just made: you'll describe this drawing in Session 3.</li>
+</ol>
+<div class="callout"><strong>If something goes wrong:</strong> "table farmers already exists" means you ran step 4 twice. Open a fresh tab and start from step 1. "no such table" usually means a typo in the table name: it's <code>vet_visits</code>, with an underscore. If a query gives no rows, check the spelling and capitals of any text in quotes.</div>
+
+<h2 id="s3">Session 3: Submit for review</h2>
+<p>All of these use the three linked tables from Session 2 (<code>farmers</code>, <code>animals</code> and <code>vet_visits</code>). Each query needs only one table this week. If you added Zuri in step 13, that's fine: it doesn't change any of the answers. Work each query out in Sqlime, then paste just the query here, not the results. Your answers are saved on this device as you type.</p>
+
+<section class="submit-box" data-course="sql" data-lesson="5" data-title="SQL Lesson 5: Why data lives in more than one table" data-lessons="../data/sql-lessons.json">
+  <h3>Submit your work</h3>
+  <p class="sb-intro">Four quick checks, five queries and two questions in your own words.</p>
+
+  <div class="sb-field">
+    <label for="sb-name">Your name</label>
+    <input id="sb-name" data-key="name" type="text" autocomplete="name">
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-c1">1a. Which of these could be the primary key of the farmers table?</label>
+    <select id="sb-c1" data-key="c1"><option value="">Choose one</option><option>name</option><option>village</option><option>id</option><option>Any column, as long as it has no gaps</option></select>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-c2">1b. In the animals table, what does the number in farmer_id tell you?</label>
+    <select id="sb-c2" data-key="c2"><option value="">Choose one</option><option>How many farmers own that animal</option><option>The id of the farmer, in the farmers table, who owns that animal</option><option>The animal's own row number</option><option>How many animals that farmer has</option></select>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-c3">1c. One farmer can own many animals, but each animal has only one farmer. What kind of relationship is that?</label>
+    <select id="sb-c3" data-key="c3"><option value="">Choose one</option><option>One-to-one</option><option>One-to-many</option><option>Many-to-many</option><option>There is no relationship</option></select>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-c4">1d. In one big table, a farmer's phone number is in four rows. Someone changes it in three of them and misses one. What is this problem called?</label>
+    <select id="sb-c4" data-key="c4"><option value="">Choose one</option><option>An insert anomaly</option><option>An update anomaly</option><option>A foreign key</option><option>A missing primary key</option></select>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p1">2a. Show the name and species of every animal whose farmer_id is 4</label>
+    <textarea id="sb-p1" data-key="p1" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p2">2b. Show how many animals belong to the farmer with id 2</label>
+    <textarea id="sb-p2" data-key="p2" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p3">2c. Show the name and phone of every farmer who lives in Ada, in A to Z order of name</label>
+    <textarea id="sb-p3" data-key="p3" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p4">2d. Show the farmer_id of the animal named Baako</label>
+    <textarea id="sb-p4" data-key="p4" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-p5">2e. Show the total cost of every vet visit for the animal with id 5, with the heading total_cost</label>
+    <textarea id="sb-p5" data-key="p5" class="code"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-w1">3a. Describe your drawing of the three tables: name each table's primary key, and say which column each foreign key points to</label>
+    <textarea id="sb-w1" data-key="w1"></textarea>
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-w2">3b. In your own words, why is one big table worse than separate linked tables? Describe one problem it causes</label>
+    <textarea id="sb-w2" data-key="w2"></textarea>
+  </div>
+
+  <div class="sb-actions">
+    <button type="button" class="sb-btn" data-sb-submit>Submit for review</button>
+    <button type="button" class="sb-btn ghost" data-sb-copy>Copy my answers</button>
+    <span class="sb-status" data-sb-status></span>
+  </div>
+  <p class="sb-saved" data-sb-saved></p>
+  <p class="sb-note">How it's checked: multiple choice and queries are marked as soon as you submit. Queries are judged by what they return, so any query that gives the right result counts. Your own-words answers are reviewed separately, usually the next weekday morning. 70% is a pass. If something needs fixing, correct just that part and submit again. There's no limit on tries. <strong>Submitting this lesson opens the next one straight away</strong>, so you never have to wait for your score.</p>
+</section>
+
+<h2 id="words">Word list</h2>
+<table><tr><th>Word</th><th>What it means</th></tr>
+<tr><td>Redundancy</td><td>The same fact stored in more than one place.</td></tr>
+<tr><td>Anomaly</td><td>Something odd that shouldn't happen. Update, insert and delete anomalies are the problems redundancy causes.</td></tr>
+<tr><td>Normalisation</td><td>Splitting data into tables so that each fact is stored once. Also spelt normalization.</td></tr>
+<tr><td>Primary key</td><td>A column whose value is different on every row, used to pick out exactly one row. Usually <code>id</code>.</td></tr>
+<tr><td>Composite key</td><td>A primary key made of two or more columns together.</td></tr>
+<tr><td>Foreign key</td><td>A column that holds another table's primary key, linking a row to a row in that table.</td></tr>
+<tr><td>REFERENCES</td><td>The word in CREATE TABLE that says which table and column a foreign key points at.</td></tr>
+<tr><td>Parent table</td><td>The table a foreign key points at, such as farmers.</td></tr>
+<tr><td>Child table</td><td>The table that holds the foreign key, such as animals.</td></tr>
+<tr><td>Orphan</td><td>A row whose foreign key points at a row that doesn't exist.</td></tr>
+<tr><td>PRAGMA</td><td>A special SQLite command that changes a setting, such as PRAGMA foreign_keys = ON.</td></tr>
+<tr><td>Relationship</td><td>The link between two tables made by a foreign key: one-to-one, one-to-many or many-to-many.</td></tr>
+<tr><td>Middle table</td><td>A table with two foreign keys that links two other tables many-to-many. Also called a junction or link table.</td></tr>
+<tr><td>Entity</td><td>A kind of thing you keep records about, such as farmers or animals. Usually one table each.</td></tr>
+<tr><td>ERD</td><td>Entity relationship diagram: a drawing of the tables, their keys and the links between them.</td></tr></table>
+
+<h3>Sources</h3>
+<ul>
+<li>SQLite documentation: <a href="https://www.sqlite.org/foreignkeys.html">SQLite Foreign Key Support</a> (REFERENCES, parent and child tables, checks off by default, PRAGMA foreign_keys per connection and not inside a transaction, NULL foreign keys).</li>
+<li>SQLite documentation: <a href="https://www3.sqlite.org/matrix/lang_createtable.html">CREATE TABLE</a> (at most one PRIMARY KEY, unique values, composite keys, INTEGER PRIMARY KEY filled in automatically) and <a href="https://www.sqlite.org/rowidtable.html">Rowid Tables</a>.</li>
+<li>SQLite documentation: <a href="https://www.sqlite.org/quirks.html">Quirks, Caveats, and Gotchas In SQLite</a> (primary keys that can hold NULL, and why foreign key checks are off by default).</li>
+<li>Sqlime, the in-browser SQLite playground: <a href="https://sqlime.org">sqlime.org</a>. How Sqlime groups statements when it runs them isn't covered in its documentation that we could find, so step 14 says so.</li>
+<li>Every result and error message shown in Session 2 came from running that statement in SQLite.</li>
+</ul>
+<p><a href="../sql-lessons.html">&larr; All SQL lessons</a></p>
+
+<footer>SQL, part of the Databases subject on CODECRAFT. Finish the three sessions and submit above to open Lesson 6.</footer>
+</main>
+<script src="../assets/lesson.js" defer></script>
+<script src="../assets/supabase-config.js" defer></script>
+<script src="../assets/auth-guard.js" defer></script>
+<script src="../assets/results.js" defer></script>
+<script src="../assets/submit.js" defer></script>
+</body>
+</html>
