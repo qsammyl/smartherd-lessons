@@ -141,7 +141,17 @@
     // and auth.uid() is set. The auth guard puts the session on window.HUB.
     var ready = window.HUB_READY || Promise.resolve(window.HUB || {});
     return ready.then(function (HUB) {
-      var token = (HUB && HUB.session && HUB.session.access_token) || CFG.anonKey;
+      // Ask the client for the token NOW rather than trusting the one captured
+      // at page load. Access tokens expire after about an hour, so a learner
+      // who had the page open a while would otherwise send an expired token and
+      // get "JWT expired". getSession() hands back the auto-refreshed token.
+      var fresh = (HUB && HUB.client && HUB.client.auth && HUB.client.auth.getSession)
+        ? HUB.client.auth.getSession().then(function (r) {
+            return (r && r.data && r.data.session && r.data.session.access_token) || null;
+          }, function () { return null; })
+        : Promise.resolve(null);
+      return fresh.then(function (freshToken) {
+      var token = freshToken || (HUB && HUB.session && HUB.session.access_token) || CFG.anonKey;
       return fetch(CFG.url.replace(/\/$/, "") + "/rest/v1/" + (CFG.table || "submissions"), {
         method: "POST",
         headers: {
@@ -158,6 +168,7 @@
           });
         }
         return true;
+      });
       });
     });
   }

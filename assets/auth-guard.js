@@ -123,9 +123,15 @@
       });
     });
 
-    // If the user signs out in another tab, reflect it here.
+    // Keep the shared session fresh. supabase-js refreshes the access token in
+    // the background (and fires this with a new session); if we don't copy it
+    // back, HUB.session keeps the page-load token, which expires after ~1h and
+    // makes submissions fail with "JWT expired". If the user signs out in
+    // another tab (s is null), reflect it here.
     sb.auth.onAuthStateChange(function (event, s) {
-      if (!s) location.replace(LOGIN);
+      if (!s) { location.replace(LOGIN); return; }
+      HUB.session = s;
+      HUB.user = s.user || HUB.user;
     });
 
     done();
