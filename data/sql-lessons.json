@@ -1,7 +1,7 @@
 {
-  "updated": "22 December 2026",
+  "updated": "23 December 2026",
   "current": {
-    "title": "Lesson 5: Why data lives in more than one table",
+    "title": "Lesson 6: Joining tables with INNER JOIN",
     "status": "Open",
     "next": "Work through the lessons in order. Submitting one opens the next."
   },
@@ -59,6 +59,17 @@
       "summary": "Why one big table goes wrong, splitting data into linked tables, primary keys and foreign keys, the three kinds of relationship, and drawing them as a diagram.",
       "published": "22 December 2026",
       "file": "lessons/sql-lesson-05.html",
+      "status": "Open"
+    },
+    {
+      "id": "SQL06",
+      "lesson": 6,
+      "session": "1-3",
+      "label": "Week 6, Sessions 1 to 3",
+      "title": "Lesson 6: Joining tables with INNER JOIN",
+      "summary": "Reading two or three tables in one query with JOIN ... ON, how rows are matched on a key and why unmatched rows drop out, table aliases, and filtering, sorting and summing a joined result.",
+      "published": "23 December 2026",
+      "file": "lessons/sql-lesson-06.html",
       "status": "Open"
     }
   ],

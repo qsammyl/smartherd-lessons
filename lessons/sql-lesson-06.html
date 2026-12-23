@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Lesson 6: Joining tables with INNER JOIN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<script>document.documentElement.classList.add('auth-pending');setTimeout(function(){document.documentElement.classList.remove('auth-pending');},6000);</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="inner">
+<a class="brand" href="../index.html">CODECRAFT</a>
+<nav><a href="../sql-lessons.html">All SQL lessons</a><a href="../index.html">Hub</a><a href="../login.html" data-signout>Sign out</a></nav>
+</div></header>
+<main class="wrap">
+
+<p class="meta">SQL Lesson 6 &middot; Week 6 &middot; Sessions 1 to 3 &middot; Published 23 December 2026</p>
+<h1>Joining tables with INNER JOIN</h1>
+<p class="lead">Last week you split data into linked tables and followed a key by hand, one query at a time. This week one query does the whole trip. By the end you can put columns from two or three tables side by side, say exactly which rows matched and which didn't, and filter, sort and add up the joined result.</p>
+
+<p><strong>Time:</strong> about 3 to 4 hours over 3 sessions, or less if you've met joins before. <strong>Cost:</strong> nothing. You only need a web browser, plus a pen and paper for one step.</p>
+<p><strong>How to use this page:</strong> look at each drawing first, then read the words under it. If you already write joins at work, skip to Session 2 and test yourself. Parts C and E are the ones people most often trip on.</p>
+
+<div class="toc"><strong>On this page</strong><ol>
+<li><a href="#a">Session 1, Part A: One query, two tables</a></li>
+<li><a href="#b">Part B: How ON matches rows</a></li>
+<li><a href="#c">Part C: Same column names, and table aliases</a></li>
+<li><a href="#d">Part D: Filtering, sorting and summing a join</a></li>
+<li><a href="#e">Part E: Joining three tables</a></li>
+<li><a href="#s2">Session 2: Run it yourself</a></li>
+<li><a href="#s3">Session 3: Submit for review</a></li>
+<li><a href="#words">Word list</a></li></ol></div>
+
+<p>This lesson uses the same made-up farmers, animals and vet visits as Lesson 5, plus one new goat. None of it is real.</p>
+
+<h2 id="a">Session 1, Part A: One query, two tables</h2>
+<figure><svg viewBox="0 0 760 456" role="img" aria-label="Animals and farmers tables joined into one wide result where farmer_id equals id" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">JOIN puts each animal’s row side by side with its farmer’s row</text>
+<text x="24" y="62" font-size="12" font-weight="600" style="fill:var(--quiet)">animals</text>
+<rect x="24" y="72" width="180" height="28" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="32" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">name</text>
+<text x="122" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">farmer_id</text>
+<rect x="24" y="100" width="180" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="119" font-size="12" style="fill:var(--ink)">Asani</text>
+<rect x="114" y="100" width="90" height="28" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="122" y="119" font-size="12" style="fill:var(--ink)">1</text>
+<rect x="24" y="128" width="180" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="147" font-size="12" style="fill:var(--ink)">Bisa</text>
+<rect x="114" y="128" width="90" height="28" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="122" y="147" font-size="12" style="fill:var(--ink)">2</text>
+<rect x="24" y="156" width="180" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="175" font-size="12" style="fill:var(--ink)">Kofi</text>
+<rect x="114" y="156" width="90" height="28" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="122" y="175" font-size="12" style="fill:var(--ink)">1</text>
+<rect x="24" y="184" width="180" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="203" font-size="12" style="fill:var(--ink)">Nana</text>
+<rect x="114" y="184" width="90" height="28" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="122" y="203" font-size="12" style="fill:var(--ink)">3</text>
+<text x="300" y="62" font-size="12" font-weight="600" style="fill:var(--quiet)">farmers</text>
+<rect x="300" y="72" width="230" height="28" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="308" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">id</text>
+<text x="358" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">name</text>
+<text x="438" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">village</text>
+<rect x="300" y="100" width="230" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<rect x="300" y="100" width="50" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="308" y="119" font-size="12" style="fill:var(--ink)">1</text>
+<text x="358" y="119" font-size="12" style="fill:var(--ink)">Ama</text>
+<text x="438" y="119" font-size="12" style="fill:var(--ink)">Dodowa</text>
+<rect x="300" y="128" width="230" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<rect x="300" y="128" width="50" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="308" y="147" font-size="12" style="fill:var(--ink)">2</text>
+<text x="358" y="147" font-size="12" style="fill:var(--ink)">Kwesi</text>
+<text x="438" y="147" font-size="12" style="fill:var(--ink)">Ada</text>
+<rect x="300" y="156" width="230" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<rect x="300" y="156" width="50" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="308" y="175" font-size="12" style="fill:var(--ink)">3</text>
+<text x="358" y="175" font-size="12" style="fill:var(--ink)">Efua</text>
+<text x="438" y="175" font-size="12" style="fill:var(--ink)">Prampram</text>
+<text x="560" y="110" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">JOIN ... ON</text>
+<text x="560" y="130" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">animals.farmer_id</text>
+<text x="560" y="148" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">= farmers.id</text>
+<text x="560" y="172" font-size="12" style="fill:var(--quiet)">pairs each animal</text>
+<text x="560" y="190" font-size="12" style="fill:var(--quiet)">with the farmer whose</text>
+<text x="560" y="208" font-size="12" style="fill:var(--quiet)">id matches</text>
+<path d="M380 224V250" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M374 248L380 258L386 248z" style="fill:var(--accent)"/>
+<text x="60" y="268" font-size="12" font-weight="600" style="fill:var(--quiet)">the joined result: one wide row per match</text>
+<rect x="60" y="278" width="640" height="28" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="68" y="297" font-size="12" font-weight="700" style="fill:var(--ink)">animals.name</text>
+<text x="188" y="297" font-size="12" font-weight="700" style="fill:var(--ink)">animals.farmer_id</text>
+<text x="338" y="297" font-size="12" font-weight="700" style="fill:var(--ink)">farmers.id</text>
+<text x="448" y="297" font-size="12" font-weight="700" style="fill:var(--ink)">farmers.name</text>
+<text x="568" y="297" font-size="12" font-weight="700" style="fill:var(--ink)">farmers.village</text>
+<rect x="60" y="306" width="640" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="68" y="325" font-size="12" style="fill:var(--ink)">Asani</text>
+<rect x="180" y="306" width="150" height="28" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="188" y="325" font-size="12" style="fill:var(--ink)">1</text>
+<rect x="330" y="306" width="110" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="338" y="325" font-size="12" style="fill:var(--ink)">1</text>
+<text x="448" y="325" font-size="12" style="fill:var(--ink)">Ama</text>
+<text x="568" y="325" font-size="12" style="fill:var(--ink)">Dodowa</text>
+<rect x="60" y="334" width="640" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="68" y="353" font-size="12" style="fill:var(--ink)">Bisa</text>
+<rect x="180" y="334" width="150" height="28" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="188" y="353" font-size="12" style="fill:var(--ink)">2</text>
+<rect x="330" y="334" width="110" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="338" y="353" font-size="12" style="fill:var(--ink)">2</text>
+<text x="448" y="353" font-size="12" style="fill:var(--ink)">Kwesi</text>
+<text x="568" y="353" font-size="12" style="fill:var(--ink)">Ada</text>
+<rect x="60" y="362" width="640" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="68" y="381" font-size="12" style="fill:var(--ink)">Kofi</text>
+<rect x="180" y="362" width="150" height="28" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="188" y="381" font-size="12" style="fill:var(--ink)">1</text>
+<rect x="330" y="362" width="110" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="338" y="381" font-size="12" style="fill:var(--ink)">1</text>
+<text x="448" y="381" font-size="12" style="fill:var(--ink)">Ama</text>
+<text x="568" y="381" font-size="12" style="fill:var(--ink)">Dodowa</text>
+<rect x="60" y="390" width="640" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="68" y="409" font-size="12" style="fill:var(--ink)">Nana</text>
+<rect x="180" y="390" width="150" height="28" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="188" y="409" font-size="12" style="fill:var(--ink)">3</text>
+<rect x="330" y="390" width="110" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="338" y="409" font-size="12" style="fill:var(--ink)">3</text>
+<text x="448" y="409" font-size="12" style="fill:var(--ink)">Efua</text>
+<text x="568" y="409" font-size="12" style="fill:var(--ink)">Prampram</text>
+<text x="60" y="438" font-size="12.5" font-weight="600" style="fill:var(--ink)">Ama appears twice because she owns two of these animals. Her details are still stored only once.</text>
+</svg><figcaption>The tinted columns are the two halves of the link. A row only makes it into the result when they hold the same number.</figcaption></figure>
+<p>In Lesson 5 you found Sisi's owner in two steps: first you read Sisi's <code>farmer_id</code>, then you looked that number up in <code>farmers</code>. A <strong>join</strong> does both steps at once. It reads two tables and lines up each row of one with the matching row of the other, so you can show columns from both in one result.</p>
+<pre><code>SELECT animals.name, farmers.name          -- columns from both tables
+FROM   animals                             -- the first table
+JOIN   farmers                             -- the second table
+  ON   animals.farmer_id = farmers.id;     -- how rows match</code></pre>
+<p>Read it from the middle out: take <code>animals</code>, join <code>farmers</code> to it, and pair rows up <strong>on</strong> the rule that the animal's <code>farmer_id</code> equals the farmer's <code>id</code>. That rule is the foreign key from Lesson 5 pointing at the primary key. Joins nearly always follow a link like that.</p>
+<p>The full name is <code>INNER JOIN</code>. In SQLite, <code>JOIN</code> on its own means exactly the same thing, so most people leave out <code>INNER</code>. "Inner" means only rows with a match on both sides make it in. Next week you'll meet a join that keeps rows without a match.</p>
+<p>Notice that Ama turns up once for each animal she owns. That's fine. The repetition is only in the answer you're shown. In the tables themselves, her details are still stored once.</p>
+<div class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/aY7z4HcHm5M" title="SQL Joins Basics (Visually Explained)" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p><strong>SQL Joins Basics (Visually Explained).</strong> Shows how rows from two tables are paired up. It also covers other kinds of join, which come next week. <a href="https://www.youtube.com/watch?v=aY7z4HcHm5M">Open on YouTube</a></p></div>
+
+<h2 id="b">Part B: How ON matches rows</h2>
+<figure><svg viewBox="0 0 760 380" role="img" aria-label="A grid testing every animal against every farmer; only matching pairs are kept, Zuri and Akosua have none" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">ON tests every animal against every farmer and keeps only the true pairs</text>
+<text x="450" y="60" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--quiet)">farmers (id and name)</text>
+<text x="24" y="82" font-size="12" font-weight="600" style="fill:var(--quiet)">animals (name, farmer_id)</text>
+<rect x="230" y="66" width="110" height="30" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="285.0" y="86" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--ink)">1 Ama</text>
+<rect x="340" y="66" width="110" height="30" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="395.0" y="86" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--ink)">2 Kwesi</text>
+<rect x="450" y="66" width="110" height="30" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="505.0" y="86" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--ink)">3 Efua</text>
+<rect x="560" y="66" width="110" height="30" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="615.0" y="86" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--ink)">5 Akosua</text>
+<rect x="24" y="96" width="206" height="40" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="36" y="121" font-size="12" font-weight="700" style="fill:var(--ink)">Asani</text>
+<text x="130" y="121" font-size="12" style="fill:var(--quiet)">farmer_id 1</text>
+<rect x="230" y="96" width="110" height="40" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.2"/>
+<text x="285.0" y="121" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--good)">true: keep</text>
+<rect x="340" y="96" width="110" height="40" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="395.0" y="121" font-size="12" text-anchor="middle" style="fill:var(--quiet)">false</text>
+<rect x="450" y="96" width="110" height="40" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="505.0" y="121" font-size="12" text-anchor="middle" style="fill:var(--quiet)">false</text>
+<rect x="560" y="96" width="110" height="40" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="615.0" y="121" font-size="12" text-anchor="middle" style="fill:var(--quiet)">false</text>
+<rect x="24" y="136" width="206" height="40" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="36" y="161" font-size="12" font-weight="700" style="fill:var(--ink)">Bisa</text>
+<text x="130" y="161" font-size="12" style="fill:var(--quiet)">farmer_id 2</text>
+<rect x="230" y="136" width="110" height="40" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="285.0" y="161" font-size="12" text-anchor="middle" style="fill:var(--quiet)">false</text>
+<rect x="340" y="136" width="110" height="40" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.2"/>
+<text x="395.0" y="161" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--good)">true: keep</text>
+<rect x="450" y="136" width="110" height="40" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="505.0" y="161" font-size="12" text-anchor="middle" style="fill:var(--quiet)">false</text>
+<rect x="560" y="136" width="110" height="40" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="615.0" y="161" font-size="12" text-anchor="middle" style="fill:var(--quiet)">false</text>
+<rect x="24" y="176" width="206" height="40" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="36" y="201" font-size="12" font-weight="700" style="fill:var(--ink)">Kofi</text>
+<text x="130" y="201" font-size="12" style="fill:var(--quiet)">farmer_id 1</text>
+<rect x="230" y="176" width="110" height="40" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.2"/>
+<text x="285.0" y="201" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--good)">true: keep</text>
+<rect x="340" y="176" width="110" height="40" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="395.0" y="201" font-size="12" text-anchor="middle" style="fill:var(--quiet)">false</text>
+<rect x="450" y="176" width="110" height="40" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="505.0" y="201" font-size="12" text-anchor="middle" style="fill:var(--quiet)">false</text>
+<rect x="560" y="176" width="110" height="40" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="615.0" y="201" font-size="12" text-anchor="middle" style="fill:var(--quiet)">false</text>
+<rect x="24" y="216" width="206" height="40" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="36" y="241" font-size="12" font-weight="700" style="fill:var(--ink)">Zuri</text>
+<text x="130" y="241" font-size="12" style="fill:var(--quiet)">farmer_id NULL</text>
+<rect x="230" y="216" width="110" height="40" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="285.0" y="241" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--warn)">unknown</text>
+<rect x="340" y="216" width="110" height="40" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="395.0" y="241" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--warn)">unknown</text>
+<rect x="450" y="216" width="110" height="40" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="505.0" y="241" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--warn)">unknown</text>
+<rect x="560" y="216" width="110" height="40" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="615.0" y="241" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--warn)">unknown</text>
+<text x="615.0" y="278" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--red)">no true at all,</text>
+<text x="615.0" y="296" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--red)">so Akosua is left out</text>
+<text x="24" y="278" font-size="12" font-weight="600" style="fill:var(--red)">Zuri has no true at all,</text>
+<text x="24" y="296" font-size="12" font-weight="600" style="fill:var(--red)">so Zuri is left out</text>
+<text x="24" y="338" font-size="12.5" font-weight="600" style="fill:var(--ink)">4 animals × 4 farmers = 16 pairs tested. Only the 3 marked “true” come back.</text>
+<text x="24" y="360" font-size="12.5" style="fill:var(--quiet)">Without ON, nothing is tested, so all 16 pairs would come back.</text>
+</svg><figcaption>Each square is one pairing. ON asks the same question of every square: does this animal’s farmer_id equal this farmer’s id?</figcaption></figure>
+<p>Here's a good way to picture what a join does. Imagine every animal paired with every farmer: all the possible pairs. That full set of pairs has a name, the <strong>cartesian product</strong>. With 9 animals and 5 farmers, it's 9 &times; 5 = 45 pairs. Then the <code>ON</code> condition is tested on each pair, and only the pairs where it's <strong>true</strong> are kept. SQLite's own documentation describes joins this way. (Inside, the database uses shortcuts so it doesn't really build all 45, but the answer always comes out as if it had.)</p>
+<p>Two things follow from this, and both matter:</p>
+<ul>
+<li><strong>Rows with no partner disappear.</strong> Akosua owns no animals, so no pair with her passes the test, and she's not in the result. That isn't an error. It's what an inner join is for.</li>
+<li><strong>NULL never matches.</strong> The new goat, Zuri, was found wandering and has no owner yet, so her <code>farmer_id</code> is NULL. As you saw in Lesson 2, comparing anything with NULL gives "unknown", not true. So Zuri drops out too, quietly.</li>
+</ul>
+<p>If you forget <code>ON</code> altogether, nothing is tested and you get every one of the 45 pairs, most of them nonsense, like Asani paired with all five farmers. If a join gives you far more rows than you expected, a missing or wrong <code>ON</code> is the first thing to check.</p>
+<p>You may also see an older way of writing the same join: <code>FROM animals, farmers WHERE animals.farmer_id = farmers.id</code>. SQLite treats the comma, <code>JOIN</code> and <code>INNER JOIN</code> the same. This course uses <code>JOIN ... ON</code> because it keeps the matching rule next to the table it belongs to, and because the comma style makes the missing-condition mistake above very easy.</p>
+<div class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/_Ur5-H-xv4Y" title="How To Do The Inner Join in SQL? How Does a JOIN work? INNER JOIN and NULLs" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p><strong>How To Do The Inner Join in SQL? How Does a JOIN work? INNER JOIN and NULLs.</strong> Walks through matching row by row, including why NULLs drop out. <a href="https://www.youtube.com/watch?v=_Ur5-H-xv4Y">Open on YouTube</a></p></div>
+
+<h2 id="c">Part C: Same column names, and table aliases</h2>
+<figure><svg viewBox="0 0 760 356" role="img" aria-label="animals and farmers both have id and name columns; aliases a and f say which table a column comes from" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">Two tables share column names, so put the table’s name or nickname in front</text>
+<rect x="60" y="56" width="180" height="30" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="72" y="76" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">animals</text>
+<rect x="60" y="86" width="180" height="26" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.18"/>
+<text x="72" y="104" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">id</text>
+<rect x="60" y="112" width="180" height="26" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.18"/>
+<text x="72" y="130" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">name</text>
+<rect x="60" y="138" width="180" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="72" y="156" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">species</text>
+<rect x="60" y="164" width="180" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="72" y="182" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">farmer_id</text>
+<rect x="520" y="56" width="180" height="30" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="532" y="76" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">farmers</text>
+<rect x="520" y="86" width="180" height="26" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.18"/>
+<text x="532" y="104" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">id</text>
+<rect x="520" y="112" width="180" height="26" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.18"/>
+<text x="532" y="130" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">name</text>
+<rect x="520" y="138" width="180" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="532" y="156" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">village</text>
+<rect x="520" y="164" width="180" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="532" y="182" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">phone</text>
+<text x="380" y="110" font-size="12.5" font-weight="600" text-anchor="middle" style="fill:var(--warn)">id and name are in both tables.</text>
+<text x="380" y="130" font-size="12.5" text-anchor="middle" style="fill:var(--ink)">A bare “name” could mean either,</text>
+<text x="380" y="150" font-size="12.5" text-anchor="middle" style="fill:var(--ink)">so SQLite stops and says it’s ambiguous.</text>
+<rect x="60" y="214" width="640" height="44" rx="8" style="fill:var(--bg);stroke:var(--accent)" stroke-width="1.5"/>
+<text x="380" y="242" font-size="13" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">SELECT a.name, f.name FROM animals AS a JOIN farmers AS f ON ...</text>
+<text x="150" y="286" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--accent)">a.name = the name column of animals</text>
+<text x="610" y="286" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--accent)">f.name = the name column of farmers</text>
+<path d="M150 270V262" fill="none" style="stroke:var(--accent)" stroke-width="1.5"/>
+<path d="M610 270V262" fill="none" style="stroke:var(--accent)" stroke-width="1.5"/>
+<text x="380" y="318" font-size="12.5" text-anchor="middle" style="fill:var(--ink)">AS a gives animals a short nickname, an alias, for this one query.</text>
+<text x="380" y="338" font-size="12.5" text-anchor="middle" style="fill:var(--quiet)">After that, write a.something, not animals.something.</text>
+</svg><figcaption>The shaded columns exist in both tables. A dot between the table (or its alias) and the column says exactly which one you mean.</figcaption></figure>
+<p>Both <code>animals</code> and <code>farmers</code> have a column called <code>id</code> and a column called <code>name</code>. On its own, <code>name</code> could mean either, so SQLite refuses to guess and stops with <strong>ambiguous column name: name</strong>. "Ambiguous" means it could mean more than one thing.</p>
+<p>The fix is to put the table's name and a dot in front: <code>animals.name</code> or <code>farmers.name</code>. A column written this way is called a <strong>qualified</strong> column name. You only <em>need</em> it when a name is in both tables, but many people qualify every column in a join, so a reader can see at a glance where each one comes from.</p>
+<p>Typing <code>animals.</code> and <code>farmers.</code> again and again gets long. A <strong>table alias</strong> is a short nickname you give a table in the <code>FROM</code> part, and it lasts only for that one query:</p>
+<pre><code>SELECT a.name AS animal, f.name AS farmer
+FROM   animals AS a
+JOIN   farmers AS f ON a.farmer_id = f.id;</code></pre>
+<p>You can leave out the word <code>AS</code> (<code>FROM animals a</code>) and it works the same. Two rules catch people out:</p>
+<ul>
+<li>Once a table has an alias, use the alias. In the query above, writing <code>animals.name</code> gives <strong>no such column: animals.name</strong>.</li>
+<li>Two columns called <code>name</code> also make a confusing result: both headings say "name". Give them clear headings with <code>AS</code>, the column renaming you learned in Lesson 1.</li>
+</ul>
+<p>Pick aliases that remind you of the table: <code>a</code> for animals, <code>f</code> for farmers, <code>v</code> for vet_visits.</p>
+
+<h2 id="d">Part D: Filtering, sorting and summing a join</h2>
+<figure><svg viewBox="0 0 760 290" role="img" aria-label="Pipeline: FROM and JOIN make pairs, ON keeps matches, WHERE filters, SELECT picks columns, ORDER BY sorts" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">Join first, then filter, then pick columns, then sort</text>
+<rect x="24" y="64" width="120" height="96" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="84" y="92" font-size="13" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">FROM ... JOIN</text>
+<text x="84" y="116" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--ink)">every pairing</text>
+<text x="84" y="140" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">9 × 5 = 45 pairs</text>
+<path d="M146 112H164" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M162 106L172 112L162 118z" style="fill:var(--accent)"/>
+<rect x="172" y="64" width="120" height="96" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="232" y="92" font-size="13" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">ON</text>
+<text x="232" y="116" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--ink)">keep matches</text>
+<text x="232" y="140" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">8 rows</text>
+<path d="M294 112H312" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M310 106L320 112L310 118z" style="fill:var(--accent)"/>
+<rect x="320" y="64" width="120" height="96" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="380" y="92" font-size="13" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">WHERE</text>
+<text x="380" y="116" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--ink)">filter rows</text>
+<text x="380" y="140" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">a.species = &#x27;cow&#x27;</text>
+<path d="M442 112H460" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M458 106L468 112L458 118z" style="fill:var(--accent)"/>
+<rect x="468" y="64" width="120" height="96" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="528" y="92" font-size="13" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">SELECT</text>
+<text x="528" y="116" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--ink)">pick columns</text>
+<text x="528" y="140" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">3 rows, 2 columns</text>
+<path d="M590 112H608" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M606 106L616 112L606 118z" style="fill:var(--accent)"/>
+<rect x="616" y="64" width="120" height="96" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="676" y="92" font-size="13" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">ORDER BY</text>
+<text x="676" y="116" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--ink)">sort</text>
+<text x="676" y="140" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">sorted result</text>
+<text x="24" y="196" font-size="12.5" font-weight="700" style="fill:var(--ink)">A way to picture it:</text>
+<text x="24" y="218" font-size="12.5" style="fill:var(--ink)">the join builds one wide table first, and everything you already know works on that wide table.</text>
+<text x="24" y="240" font-size="12.5" style="fill:var(--ink)">So WHERE, ORDER BY, COUNT and SUM can use columns from either side of the join.</text>
+<text x="24" y="272" font-size="12" style="fill:var(--quiet)">The database may take shortcuts inside, but the answer is always as if it worked in this order.</text>
+</svg><figcaption>Numbers are for SELECT a.name, f.name FROM animals AS a JOIN farmers AS f ON a.farmer_id = f.id WHERE a.species = 'cow' ORDER BY a.name; on the Session 2 tables.</figcaption></figure>
+<p>Everything from Lessons 2 to 4 still works after a join. It helps to think of the join as building one wide table first. Then <code>WHERE</code> filters its rows, <code>SELECT</code> picks its columns, <code>ORDER BY</code> sorts them, and <code>COUNT</code>, <code>SUM</code> and the rest summarise them. The only new thing is that you can use columns from either table:</p>
+<pre><code>SELECT a.name AS animal, f.name AS farmer
+FROM   animals AS a
+JOIN   farmers AS f ON a.farmer_id = f.id
+WHERE  a.species = 'cow'          -- a column from animals
+ORDER  BY f.name, a.name;         -- a column from farmers, then animals</code></pre>
+<p>The order you write the parts in is fixed: <code>SELECT</code>, <code>FROM</code>, <code>JOIN ... ON</code>, <code>WHERE</code>, <code>ORDER BY</code>, <code>LIMIT</code>. Put <code>WHERE</code> before <code>JOIN</code> and you'll get a syntax error.</p>
+<p>For an inner join, a condition gives the same rows whether you put it in <code>ON</code> (with <code>AND</code>) or in <code>WHERE</code>. Keep the matching rule in <code>ON</code> and the filtering in <code>WHERE</code> anyway. It's easier to read, and next week you'll see a join where the two places give different answers.</p>
+
+<h2 id="e">Part E: Joining three tables</h2>
+<figure><svg viewBox="0 0 760 328" role="img" aria-label="A vet visit links to an animal, which links to a farmer; Zuri’s visit has no farmer so it drops out" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">Three tables join like links in a chain: visit to animal, animal to farmer</text>
+<text x="24" y="62" font-size="12" font-weight="600" style="fill:var(--quiet)">vet_visits (2 of 11 rows)</text>
+<rect x="24" y="72" width="220" height="28" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="32" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">id</text>
+<text x="72" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">animal_id</text>
+<text x="158" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">reason</text>
+<rect x="24" y="100" width="220" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="119" font-size="12" style="fill:var(--ink)">7</text>
+<rect x="64" y="100" width="86" height="28" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="72" y="119" font-size="12" style="fill:var(--ink)">5</text>
+<text x="158" y="119" font-size="12" style="fill:var(--ink)">cough</text>
+<rect x="24" y="128" width="220" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="147" font-size="12" style="fill:var(--ink)">11</text>
+<rect x="64" y="128" width="86" height="28" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="72" y="147" font-size="12" style="fill:var(--ink)">9</text>
+<text x="158" y="147" font-size="12" style="fill:var(--ink)">check-up</text>
+<text x="290" y="62" font-size="12" font-weight="600" style="fill:var(--quiet)">animals</text>
+<rect x="290" y="72" width="206" height="28" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="298" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">id</text>
+<text x="338" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">name</text>
+<text x="414" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">farmer_id</text>
+<rect x="290" y="100" width="206" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<rect x="290" y="100" width="40" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="298" y="119" font-size="12" style="fill:var(--ink)">5</text>
+<text x="338" y="119" font-size="12" style="fill:var(--ink)">Nana</text>
+<rect x="406" y="100" width="90" height="28" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="414" y="119" font-size="12" style="fill:var(--ink)">3</text>
+<rect x="290" y="128" width="206" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<rect x="290" y="128" width="40" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="298" y="147" font-size="12" style="fill:var(--ink)">9</text>
+<text x="338" y="147" font-size="12" style="fill:var(--ink)">Zuri</text>
+<rect x="406" y="128" width="90" height="28" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="414" y="147" font-size="12" style="fill:var(--ink)">NULL</text>
+<text x="560" y="62" font-size="12" font-weight="600" style="fill:var(--quiet)">farmers</text>
+<rect x="560" y="72" width="160" height="28" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="568" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">id</text>
+<text x="608" y="91" font-size="12" font-weight="700" style="fill:var(--ink)">name</text>
+<rect x="560" y="100" width="160" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<rect x="560" y="100" width="40" height="28" style="fill:var(--good);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="568" y="119" font-size="12" style="fill:var(--ink)">3</text>
+<text x="608" y="119" font-size="12" style="fill:var(--ink)">Efua</text>
+<rect x="560" y="128" width="160" height="28" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="568" y="147" font-size="12" style="fill:var(--ink)">5</text>
+<text x="608" y="147" font-size="12" style="fill:var(--ink)">Akosua</text>
+<path d="M246 114H280" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M278 108L288 114L278 120z" style="fill:var(--accent)"/>
+<path d="M498 114H550" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M548 108L558 114L548 120z" style="fill:var(--accent)"/>
+<path d="M246 142H280" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M278 136L288 142L278 148z" style="fill:var(--accent)"/>
+<path d="M498 142H522" fill="none" style="stroke:var(--red)" stroke-width="2"/>
+<text x="528" y="147" font-size="14" font-weight="700" style="fill:var(--red)">✖</text>
+<text x="24" y="190" font-size="12.5" font-weight="600" style="fill:var(--ink)">Visit 7 → animal 5 (Nana) → farmer 3 (Efua): every link matches, so it comes back.</text>
+<text x="24" y="212" font-size="12.5" font-weight="600" style="fill:var(--ink)">Visit 11 → animal 9 (Zuri) → no farmer: the second link fails, so the whole row is dropped.</text>
+<rect x="24" y="236" width="712" height="44" rx="8" style="fill:var(--bg);stroke:var(--accent)" stroke-width="1.5"/>
+<text x="380" y="256" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">FROM vet_visits AS v JOIN animals AS a ON v.animal_id = a.id</text>
+<text x="380" y="273" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">JOIN farmers AS f ON a.farmer_id = f.id</text>
+<text x="24" y="310" font-size="12.5" style="fill:var(--quiet)">SQLite works left to right: visits joined to animals first, then that result joined to farmers.</text>
+</svg><figcaption>Each JOIN adds one more link. In an inner join, a row has to match at every link to stay in the result.</figcaption></figure>
+<p>A vet visit only knows its animal's id, and an animal only knows its farmer's id. To see a visit next to the farmer who paid for it, you follow both links. Just add another <code>JOIN ... ON</code>:</p>
+<pre><code>SELECT v.visit_date, a.name AS animal, f.name AS farmer, v.cost
+FROM   vet_visits AS v
+JOIN   animals AS a ON v.animal_id = a.id
+JOIN   farmers AS f ON a.farmer_id = f.id;</code></pre>
+<p>SQLite's documentation says joins are worked out left to right: first visits with animals, then that result with farmers. Each <code>ON</code> uses one foreign key and the key it points at, exactly the lines you drew in your Lesson 5 diagram. If you get stuck on which tables to join, look at that drawing and follow the lines.</p>
+<p>The rule from Part B now applies at every link. Zuri's check-up matches an animal, but Zuri matches no farmer, so that visit drops out of the three-table result even though it joined fine to <code>animals</code>.</p>
+<div class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/X_fMXhgBrXs" title="How to JOIN Three Tables in SQL" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p><strong>How to JOIN Three Tables in SQL.</strong> The same chain idea on a different set of tables. <a href="https://www.youtube.com/watch?v=X_fMXhgBrXs">Open on YouTube</a></p></div>
+
+<h2 id="s2">Session 2: Run it yourself</h2>
+<p>Do this in <a href="https://sqlime.org">Sqlime</a>, the same playground as before. Type the queries instead of pasting them where you can. Numbers like <code>80.0</code> may show as <code>80</code>. If a result has no <code>ORDER BY</code>, your rows may come back in a different order from the ones shown here. That's normal: without <code>ORDER BY</code> the database doesn't promise an order.</p>
+<ol>
+<li>Open <a href="https://sqlime.org">sqlime.org</a> in a new tab so you start with an empty database. Paste this in and run it. It's Lesson 5's three tables, plus Zuri (a goat with no owner yet, so her <code>farmer_id</code> is NULL) and one visit for her.
+<pre><code>CREATE TABLE farmers (
+  id       INTEGER PRIMARY KEY,
+  name     TEXT,
+  village  TEXT,
+  phone    TEXT
+);
+
+CREATE TABLE animals (
+  id         INTEGER PRIMARY KEY,
+  name       TEXT,
+  species    TEXT,
+  farmer_id  INTEGER REFERENCES farmers(id)
+);
+
+CREATE TABLE vet_visits (
+  id          INTEGER PRIMARY KEY,
+  animal_id   INTEGER REFERENCES animals(id),
+  visit_date  TEXT,
+  reason      TEXT,
+  cost        REAL
+);
+
+INSERT INTO farmers (name, village, phone) VALUES
+  ('Ama', 'Dodowa', '024 555 0101'),
+  ('Kwesi', 'Ada', '024 555 0102'),
+  ('Efua', 'Prampram', '024 555 0103'),
+  ('Yaw', 'Ada', '024 555 0104'),
+  ('Akosua', 'Ada', '024 555 0105');
+
+INSERT INTO animals (name, species, farmer_id) VALUES
+  ('Asani', 'cow', 1),
+  ('Bisa', 'cow', 2),
+  ('Kofi', 'goat', 1),
+  ('Lumo', 'goat', 4),
+  ('Nana', 'sheep', 3),
+  ('Baako', 'goat', 2),
+  ('Sisi', 'cow', 1),
+  ('Kunto', 'sheep', 4),
+  ('Zuri', 'goat', NULL);
+
+INSERT INTO vet_visits (animal_id, visit_date, reason, cost) VALUES
+  (1, '2026-03-14', 'vaccination', 80),
+  (3, '2026-03-14', 'vaccination', 40),
+  (1, '2026-04-02', 'limping', 150),
+  (5, '2026-04-10', 'vaccination', 45),
+  (2, '2026-05-02', 'check-up', 60),
+  (7, '2026-05-02', 'vaccination', 80),
+  (5, '2026-05-20', 'cough', 120),
+  (1, '2026-06-11', 'check-up', 60),
+  (4, '2026-06-11', 'vaccination', 40),
+  (5, '2026-06-30', 'check-up', 55),
+  (9, '2026-07-02', 'check-up', 50);</code></pre>
+The phone numbers are made up. If it says a table already exists, open a fresh tab.</li>
+<li>Do last week's two-step lookup in one query. Join every animal to its farmer:
+<pre><code>SELECT animals.name, farmers.name
+FROM animals
+JOIN farmers ON animals.farmer_id = farmers.id;</code></pre>
+<p>You should see 8 rows:</p><table><tr><th>name</th><th>name</th></tr><tr><td>Asani</td><td>Ama</td></tr><tr><td>Bisa</td><td>Kwesi</td></tr><tr><td>Kofi</td><td>Ama</td></tr><tr><td>Lumo</td><td>Yaw</td></tr><tr><td>Nana</td><td>Efua</td></tr><tr><td>Baako</td><td>Kwesi</td></tr><tr><td>Sisi</td><td>Ama</td></tr><tr><td>Kunto</td><td>Yaw</td></tr></table>
+<p>Both headings say "name". You can tell which is which here, but in a bigger result you couldn't. Step 3 fixes that.</p></li>
+<li>Give the columns clear headings, and bring in a column from each side:
+<pre><code>SELECT animals.name AS animal, animals.species, farmers.name AS farmer, farmers.village
+FROM animals
+JOIN farmers ON animals.farmer_id = farmers.id;</code></pre>
+<p>You should see 8 rows:</p><table><tr><th>animal</th><th>species</th><th>farmer</th><th>village</th></tr><tr><td>Asani</td><td>cow</td><td>Ama</td><td>Dodowa</td></tr><tr><td>Bisa</td><td>cow</td><td>Kwesi</td><td>Ada</td></tr><tr><td>Kofi</td><td>goat</td><td>Ama</td><td>Dodowa</td></tr><tr><td>Lumo</td><td>goat</td><td>Yaw</td><td>Ada</td></tr><tr><td>Nana</td><td>sheep</td><td>Efua</td><td>Prampram</td></tr><tr><td>Baako</td><td>goat</td><td>Kwesi</td><td>Ada</td></tr><tr><td>Sisi</td><td>cow</td><td>Ama</td><td>Dodowa</td></tr><tr><td>Kunto</td><td>sheep</td><td>Yaw</td><td>Ada</td></tr></table></li>
+<li>Write the same query with table aliases. It's shorter, and the result is exactly the same as step 3:
+<pre><code>SELECT a.name AS animal, a.species, f.name AS farmer, f.village
+FROM animals AS a
+JOIN farmers AS f ON a.farmer_id = f.id;</code></pre>
+<p>Now try using the full table name after giving it an alias:</p>
+<pre><code>SELECT animals.name FROM animals AS a JOIN farmers AS f ON a.farmer_id = f.id;</code></pre>
+<p>You should get an error: <strong>no such column: animals.name</strong>. Inside this query, the table is called <code>a</code>.</p></li>
+<li>See the ambiguous column error for yourself:
+<pre><code>SELECT name FROM animals JOIN farmers ON animals.farmer_id = farmers.id;</code></pre>
+<p>You should get an error: <strong>ambiguous column name: name</strong>. Change <code>name</code> to <code>animals.name</code> and it runs.</p></li>
+<li>Count what went missing. First count the animals, then count the joined rows:
+<pre><code>SELECT COUNT(*) FROM animals;</code></pre>
+<p>You should see <strong>9</strong>.</p>
+<pre><code>SELECT COUNT(*) FROM animals AS a JOIN farmers AS f ON a.farmer_id = f.id;</code></pre>
+<p>You should see <strong>8</strong>. One animal didn't make it. Look back at step 2's result and find which one: it's Zuri, whose <code>farmer_id</code> is NULL. Now look for the farmer who's missing. Akosua isn't in step 2's result either, because no animal points at her. That's the grid in Part B, happening for real.</p></li>
+<li>Leave out <code>ON</code> and see the cartesian product:
+<pre><code>SELECT COUNT(*) FROM animals JOIN farmers;</code></pre>
+<p>You should see <strong>45</strong>: 9 animals times 5 farmers, every possible pair. If you take out <code>COUNT(*)</code> and use <code>*</code> instead, you'll see Asani listed with all five farmers. Put <code>ON</code> back before moving on.</p></li>
+<li>Filter a join with <code>WHERE</code>. Who owns the goats, and how do you call them?
+<pre><code>SELECT a.name AS animal, f.name AS farmer, f.phone
+FROM animals AS a
+JOIN farmers AS f ON a.farmer_id = f.id
+WHERE a.species = 'goat';</code></pre>
+<p>You should see 3 rows:</p><table><tr><th>animal</th><th>farmer</th><th>phone</th></tr><tr><td>Kofi</td><td>Ama</td><td>024 555 0101</td></tr><tr><td>Lumo</td><td>Yaw</td><td>024 555 0104</td></tr><tr><td>Baako</td><td>Kwesi</td><td>024 555 0102</td></tr></table>
+<p>Zuri is a goat too, but she isn't here. She has no farmer to join to.</p></li>
+<li>Join visits to animals, filter, and sort:
+<pre><code>SELECT v.visit_date, a.name AS animal, v.reason, v.cost
+FROM vet_visits AS v
+JOIN animals AS a ON v.animal_id = a.id
+WHERE v.reason = 'vaccination'
+ORDER BY v.visit_date, a.name;</code></pre>
+<p>You should see 5 rows:</p><table><tr><th>visit_date</th><th>animal</th><th>reason</th><th>cost</th></tr><tr><td>2026-03-14</td><td>Asani</td><td>vaccination</td><td>80</td></tr><tr><td>2026-03-14</td><td>Kofi</td><td>vaccination</td><td>40</td></tr><tr><td>2026-04-10</td><td>Nana</td><td>vaccination</td><td>45</td></tr><tr><td>2026-05-02</td><td>Sisi</td><td>vaccination</td><td>80</td></tr><tr><td>2026-06-11</td><td>Lumo</td><td>vaccination</td><td>40</td></tr></table>
+<p>The second sort column, <code>a.name</code>, decides the order when two visits are on the same day, like Asani and Kofi on 14 March.</p></li>
+<li>Summarise a join. How many vet visits have the cows had, and what did they cost?
+<pre><code>SELECT COUNT(*) AS visits, SUM(v.cost) AS spent
+FROM vet_visits AS v
+JOIN animals AS a ON v.animal_id = a.id
+WHERE a.species = 'cow';</code></pre>
+<p>You should see 1 row:</p><table><tr><th>visits</th><th>spent</th></tr><tr><td>5</td><td>430</td></tr></table>
+<p>The species is in <code>animals</code> but the cost is in <code>vet_visits</code>, so you couldn't answer this without a join.</p></li>
+<li>Join all three tables:
+<pre><code>SELECT v.visit_date, a.name AS animal, f.name AS farmer, v.cost
+FROM vet_visits AS v
+JOIN animals AS a ON v.animal_id = a.id
+JOIN farmers AS f ON a.farmer_id = f.id
+ORDER BY v.visit_date, a.name;</code></pre>
+<p>You should see 10 rows:</p><table><tr><th>visit_date</th><th>animal</th><th>farmer</th><th>cost</th></tr><tr><td>2026-03-14</td><td>Asani</td><td>Ama</td><td>80</td></tr><tr><td>2026-03-14</td><td>Kofi</td><td>Ama</td><td>40</td></tr><tr><td>2026-04-02</td><td>Asani</td><td>Ama</td><td>150</td></tr><tr><td>2026-04-10</td><td>Nana</td><td>Efua</td><td>45</td></tr><tr><td>2026-05-02</td><td>Bisa</td><td>Kwesi</td><td>60</td></tr><tr><td>2026-05-02</td><td>Sisi</td><td>Ama</td><td>80</td></tr><tr><td>2026-05-20</td><td>Nana</td><td>Efua</td><td>120</td></tr><tr><td>2026-06-11</td><td>Asani</td><td>Ama</td><td>60</td></tr><tr><td>2026-06-11</td><td>Lumo</td><td>Yaw</td><td>40</td></tr><tr><td>2026-06-30</td><td>Nana</td><td>Efua</td><td>55</td></tr></table>
+<p>There are 11 visits, but only 10 rows. The missing one is Zuri's check-up on 2 July: it joins to Zuri, but Zuri joins to no farmer, so the row drops out. That's Part E's drawing.</p></li>
+<li>Trace it on paper. Write the 9 animals with their <code>farmer_id</code> down one side and the 5 farmers with their <code>id</code> down the other. Draw a line from each animal to the farmer with the same number. Circle anything that has no line. You'll use this tracing in Session 3.</li>
+</ol>
+<div class="callout"><strong>If something goes wrong:</strong> "ambiguous column name" means a column is in both tables: put the table name or alias in front. "no such column: animals.name" means you gave the table an alias, so use the alias. "near JOIN: syntax error" usually means <code>WHERE</code> is before <code>JOIN</code>: the joins come first. Far too many rows means <code>ON</code> is missing or compares the wrong columns. Check that it compares a foreign key with the <code>id</code> it points at, such as <code>a.farmer_id = f.id</code>, not <code>a.id = f.id</code>.</div>
+
+<h2 id="s3">Session 3: Submit for review</h2>
+<p>All of these use the three tables from Session 2 (<code>farmers</code>, <code>animals</code> and <code>vet_visits</code>, with Zuri). Most of the queries need a join. Work each one out in Sqlime, then paste just the query here, not the results. Your answers are saved on this device as you type.</p>
+
+<section class="submit-box" data-course="sql" data-lesson="6" data-title="SQL Lesson 6: Joining tables with INNER JOIN" data-lessons="../data/sql-lessons.json">
+  <h3>Submit your work</h3>
+  <p class="sb-intro">Four quick checks, five queries and two questions in your own words.</p>
+
+  <div class="sb-field">
+    <label for="sb-name">Your name</label>
+    <input id="sb-name" data-key="name" type="text" autocomplete="name">
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-c1">1a. Which word can you leave out of INNER JOIN and still get exactly the same result in SQLite?</label>
+    <select id="sb-c1" data-key="c1"><option value="">Choose one</option><option>JOIN</option><option>ON</option><option>INNER</option><option>None of them: every word is needed</option></select>
+  </div>
+  <div class="sb-field">
+    <label for="sb-c2">1b. Why does SELECT name FROM animals JOIN farmers ON animals.farmer_id = farmers.id; give an error?</label>
+    <select id="sb-c2" data-key="c2"><option value="">Choose one</option><option>JOIN needs the word INNER in front of it</option><option>Both tables have a column called name, so SQLite can&#x27;t tell which one you mean</option><option>The ON part has to come before JOIN</option><option>A join can&#x27;t show text columns</option></select>
+  </div>
+  <div class="sb-field">
+    <label for="sb-c3">1c. Zuri's farmer_id is NULL. What happens to Zuri when you join animals to farmers with ON animals.farmer_id = farmers.id?</label>
+    <select id="sb-c3" data-key="c3"><option value="">Choose one</option><option>Zuri appears once, with an empty farmer</option><option>Zuri appears once next to every farmer</option><option>Zuri is left out, because NULL never equals any id</option><option>SQLite stops with an error</option></select>
+  </div>
+  <div class="sb-field">
+    <label for="sb-c4">1d. After FROM animals AS a, how do you name the animals table's name column?</label>
+    <select id="sb-c4" data-key="c4"><option value="">Choose one</option><option>animals.name</option><option>name.a</option><option>a.name</option><option>AS.name</option></select>
+  </div>
+  <div class="sb-field">
+    <label for="sb-p1">2a. Show each animal's name and its farmer's village, with the headings animal and village, sorted by animal name A to Z</label>
+    <textarea id="sb-p1" data-key="p1" class="code"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-p2">2b. Show the name and species of every animal whose farmer lives in Ada</label>
+    <textarea id="sb-p2" data-key="p2" class="code"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-p3">2c. Show the visit_date, reason and cost of every vet visit for the animal named Nana</label>
+    <textarea id="sb-p3" data-key="p3" class="code"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-p4">2d. Show the name and phone of the farmer who owns the animal named Kofi</label>
+    <textarea id="sb-p4" data-key="p4" class="code"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-p5">2e. Show the total cost of every vet visit for animals owned by Ama, with the heading total_cost</label>
+    <textarea id="sb-p5" data-key="p5" class="code"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-w1">3a. Trace the join of animals to farmers by hand. Which animals and which farmers are missing from the result, and why?</label>
+    <textarea id="sb-w1" data-key="w1"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-w2">3b. In your own words, what does the ON part of a join do, and what happens if you leave it out?</label>
+    <textarea id="sb-w2" data-key="w2"></textarea>
+  </div>
+
+  <div class="sb-actions">
+    <button type="button" class="sb-btn" data-sb-submit>Submit for review</button>
+    <button type="button" class="sb-btn ghost" data-sb-copy>Copy my answers</button>
+    <span class="sb-status" data-sb-status></span>
+  </div>
+  <p class="sb-saved" data-sb-saved></p>
+  <p class="sb-note">How it's checked: multiple choice and queries are marked as soon as you submit. Queries are judged by what they return, so any query that gives the right result counts. Your own-words answers are reviewed separately, usually the next weekday morning. 70% is a pass. If something needs fixing, correct just that part and submit again. There's no limit on tries. <strong>Submitting this lesson opens the next one straight away</strong>, so you never have to wait for your score.</p>
+</section>
+
+<h2 id="words">Word list</h2>
+<table><tr><th>Word</th><th>What it means</th></tr>
+<tr><td>Join</td><td>Reading two or more tables in one query, pairing up rows that belong together.</td></tr>
+<tr><td>INNER JOIN</td><td>A join that keeps only rows with a match on both sides. In SQLite, plain JOIN means the same.</td></tr>
+<tr><td>ON</td><td>The part of a join that says how rows match, such as a.farmer_id = f.id.</td></tr>
+<tr><td>Cartesian product</td><td>Every row of one table paired with every row of another. 9 rows and 5 rows give 45 pairs.</td></tr>
+<tr><td>Qualified column name</td><td>A column written with its table in front, like farmers.name, so there's no doubt which table it's from.</td></tr>
+<tr><td>Ambiguous</td><td>Could mean more than one thing. A column name in both tables is ambiguous until you qualify it.</td></tr>
+<tr><td>Table alias</td><td>A short nickname for a table, given in FROM or JOIN, that lasts for one query: FROM animals AS a.</td></tr>
+<tr><td>Match</td><td>A pair of rows for which the ON condition is true.</td></tr></table>
+
+<h3>Sources</h3>
+<ul>
+<li>SQLite documentation: <a href="https://sqlite.org/lang_select.html">The SELECT statement</a> (joins built on the cartesian product, ON kept only when true, no ON giving the full cartesian product, INNER JOIN, JOIN and comma being the same, ON and WHERE being the same for inner joins, joins worked out left to right, and the note that this order is a way of describing the result, not what the engine must really do).</li>
+<li>SQLite documentation: <a href="https://sqlite.org/lang_expr.html">SQL language expressions</a> (comparisons with NULL).</li>
+<li>Sqlime, the in-browser SQLite playground: <a href="https://sqlime.org">sqlime.org</a>.</li>
+<li>Every result and error message shown in Session 2 came from running that statement in SQLite.</li>
+</ul>
+<p><a href="../sql-lessons.html">&larr; All SQL lessons</a></p>
+
+<footer>SQL, part of the Databases subject on CODECRAFT. Finish the three sessions and submit above to open Lesson 7.</footer>
+</main>
+<script src="../assets/lesson.js" defer></script>
+<script src="../assets/supabase-config.js" defer></script>
+<script src="../assets/auth-guard.js" defer></script>
+<script src="../assets/results.js" defer></script>
+<script src="../assets/submit.js" defer></script>
+</body>
+</html>
