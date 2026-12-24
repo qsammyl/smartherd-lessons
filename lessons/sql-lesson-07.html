@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Lesson 7: Keeping unmatched rows with LEFT JOIN</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<script>document.documentElement.classList.add('auth-pending');setTimeout(function(){document.documentElement.classList.remove('auth-pending');},6000);</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="inner">
+<a class="brand" href="../index.html">CODECRAFT</a>
+<nav><a href="../sql-lessons.html">All SQL lessons</a><a href="../index.html">Hub</a><a href="../login.html" data-signout>Sign out</a></nav>
+</div></header>
+<main class="wrap">
+
+<p class="meta">SQL Lesson 7 &middot; Week 7 &middot; Sessions 1 to 3 &middot; Published 24 December 2026</p>
+<h1>Keeping unmatched rows: LEFT JOIN</h1>
+<p class="lead">Last week's joins kept only rows that found a partner, so Zuri the ownerless goat and Akosua the farmer with no animals simply vanished. This week you'll learn the join that keeps them. By the end you can list every row of a table whether it has a match or not, find the rows with no match at all, and explain why a test on the wrong side of a LEFT JOIN quietly undoes it.</p>
+
+<p><strong>Time:</strong> about 3 to 4 hours over 3 sessions, or less if you've used outer joins before. <strong>Cost:</strong> nothing. You only need a web browser, plus a pen and paper for one step.</p>
+<p><strong>How to use this page:</strong> look at each drawing first, then read the words under it. If you already know LEFT JOIN, read Part D anyway (it's the one that catches experienced people), then skip to Session 2 and test yourself.</p>
+
+<div class="toc"><strong>On this page</strong><ol>
+<li><a href="#a">Session 1, Part A: A join that keeps every row on one side</a></li>
+<li><a href="#b">Part B: Which side is "left"?</a></li>
+<li><a href="#c">Part C: Finding rows with no match</a></li>
+<li><a href="#d">Part D: ON or WHERE? With LEFT JOIN it matters</a></li>
+<li><a href="#e">Part E: The other kinds of join</a></li>
+<li><a href="#s2">Session 2: Run it yourself</a></li>
+<li><a href="#s3">Session 3: Submit for review</a></li>
+<li><a href="#words">Word list</a></li></ol></div>
+
+<p>This lesson uses exactly the same made-up farmers, animals and vet visits as Lesson 6. None of it is real.</p>
+
+<h2 id="a">Session 1, Part A: A join that keeps every row on one side</h2>
+<figure><svg viewBox="0 0 760 436" role="img" aria-label="Inner join gives 8 rows without Zuri; LEFT JOIN gives 9 rows with Zuri and a NULL farmer" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">A LEFT JOIN keeps every animal, even Zuri, who has no farmer</text>
+<text x="24" y="62" font-size="12.5" font-weight="600" style="fill:var(--quiet)">animals JOIN farmers (inner)</text>
+<rect x="24" y="72" width="260" height="26" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="32" y="89" font-size="12" font-weight="700" style="fill:var(--ink)">animal</text>
+<text x="162" y="89" font-size="12" font-weight="700" style="fill:var(--ink)">farmer</text>
+<rect x="24" y="98" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="115" font-size="12" style="fill:var(--ink)">Asani</text>
+<text x="162" y="115" font-size="12" style="fill:var(--ink)">Ama</text>
+<rect x="24" y="124" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="141" font-size="12" style="fill:var(--ink)">Bisa</text>
+<text x="162" y="141" font-size="12" style="fill:var(--ink)">Kwesi</text>
+<rect x="24" y="150" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="167" font-size="12" style="fill:var(--ink)">Kofi</text>
+<text x="162" y="167" font-size="12" style="fill:var(--ink)">Ama</text>
+<rect x="24" y="176" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="193" font-size="12" style="fill:var(--ink)">Lumo</text>
+<text x="162" y="193" font-size="12" style="fill:var(--ink)">Yaw</text>
+<rect x="24" y="202" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="219" font-size="12" style="fill:var(--ink)">Nana</text>
+<text x="162" y="219" font-size="12" style="fill:var(--ink)">Efua</text>
+<rect x="24" y="228" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="245" font-size="12" style="fill:var(--ink)">Baako</text>
+<text x="162" y="245" font-size="12" style="fill:var(--ink)">Kwesi</text>
+<rect x="24" y="254" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="271" font-size="12" style="fill:var(--ink)">Sisi</text>
+<text x="162" y="271" font-size="12" style="fill:var(--ink)">Ama</text>
+<rect x="24" y="280" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="297" font-size="12" style="fill:var(--ink)">Kunto</text>
+<text x="162" y="297" font-size="12" style="fill:var(--ink)">Yaw</text>
+<rect x="24" y="312" width="260" height="26" style="fill:var(--red);stroke:var(--red)" fill-opacity="0.08" stroke-dasharray="5 4"/>
+<text x="32" y="330" font-size="12" font-weight="600" style="fill:var(--red)">Zuri: no farmer, so dropped</text>
+<text x="24" y="386" font-size="13" font-weight="700" style="fill:var(--ink)">8 rows</text>
+<text x="436" y="62" font-size="12.5" font-weight="600" style="fill:var(--quiet)">animals LEFT JOIN farmers</text>
+<rect x="436" y="72" width="260" height="26" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="444" y="89" font-size="12" font-weight="700" style="fill:var(--ink)">animal</text>
+<text x="574" y="89" font-size="12" font-weight="700" style="fill:var(--ink)">farmer</text>
+<rect x="436" y="98" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="444" y="115" font-size="12" style="fill:var(--ink)">Asani</text>
+<text x="574" y="115" font-size="12" style="fill:var(--ink)">Ama</text>
+<rect x="436" y="124" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="444" y="141" font-size="12" style="fill:var(--ink)">Bisa</text>
+<text x="574" y="141" font-size="12" style="fill:var(--ink)">Kwesi</text>
+<rect x="436" y="150" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="444" y="167" font-size="12" style="fill:var(--ink)">Kofi</text>
+<text x="574" y="167" font-size="12" style="fill:var(--ink)">Ama</text>
+<rect x="436" y="176" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="444" y="193" font-size="12" style="fill:var(--ink)">Lumo</text>
+<text x="574" y="193" font-size="12" style="fill:var(--ink)">Yaw</text>
+<rect x="436" y="202" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="444" y="219" font-size="12" style="fill:var(--ink)">Nana</text>
+<text x="574" y="219" font-size="12" style="fill:var(--ink)">Efua</text>
+<rect x="436" y="228" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="444" y="245" font-size="12" style="fill:var(--ink)">Baako</text>
+<text x="574" y="245" font-size="12" style="fill:var(--ink)">Kwesi</text>
+<rect x="436" y="254" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="444" y="271" font-size="12" style="fill:var(--ink)">Sisi</text>
+<text x="574" y="271" font-size="12" style="fill:var(--ink)">Ama</text>
+<rect x="436" y="280" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="444" y="297" font-size="12" style="fill:var(--ink)">Kunto</text>
+<text x="574" y="297" font-size="12" style="fill:var(--ink)">Yaw</text>
+<rect x="436" y="306" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<rect x="436" y="306" width="260" height="26" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="444" y="323" font-size="12" style="fill:var(--ink)">Zuri</text>
+<text x="574" y="323" font-size="12" font-weight="700" style="fill:var(--warn)">NULL</text>
+<text x="436" y="356" font-size="12" font-weight="600" style="fill:var(--warn)">Zuri kept; her farmer filled with NULL</text>
+<text x="436" y="386" font-size="13" font-weight="700" style="fill:var(--ink)">9 rows</text>
+<path d="M310 200H412" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M410 194L420 200L410 206z" style="fill:var(--accent)"/>
+<text x="365" y="190" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">LEFT</text>
+<text x="24" y="418" font-size="12.5" font-weight="600" style="fill:var(--ink)">Every row from the left-hand table (animals) is in the LEFT JOIN result, matched or not.</text>
+</svg><figcaption>Same two tables, same ON. The only change is the word LEFT, and it brings back the row an inner join quietly drops.</figcaption></figure>
+<p>Remember how an inner join works: every animal is paired with every farmer, the <code>ON</code> test is run on each pair, and only the pairs where it's true are kept. Zuri's <code>farmer_id</code> is NULL, so no pair with her is ever true, and she disappears from the answer. Sometimes that's what you want. Often it isn't. If the question is "list all our animals and who owns them", leaving out an animal because it has no owner is just wrong.</p>
+<p>A <strong>LEFT JOIN</strong> fixes this. You write it exactly like the joins you know, with one extra word:</p>
+<pre><code>SELECT a.name AS animal, f.name AS farmer
+FROM   animals AS a
+LEFT JOIN farmers AS f ON a.farmer_id = f.id;</code></pre>
+<p>SQLite's documentation explains what happens. First the join runs as normal, matching rows on <code>ON</code>. Then, for each row of the left-hand table that matched nothing, it adds one extra row. In that extra row, the columns that would have come from the right-hand table are filled with <strong>NULL</strong>, the "no value here" marker you met in Lesson 2. So Zuri comes back once, with NULL where her farmer's name would be.</p>
+<p>You'll also see it written <code>LEFT OUTER JOIN</code>. That's the same thing. "Outer" is the family name for joins that keep unmatched rows, and SQLite lets you leave the word out. An <strong>outer join</strong> keeps rows with no match; an <strong>inner join</strong>, from Lesson 6, doesn't.</p>
+<div class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/6BfCrYRSaXU" title="SQL Tutorial #21 LEFT JOIN in SQL (with demonstration)" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p><strong>SQL Tutorial #21 LEFT JOIN in SQL (with demonstration).</strong> A short demo of a LEFT JOIN on two tables, with the NULLs showing up for rows that have no match. <a href="https://www.youtube.com/watch?v=6BfCrYRSaXU">Open on YouTube</a></p></div>
+
+<h2 id="b">Part B: Which side is "left"?</h2>
+<figure><svg viewBox="0 0 760 392" role="img" aria-label="animals LEFT JOIN farmers keeps Zuri; farmers LEFT JOIN animals keeps Akosua" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">The table you write first, on the left, is the one that keeps every row</text>
+<rect x="24" y="52" width="340" height="40" style="fill:var(--bg);stroke:var(--accent)" rx="8" stroke-width="1.5"/>
+<text x="194" y="77" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">FROM animals LEFT JOIN farmers</text>
+<rect x="34" y="112" width="150" height="70" style="fill:var(--good);stroke:var(--edge)" fill-opacity="0.14" rx="8" stroke-width="1.25"/>
+<text x="109" y="140" font-size="13" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">animals</text>
+<text x="109" y="162" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--good)">left: all rows</text>
+<rect x="204" y="112" width="150" height="70" style="fill:var(--card);stroke:var(--edge)" rx="8" stroke-width="1.25"/>
+<text x="279" y="140" font-size="13" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">farmers</text>
+<text x="279" y="162" font-size="12" text-anchor="middle" style="fill:var(--quiet)">right: matches only</text>
+<path d="M194 190V214" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M188 212L194 222L200 212z" style="fill:var(--accent)"/>
+<rect x="64" y="228" width="260" height="26" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="72" y="245" font-size="12" font-weight="700" style="fill:var(--ink)">animal</text>
+<text x="202" y="245" font-size="12" font-weight="700" style="fill:var(--ink)">farmer</text>
+<rect x="64" y="254" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="72" y="271" font-size="12" style="fill:var(--ink)">...</text>
+<text x="202" y="271" font-size="12" style="fill:var(--ink)">...</text>
+<rect x="64" y="280" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<rect x="64" y="280" width="260" height="26" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="72" y="297" font-size="12" style="fill:var(--ink)">Zuri</text>
+<text x="202" y="297" font-size="12" font-weight="700" style="fill:var(--warn)">NULL</text>
+<text x="194" y="330" font-size="12.5" font-weight="600" text-anchor="middle" style="fill:var(--warn)">Zuri (no farmer) stays</text>
+<rect x="396" y="52" width="340" height="40" style="fill:var(--bg);stroke:var(--accent)" rx="8" stroke-width="1.5"/>
+<text x="566" y="77" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">FROM farmers LEFT JOIN animals</text>
+<rect x="406" y="112" width="150" height="70" style="fill:var(--good);stroke:var(--edge)" fill-opacity="0.14" rx="8" stroke-width="1.25"/>
+<text x="481" y="140" font-size="13" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">farmers</text>
+<text x="481" y="162" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--good)">left: all rows</text>
+<rect x="576" y="112" width="150" height="70" style="fill:var(--card);stroke:var(--edge)" rx="8" stroke-width="1.25"/>
+<text x="651" y="140" font-size="13" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">animals</text>
+<text x="651" y="162" font-size="12" text-anchor="middle" style="fill:var(--quiet)">right: matches only</text>
+<path d="M566 190V214" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M560 212L566 222L572 212z" style="fill:var(--accent)"/>
+<rect x="436" y="228" width="260" height="26" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="444" y="245" font-size="12" font-weight="700" style="fill:var(--ink)">farmer</text>
+<text x="574" y="245" font-size="12" font-weight="700" style="fill:var(--ink)">animal</text>
+<rect x="436" y="254" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="444" y="271" font-size="12" style="fill:var(--ink)">...</text>
+<text x="574" y="271" font-size="12" style="fill:var(--ink)">...</text>
+<rect x="436" y="280" width="260" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<rect x="436" y="280" width="260" height="26" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="444" y="297" font-size="12" style="fill:var(--ink)">Akosua</text>
+<text x="574" y="297" font-size="12" font-weight="700" style="fill:var(--warn)">NULL</text>
+<text x="566" y="330" font-size="12.5" font-weight="600" text-anchor="middle" style="fill:var(--warn)">Akosua (no animals) stays</text>
+<text x="24" y="370" font-size="12.5" style="fill:var(--quiet)">Swap the two tables and you change which unmatched rows survive. The ON stays the same.</text>
+</svg><figcaption>“Left” just means the table written before the words LEFT JOIN. That table is never trimmed.</figcaption></figure>
+<p>"Left" has nothing to do with the screen. It simply means the table written <strong>before</strong> the words <code>LEFT JOIN</code>. That table is the protected one: every one of its rows makes it into the answer. The table after <code>LEFT JOIN</code>, the "right" table, only contributes rows when they match.</p>
+<p>So the order you write the tables in now matters, which it didn't for an inner join:</p>
+<ul>
+<li><code>FROM animals AS a LEFT JOIN farmers AS f ...</code> keeps every animal. Zuri stays. Akosua, who owns no animals, is still missing, because farmers are on the right.</li>
+<li><code>FROM farmers AS f LEFT JOIN animals AS a ...</code> keeps every farmer. Akosua stays, with NULL for the animal. Now Zuri is missing, because animals are on the right.</li>
+</ul>
+<p>The <code>ON</code> part doesn't change. <code>a.farmer_id = f.id</code> and <code>f.id = a.farmer_id</code> are the same test. Before you write a LEFT JOIN, ask yourself one question: "which table must I see <em>all</em> of?" That one goes first.</p>
+
+<h2 id="c">Part C: Finding rows with no match</h2>
+<figure><svg viewBox="0 0 760 404" role="img" aria-label="farmers LEFT JOIN animals gives 9 rows; WHERE a.id IS NULL leaves only Akosua" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">To find rows with no match, LEFT JOIN and then keep only the NULLs</text>
+<text x="24" y="62" font-size="12.5" font-weight="600" style="fill:var(--quiet)">farmers LEFT JOIN animals</text>
+<rect x="24" y="72" width="280" height="26" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="32" y="89" font-size="12" font-weight="700" style="fill:var(--ink)">f.name</text>
+<text x="142" y="89" font-size="12" font-weight="700" style="fill:var(--ink)">a.id</text>
+<text x="212" y="89" font-size="12" font-weight="700" style="fill:var(--ink)">a.name</text>
+<rect x="24" y="98" width="280" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="115" font-size="12" style="fill:var(--ink)">Ama</text>
+<text x="142" y="115" font-size="12" style="fill:var(--ink)">1</text>
+<text x="212" y="115" font-size="12" style="fill:var(--ink)">Asani</text>
+<rect x="24" y="124" width="280" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="141" font-size="12" style="fill:var(--ink)">Ama</text>
+<text x="142" y="141" font-size="12" style="fill:var(--ink)">3</text>
+<text x="212" y="141" font-size="12" style="fill:var(--ink)">Kofi</text>
+<rect x="24" y="150" width="280" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="167" font-size="12" style="fill:var(--ink)">Ama</text>
+<text x="142" y="167" font-size="12" style="fill:var(--ink)">7</text>
+<text x="212" y="167" font-size="12" style="fill:var(--ink)">Sisi</text>
+<rect x="24" y="176" width="280" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="193" font-size="12" style="fill:var(--ink)">Kwesi</text>
+<text x="142" y="193" font-size="12" style="fill:var(--ink)">2</text>
+<text x="212" y="193" font-size="12" style="fill:var(--ink)">Bisa</text>
+<rect x="24" y="202" width="280" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="219" font-size="12" style="fill:var(--ink)">Kwesi</text>
+<text x="142" y="219" font-size="12" style="fill:var(--ink)">6</text>
+<text x="212" y="219" font-size="12" style="fill:var(--ink)">Baako</text>
+<rect x="24" y="228" width="280" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="245" font-size="12" style="fill:var(--ink)">Efua</text>
+<text x="142" y="245" font-size="12" style="fill:var(--ink)">5</text>
+<text x="212" y="245" font-size="12" style="fill:var(--ink)">Nana</text>
+<rect x="24" y="254" width="280" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="271" font-size="12" style="fill:var(--ink)">Yaw</text>
+<text x="142" y="271" font-size="12" style="fill:var(--ink)">4</text>
+<text x="212" y="271" font-size="12" style="fill:var(--ink)">Lumo</text>
+<rect x="24" y="280" width="280" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<text x="32" y="297" font-size="12" style="fill:var(--ink)">Yaw</text>
+<text x="142" y="297" font-size="12" style="fill:var(--ink)">8</text>
+<text x="212" y="297" font-size="12" style="fill:var(--ink)">Kunto</text>
+<rect x="24" y="306" width="280" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<rect x="24" y="306" width="280" height="26" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="32" y="323" font-size="12" style="fill:var(--ink)">Akosua</text>
+<text x="142" y="323" font-size="12" font-weight="700" style="fill:var(--warn)">NULL</text>
+<text x="212" y="323" font-size="12" font-weight="700" style="fill:var(--warn)">NULL</text>
+<path d="M320 319H462" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M460 313L470 319L460 325z" style="fill:var(--accent)"/>
+<text x="395" y="308" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">WHERE a.id IS NULL</text>
+<rect x="478" y="280" width="130" height="26" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="486" y="297" font-size="12" font-weight="700" style="fill:var(--ink)">f.name</text>
+<rect x="478" y="306" width="130" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<rect x="478" y="306" width="130" height="26" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="486" y="323" font-size="12" style="fill:var(--ink)">Akosua</text>
+<text x="478" y="354" font-size="12" font-weight="600" style="fill:var(--warn)">the farmer with no animals</text>
+<text x="400" y="110" font-size="12.5" font-weight="600" style="fill:var(--ink)">Only rows that found no match</text>
+<text x="400" y="130" font-size="12.5" style="fill:var(--ink)">have NULL in the right-hand id.</text>
+<text x="400" y="158" font-size="12.5" style="fill:var(--quiet)">A real animal always has an id,</text>
+<text x="400" y="178" font-size="12.5" style="fill:var(--quiet)">so a NULL there can only mean</text>
+<text x="400" y="198" font-size="12.5" style="fill:var(--quiet)">“nothing matched”.</text>
+<text x="24" y="384" font-size="13" font-weight="700" style="fill:var(--ink)">Pattern: LEFT JOIN the other table, then WHERE &lt;its id&gt; IS NULL.</text>
+</svg><figcaption>Akosua’s row is the only one where the animal side came back empty. Testing for that NULL finds her.</figcaption></figure>
+<p>Some of the most useful questions are about what's <em>missing</em>. Which farmers have no animals on our books? Which animals have never seen the vet? An inner join can't answer these, because it throws those rows away. A LEFT JOIN keeps them, and gives them away with a NULL. So the trick has two steps:</p>
+<ol>
+<li>LEFT JOIN the table you want all of to the other table.</li>
+<li>Keep only the rows where the right-hand table's key came back NULL.</li>
+</ol>
+<pre><code>SELECT f.name
+FROM   farmers AS f
+LEFT JOIN animals AS a ON a.farmer_id = f.id
+WHERE  a.id IS NULL;           -- no animal matched this farmer</code></pre>
+<p>Two details make this reliable:</p>
+<ul>
+<li><strong>Use <code>IS NULL</code>, never <code>= NULL</code>.</strong> As you saw in Lesson 2, <code>= NULL</code> is never true, so it returns nothing.</li>
+<li><strong>Test a column that can't be NULL in a real match.</strong> The right-hand table's <code>id</code> (its primary key) is the safe choice, because every real animal has one. If you tested a column like <code>a.species</code> instead, a real animal with no species recorded would wrongly look like "no match".</li>
+</ul>
+<p><strong>Counting with a LEFT JOIN needs care too.</strong> SQLite's documentation says <code>COUNT(*)</code> counts every row, while <code>COUNT(column)</code> counts the rows where that column is <em>not</em> NULL. Akosua's NULL-filled row is still a row, so <code>COUNT(*)</code> would tell you she owns 1 animal. <code>COUNT(a.id)</code> skips the NULL and correctly says 0. When you count things on the right-hand side of a LEFT JOIN, count one of that table's columns.</p>
+<p>A NULL in a result can look unfinished. <code>COALESCE(a.name, 'none')</code> swaps it for something readable. SQLite's documentation says <code>COALESCE</code> returns its first argument that isn't NULL, so it gives the animal's name when there is one and the word <code>'none'</code> when there isn't. <code>IFNULL(a.name, 'none')</code> does the same with exactly two arguments.</p>
+<div class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/u0ZetP262Ng" title="Finding UnMatched Records in SQL" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p><strong>Finding UnMatched Records in SQL.</strong> The LEFT JOIN plus IS NULL pattern from this part, on a different pair of tables. <a href="https://www.youtube.com/watch?v=u0ZetP262Ng">Open on YouTube</a></p></div>
+
+<h2 id="d">Part D: ON or WHERE? With LEFT JOIN it matters</h2>
+<figure><svg viewBox="0 0 760 372" role="img" aria-label="Two pipelines: the cow test in ON gives 6 rows with every farmer; the same test in WHERE gives 3 rows" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">With a LEFT JOIN, the same test gives different answers in ON and in WHERE</text>
+<text x="24" y="62" font-size="13" font-weight="700" style="fill:var(--good)">Condition in ON: “match only cows”</text>
+<rect x="24" y="74" width="168" height="92" style="fill:var(--card);stroke:var(--edge)" rx="8" stroke-width="1.25"/>
+<text x="108" y="100" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">ON</text>
+<text x="108" y="124" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--ink)">pair farmers</text>
+<text x="108" y="144" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">with their cows</text>
+<path d="M194 120H206" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M204 114L214 120L204 126z" style="fill:var(--accent)"/>
+<rect x="214" y="74" width="168" height="92" style="fill:var(--card);stroke:var(--edge)" rx="8" stroke-width="1.25"/>
+<text x="298" y="100" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">add NULL rows</text>
+<text x="298" y="124" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--ink)">Efua, Yaw, Akosua</text>
+<text x="298" y="144" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">have no cow: NULL</text>
+<path d="M384 120H396" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M394 114L404 120L394 126z" style="fill:var(--accent)"/>
+<rect x="404" y="74" width="168" height="92" style="fill:var(--card);stroke:var(--edge)" rx="8" stroke-width="1.25"/>
+<text x="488" y="100" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">WHERE</text>
+<text x="488" y="124" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--ink)">(nothing here)</text>
+<text x="488" y="144" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">all rows pass</text>
+<path d="M574 120H586" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M584 114L594 120L584 126z" style="fill:var(--accent)"/>
+<rect x="594" y="74" width="168" height="92" style="fill:var(--card);stroke:var(--edge)" rx="8" stroke-width="1.25"/>
+<text x="678" y="100" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">result</text>
+<text x="678" y="124" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--ink)">6 rows</text>
+<text x="678" y="144" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">every farmer kept</text>
+<text x="24" y="208" font-size="13" font-weight="700" style="fill:var(--red)">Condition in WHERE: “then keep only cows”</text>
+<rect x="24" y="220" width="168" height="92" style="fill:var(--card);stroke:var(--edge)" rx="8" stroke-width="1.25"/>
+<text x="108" y="246" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">ON</text>
+<text x="108" y="270" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--ink)">pair farmers</text>
+<text x="108" y="290" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">with any animal</text>
+<path d="M194 266H206" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M204 260L214 266L204 272z" style="fill:var(--accent)"/>
+<rect x="214" y="220" width="168" height="92" style="fill:var(--card);stroke:var(--edge)" rx="8" stroke-width="1.25"/>
+<text x="298" y="246" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">add NULL rows</text>
+<text x="298" y="270" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--ink)">Akosua</text>
+<text x="298" y="290" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">has no animal: NULL</text>
+<path d="M384 266H396" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M394 260L404 266L394 272z" style="fill:var(--accent)"/>
+<rect x="404" y="220" width="168" height="92" style="fill:var(--card);stroke:var(--edge)" rx="8" stroke-width="1.25"/>
+<text x="488" y="246" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">WHERE</text>
+<text x="488" y="270" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--ink)">a.species = &#x27;cow&#x27;</text>
+<text x="488" y="290" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">NULL ≠ cow: dropped</text>
+<path d="M574 266H586" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M584 260L594 266L584 272z" style="fill:var(--accent)"/>
+<rect x="594" y="220" width="168" height="92" style="fill:var(--card);stroke:var(--edge)" rx="8" stroke-width="1.25"/>
+<text x="678" y="246" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">result</text>
+<text x="678" y="270" font-size="12" font-weight="600" text-anchor="middle" style="fill:var(--ink)">3 rows</text>
+<text x="678" y="290" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">only cow owners</text>
+<text x="24" y="350" font-size="12.5" font-weight="600" style="fill:var(--ink)">The NULL rows are added after ON but before WHERE, so a WHERE test on the right-hand table throws them away.</text>
+</svg><figcaption>Top: ON decides what counts as a match, then missing matches are filled with NULL. Bottom: WHERE filters afterwards and removes the NULL rows too.</figcaption></figure>
+<p>Last week you read that, for an inner join, a condition gives the same rows whether you put it in <code>ON</code> or in <code>WHERE</code>. With a LEFT JOIN that's no longer true, and the SQLite documentation calls the difference "very important". The reason is timing. The NULL rows for unmatched left-hand rows are added <strong>after</strong> <code>ON</code> has done its matching, but <strong>before</strong> <code>WHERE</code> filters anything.</p>
+<p>Say you want every farmer, and next to each one any cows they own:</p>
+<pre><code>-- Right: every farmer, with their cows or NULL
+SELECT f.name AS farmer, a.name AS cow
+FROM   farmers AS f
+LEFT JOIN animals AS a ON a.farmer_id = f.id AND a.species = 'cow';
+
+-- Wrong for this question: only farmers who own a cow
+SELECT f.name AS farmer, a.name AS cow
+FROM   farmers AS f
+LEFT JOIN animals AS a ON a.farmer_id = f.id
+WHERE  a.species = 'cow';</code></pre>
+<p>In the first query, the cow test is part of the matching. Efua (who only has a sheep), Yaw (goat and sheep) and Akosua (nothing) find no cow, so each gets a NULL row. All 5 farmers appear. In the second, the join matches every animal first, adds a NULL row for Akosua, and only then does <code>WHERE</code> check <code>a.species = 'cow'</code>. Akosua's species is NULL, and NULL = 'cow' is not true, so her row is thrown out along with all the non-cows. You're left with an inner join in disguise.</p>
+<p>A simple rule of thumb: in a LEFT JOIN, conditions about the <strong>right-hand</strong> table that decide what counts as a match go in <code>ON</code>. Conditions about the <strong>left-hand</strong> table, the one you want all of, go in <code>WHERE</code>. The <code>IS NULL</code> test from Part C is the one exception: it goes in <code>WHERE</code> on purpose, because it's checking the result of the join.</p>
+<div class="callout warn"><strong>The tempting fix that doesn't work.</strong> Adding <code>OR a.species IS NULL</code> to the WHERE version looks like it should bring the missing farmers back. It brings back Akosua, who owns nothing, but not Efua or Yaw. They do own animals, just no cows, so their rows were real animals that failed the test, not NULL rows. Put the test in <code>ON</code> instead.</div>
+
+<h2 id="e">Part E: The other kinds of join</h2>
+<figure><svg viewBox="0 0 760 368" role="img" aria-label="Four join types compared: inner keeps 8 matched rows, left adds Zuri, right adds Akosua, full adds both" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">Each kind of join decides which of the unmatched rows to keep</text>
+<text x="108" y="62" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">INNER JOIN</text>
+<text x="108" y="80" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">animals … farmers</text>
+<rect x="24" y="92" width="168" height="50" style="fill:var(--good);stroke:var(--edge)" fill-opacity="0.16" rx="6"/>
+<text x="108" y="114" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--ink)">8 matched pairs</text>
+<text x="108" y="132" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">animal + farmer</text>
+<rect x="24" y="152" width="168" height="50" style="fill:var(--card);stroke:var(--edge)" rx="6" stroke-dasharray="5 4"/>
+<text x="108" y="174" font-size="12" text-anchor="middle" style="fill:var(--quiet)">Zuri + NULL</text>
+<text x="108" y="192" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--red)">dropped</text>
+<rect x="24" y="212" width="168" height="50" style="fill:var(--card);stroke:var(--edge)" rx="6" stroke-dasharray="5 4"/>
+<text x="108" y="234" font-size="12" text-anchor="middle" style="fill:var(--quiet)">NULL + Akosua</text>
+<text x="108" y="252" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--red)">dropped</text>
+<text x="108" y="290" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--ink)">8 rows</text>
+<text x="290" y="62" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">LEFT JOIN</text>
+<text x="290" y="80" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">animals … farmers</text>
+<rect x="206" y="92" width="168" height="50" style="fill:var(--good);stroke:var(--edge)" fill-opacity="0.16" rx="6"/>
+<text x="290" y="114" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--ink)">8 matched pairs</text>
+<text x="290" y="132" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">animal + farmer</text>
+<rect x="206" y="152" width="168" height="50" style="fill:var(--good);stroke:var(--edge)" fill-opacity="0.16" rx="6"/>
+<text x="290" y="174" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--ink)">Zuri + NULL</text>
+<text x="290" y="192" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">animal, no farmer</text>
+<rect x="206" y="212" width="168" height="50" style="fill:var(--card);stroke:var(--edge)" rx="6" stroke-dasharray="5 4"/>
+<text x="290" y="234" font-size="12" text-anchor="middle" style="fill:var(--quiet)">NULL + Akosua</text>
+<text x="290" y="252" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--red)">dropped</text>
+<text x="290" y="290" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--ink)">9 rows</text>
+<text x="472" y="62" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">RIGHT JOIN</text>
+<text x="472" y="80" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">animals … farmers</text>
+<rect x="388" y="92" width="168" height="50" style="fill:var(--good);stroke:var(--edge)" fill-opacity="0.16" rx="6"/>
+<text x="472" y="114" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--ink)">8 matched pairs</text>
+<text x="472" y="132" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">animal + farmer</text>
+<rect x="388" y="152" width="168" height="50" style="fill:var(--card);stroke:var(--edge)" rx="6" stroke-dasharray="5 4"/>
+<text x="472" y="174" font-size="12" text-anchor="middle" style="fill:var(--quiet)">Zuri + NULL</text>
+<text x="472" y="192" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--red)">dropped</text>
+<rect x="388" y="212" width="168" height="50" style="fill:var(--good);stroke:var(--edge)" fill-opacity="0.16" rx="6"/>
+<text x="472" y="234" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--ink)">NULL + Akosua</text>
+<text x="472" y="252" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">farmer, no animal</text>
+<text x="472" y="290" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--ink)">9 rows</text>
+<text x="654" y="62" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">FULL OUTER JOIN</text>
+<text x="654" y="80" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">animals … farmers</text>
+<rect x="570" y="92" width="168" height="50" style="fill:var(--good);stroke:var(--edge)" fill-opacity="0.16" rx="6"/>
+<text x="654" y="114" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--ink)">8 matched pairs</text>
+<text x="654" y="132" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">animal + farmer</text>
+<rect x="570" y="152" width="168" height="50" style="fill:var(--good);stroke:var(--edge)" fill-opacity="0.16" rx="6"/>
+<text x="654" y="174" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--ink)">Zuri + NULL</text>
+<text x="654" y="192" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">animal, no farmer</text>
+<rect x="570" y="212" width="168" height="50" style="fill:var(--good);stroke:var(--edge)" fill-opacity="0.16" rx="6"/>
+<text x="654" y="234" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--ink)">NULL + Akosua</text>
+<text x="654" y="252" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">farmer, no animal</text>
+<text x="654" y="290" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--ink)">10 rows</text>
+<text x="24" y="326" font-size="12.5" font-weight="600" style="fill:var(--ink)">CROSS JOIN is different: no matching at all. Every animal with every farmer, 9 × 5 = 45 rows.</text>
+<text x="24" y="348" font-size="12.5" style="fill:var(--quiet)">RIGHT and FULL joins need SQLite 3.39.0 (June 2022) or newer.</text>
+</svg><figcaption>Written as FROM animals … JOIN farmers ON a.farmer_id = f.id. Green bands come back; dashed ones are dropped.</figcaption></figure>
+<p>LEFT JOIN is the outer join you'll use most by far, but you should recognise the others when you see them:</p>
+<ul>
+<li><strong>RIGHT JOIN</strong> (or <code>RIGHT OUTER JOIN</code>) is the mirror image: it keeps every row of the table written <em>after</em> it. <code>animals RIGHT JOIN farmers</code> gives the same rows as <code>farmers LEFT JOIN animals</code>. Most people just swap the tables and use LEFT JOIN, and SQLite's own documentation suggests preferring LEFT JOIN.</li>
+<li><strong>FULL OUTER JOIN</strong> (or just <code>FULL JOIN</code>) is a LEFT and a RIGHT join at once. It keeps unmatched rows from both sides, so Zuri and Akosua both appear, each with NULLs on the other side.</li>
+<li><strong>CROSS JOIN</strong> does no matching at all. It's the cartesian product from Lesson 6: every animal paired with every farmer, 9 &times; 5 = 45 rows. You'll rarely want it on purpose.</li>
+</ul>
+<p>SQLite only added RIGHT and FULL OUTER JOIN in version 3.39.0, released in June 2022. Older copies of SQLite, and some tools built on them, will reject them with a syntax error. We couldn't confirm which SQLite version Sqlime runs, so if step 10 below gives an error, that's the reason. Nothing in Session 3 needs RIGHT or FULL.</p>
+<div class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/2HVMiPPuPIM" title="SQL Joins Tutorial for Beginners - Inner Join, Left Join, Right Join, Full Outer Join" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p><strong>SQL Joins Tutorial for Beginners: Inner Join, Left Join, Right Join, Full Outer Join.</strong> All four joins side by side on one example. It uses a different database system, so small details of the wording may differ from SQLite. <a href="https://www.youtube.com/watch?v=2HVMiPPuPIM">Open on YouTube</a></p></div>
+
+<h2 id="s2">Session 2: Run it yourself</h2>
+<p>Do this in <a href="https://sqlime.org">Sqlime</a>, the same playground as before. Type the queries instead of pasting them where you can. Numbers like <code>80.0</code> may show as <code>80</code>. This page shows a missing value as <strong>NULL</strong>; Sqlime may show it as an empty cell or as <code>null</code> instead. Most queries here end with <code>ORDER BY</code>, so your rows should come out in the same order as shown.</p>
+<ol>
+<li>Open <a href="https://sqlime.org">sqlime.org</a> in a new tab so you start with an empty database. Paste this in and run it. It's exactly the same as Lesson 6: five farmers (Akosua owns no animals), nine animals (Zuri has no owner, so her <code>farmer_id</code> is NULL) and eleven vet visits.
+<pre><code>CREATE TABLE farmers (
+  id       INTEGER PRIMARY KEY,
+  name     TEXT,
+  village  TEXT,
+  phone    TEXT
+);
+
+CREATE TABLE animals (
+  id         INTEGER PRIMARY KEY,
+  name       TEXT,
+  species    TEXT,
+  farmer_id  INTEGER REFERENCES farmers(id)
+);
+
+CREATE TABLE vet_visits (
+  id          INTEGER PRIMARY KEY,
+  animal_id   INTEGER REFERENCES animals(id),
+  visit_date  TEXT,
+  reason      TEXT,
+  cost        REAL
+);
+
+INSERT INTO farmers (name, village, phone) VALUES
+  ('Ama', 'Dodowa', '024 555 0101'),
+  ('Kwesi', 'Ada', '024 555 0102'),
+  ('Efua', 'Prampram', '024 555 0103'),
+  ('Yaw', 'Ada', '024 555 0104'),
+  ('Akosua', 'Ada', '024 555 0105');
+
+INSERT INTO animals (name, species, farmer_id) VALUES
+  ('Asani', 'cow', 1),
+  ('Bisa', 'cow', 2),
+  ('Kofi', 'goat', 1),
+  ('Lumo', 'goat', 4),
+  ('Nana', 'sheep', 3),
+  ('Baako', 'goat', 2),
+  ('Sisi', 'cow', 1),
+  ('Kunto', 'sheep', 4),
+  ('Zuri', 'goat', NULL);
+
+INSERT INTO vet_visits (animal_id, visit_date, reason, cost) VALUES
+  (1, '2026-03-14', 'vaccination', 80),
+  (3, '2026-03-14', 'vaccination', 40),
+  (1, '2026-04-02', 'limping', 150),
+  (5, '2026-04-10', 'vaccination', 45),
+  (2, '2026-05-02', 'check-up', 60),
+  (7, '2026-05-02', 'vaccination', 80),
+  (5, '2026-05-20', 'cough', 120),
+  (1, '2026-06-11', 'check-up', 60),
+  (4, '2026-06-11', 'vaccination', 40),
+  (5, '2026-06-30', 'check-up', 55),
+  (9, '2026-07-02', 'check-up', 50);</code></pre>
+The phone numbers are made up. If it says a table already exists, open a fresh tab.</li>
+<li>Run last week's inner join, sorted by the animal's name:
+<pre><code>SELECT a.name AS animal, f.name AS farmer
+FROM animals AS a
+JOIN farmers AS f ON a.farmer_id = f.id
+ORDER BY a.name;</code></pre>
+<p>You should see 8 rows:</p><table><tr><th>animal</th><th>farmer</th></tr><tr><td>Asani</td><td>Ama</td></tr><tr><td>Baako</td><td>Kwesi</td></tr><tr><td>Bisa</td><td>Kwesi</td></tr><tr><td>Kofi</td><td>Ama</td></tr><tr><td>Kunto</td><td>Yaw</td></tr><tr><td>Lumo</td><td>Yaw</td></tr><tr><td>Nana</td><td>Efua</td></tr><tr><td>Sisi</td><td>Ama</td></tr></table>
+<p>Now add the one word <code>LEFT</code> and run it again:</p>
+<pre><code>SELECT a.name AS animal, f.name AS farmer
+FROM animals AS a
+LEFT JOIN farmers AS f ON a.farmer_id = f.id
+ORDER BY a.name;</code></pre>
+<p>You should see 9 rows:</p><table><tr><th>animal</th><th>farmer</th></tr><tr><td>Asani</td><td>Ama</td></tr><tr><td>Baako</td><td>Kwesi</td></tr><tr><td>Bisa</td><td>Kwesi</td></tr><tr><td>Kofi</td><td>Ama</td></tr><tr><td>Kunto</td><td>Yaw</td></tr><tr><td>Lumo</td><td>Yaw</td></tr><tr><td>Nana</td><td>Efua</td></tr><tr><td>Sisi</td><td>Ama</td></tr><tr><td>Zuri</td><td>NULL</td></tr></table>
+<p>Zuri is back, at the bottom, with NULL for her farmer. That's Part A's drawing.</p></li>
+<li>Count both results to be sure:
+<pre><code>SELECT COUNT(*) FROM animals AS a JOIN farmers AS f ON a.farmer_id = f.id;</code></pre>
+<p>You should see <strong>8</strong>.</p>
+<pre><code>SELECT COUNT(*) FROM animals AS a LEFT JOIN farmers AS f ON a.farmer_id = f.id;</code></pre>
+<p>You should see <strong>9</strong>, one row for every animal.</p></li>
+<li>Swap the tables so farmers are on the left. Now every farmer is kept:
+<pre><code>SELECT f.name AS farmer, f.village, a.name AS animal, a.species
+FROM farmers AS f
+LEFT JOIN animals AS a ON a.farmer_id = f.id
+ORDER BY f.name, a.name;</code></pre>
+<p>You should see 9 rows:</p><table><tr><th>farmer</th><th>village</th><th>animal</th><th>species</th></tr><tr><td>Akosua</td><td>Ada</td><td>NULL</td><td>NULL</td></tr><tr><td>Ama</td><td>Dodowa</td><td>Asani</td><td>cow</td></tr><tr><td>Ama</td><td>Dodowa</td><td>Kofi</td><td>goat</td></tr><tr><td>Ama</td><td>Dodowa</td><td>Sisi</td><td>cow</td></tr><tr><td>Efua</td><td>Prampram</td><td>Nana</td><td>sheep</td></tr><tr><td>Kwesi</td><td>Ada</td><td>Baako</td><td>goat</td></tr><tr><td>Kwesi</td><td>Ada</td><td>Bisa</td><td>cow</td></tr><tr><td>Yaw</td><td>Ada</td><td>Kunto</td><td>sheep</td></tr><tr><td>Yaw</td><td>Ada</td><td>Lumo</td><td>goat</td></tr></table>
+<p>Akosua is in, with NULL for both animal columns. Zuri has gone, because animals are now on the right. NULLs sort first, so Akosua's row is at the top (you met that in Lesson 3).</p></li>
+<li>Find the animal with no owner. LEFT JOIN animals to farmers, then keep the rows where the farmer's <code>id</code> is NULL:
+<pre><code>SELECT a.name, a.species
+FROM animals AS a
+LEFT JOIN farmers AS f ON a.farmer_id = f.id
+WHERE f.id IS NULL;</code></pre>
+<p>You should see 1 row:</p><table><tr><th>name</th><th>species</th></tr><tr><td>Zuri</td><td>goat</td></tr></table>
+<p>Now try the same filter with an ordinary inner join:</p>
+<pre><code>SELECT a.name, a.species
+FROM animals AS a
+JOIN farmers AS f ON a.farmer_id = f.id
+WHERE f.id IS NULL;</code></pre>
+<p>You should see <strong>no rows at all</strong>. An inner join had already thrown Zuri away, so there was nothing left with a NULL farmer to find.</p></li>
+<li>Mix the two kinds of join. Show every vet visit with its animal and farmer, keeping visits whose animal has no farmer:
+<pre><code>SELECT v.visit_date, a.name AS animal, f.name AS farmer, v.cost
+FROM vet_visits AS v
+JOIN animals AS a ON v.animal_id = a.id
+LEFT JOIN farmers AS f ON a.farmer_id = f.id
+ORDER BY v.visit_date, a.name;</code></pre>
+<p>You should see 11 rows:</p><table><tr><th>visit_date</th><th>animal</th><th>farmer</th><th>cost</th></tr><tr><td>2026-03-14</td><td>Asani</td><td>Ama</td><td>80</td></tr><tr><td>2026-03-14</td><td>Kofi</td><td>Ama</td><td>40</td></tr><tr><td>2026-04-02</td><td>Asani</td><td>Ama</td><td>150</td></tr><tr><td>2026-04-10</td><td>Nana</td><td>Efua</td><td>45</td></tr><tr><td>2026-05-02</td><td>Bisa</td><td>Kwesi</td><td>60</td></tr><tr><td>2026-05-02</td><td>Sisi</td><td>Ama</td><td>80</td></tr><tr><td>2026-05-20</td><td>Nana</td><td>Efua</td><td>120</td></tr><tr><td>2026-06-11</td><td>Asani</td><td>Ama</td><td>60</td></tr><tr><td>2026-06-11</td><td>Lumo</td><td>Yaw</td><td>40</td></tr><tr><td>2026-06-30</td><td>Nana</td><td>Efua</td><td>55</td></tr><tr><td>2026-07-02</td><td>Zuri</td><td>NULL</td><td>50</td></tr></table>
+<p>Last week this query lost Zuri's check-up and gave 10 rows. Making only the second join a LEFT JOIN keeps all 11 visits. The first join can stay inner, because every visit has an animal.</p></li>
+<li>Replace the NULLs with something readable using <code>COALESCE</code>:
+<pre><code>SELECT f.name AS farmer, COALESCE(a.name, 'none') AS animal
+FROM farmers AS f
+LEFT JOIN animals AS a ON a.farmer_id = f.id
+ORDER BY f.name, a.name;</code></pre>
+<p>You should see 9 rows:</p><table><tr><th>farmer</th><th>animal</th></tr><tr><td>Akosua</td><td>none</td></tr><tr><td>Ama</td><td>Asani</td></tr><tr><td>Ama</td><td>Kofi</td></tr><tr><td>Ama</td><td>Sisi</td></tr><tr><td>Efua</td><td>Nana</td></tr><tr><td>Kwesi</td><td>Baako</td></tr><tr><td>Kwesi</td><td>Bisa</td></tr><tr><td>Yaw</td><td>Kunto</td></tr><tr><td>Yaw</td><td>Lumo</td></tr></table></li>
+<li>See Part D for yourself. First, the cow test inside <code>ON</code>:
+<pre><code>SELECT f.name AS farmer, a.name AS cow
+FROM farmers AS f
+LEFT JOIN animals AS a ON a.farmer_id = f.id AND a.species = 'cow'
+ORDER BY f.name, a.name;</code></pre>
+<p>You should see 6 rows:</p><table><tr><th>farmer</th><th>cow</th></tr><tr><td>Akosua</td><td>NULL</td></tr><tr><td>Ama</td><td>Asani</td></tr><tr><td>Ama</td><td>Sisi</td></tr><tr><td>Efua</td><td>NULL</td></tr><tr><td>Kwesi</td><td>Bisa</td></tr><tr><td>Yaw</td><td>NULL</td></tr></table>
+<p>Now move the cow test into <code>WHERE</code>:</p>
+<pre><code>SELECT f.name AS farmer, a.name AS cow
+FROM farmers AS f
+LEFT JOIN animals AS a ON a.farmer_id = f.id
+WHERE a.species = 'cow'
+ORDER BY f.name, a.name;</code></pre>
+<p>You should see 3 rows:</p><table><tr><th>farmer</th><th>cow</th></tr><tr><td>Ama</td><td>Asani</td></tr><tr><td>Ama</td><td>Sisi</td></tr><tr><td>Kwesi</td><td>Bisa</td></tr></table>
+<p>Efua, Yaw and Akosua have gone. The WHERE test ran after the NULL rows were added, and threw them out.</p></li>
+<li>Watch the counting trap. How many animals does Akosua own?
+<pre><code>SELECT COUNT(*) FROM farmers AS f LEFT JOIN animals AS a ON a.farmer_id = f.id WHERE f.name = 'Akosua';</code></pre>
+<p>You should see <strong>1</strong>, which is wrong. <code>COUNT(*)</code> counted her NULL-filled row.</p>
+<pre><code>SELECT COUNT(a.id) FROM farmers AS f LEFT JOIN animals AS a ON a.farmer_id = f.id WHERE f.name = 'Akosua';</code></pre>
+<p>You should see <strong>0</strong>, which is right. <code>COUNT(a.id)</code> skips NULLs.</p></li>
+<li>Try the other join types. If Sqlime gives a syntax error here, its SQLite is older than 3.39.0 (see Part E); just read the results below and move on.
+<pre><code>SELECT f.name AS farmer, a.name AS animal
+FROM animals AS a
+RIGHT JOIN farmers AS f ON a.farmer_id = f.id
+ORDER BY f.name, a.name;</code></pre>
+<p>You should see 9 rows, the same rows as step 4's first two columns:</p><table><tr><th>farmer</th><th>animal</th></tr><tr><td>Akosua</td><td>NULL</td></tr><tr><td>Ama</td><td>Asani</td></tr><tr><td>Ama</td><td>Kofi</td></tr><tr><td>Ama</td><td>Sisi</td></tr><tr><td>Efua</td><td>Nana</td></tr><tr><td>Kwesi</td><td>Baako</td></tr><tr><td>Kwesi</td><td>Bisa</td></tr><tr><td>Yaw</td><td>Kunto</td></tr><tr><td>Yaw</td><td>Lumo</td></tr></table>
+<pre><code>SELECT a.name AS animal, f.name AS farmer
+FROM animals AS a
+FULL JOIN farmers AS f ON a.farmer_id = f.id
+ORDER BY a.name;</code></pre>
+<p>You should see 10 rows, with both Zuri and Akosua:</p><table><tr><th>animal</th><th>farmer</th></tr><tr><td>NULL</td><td>Akosua</td></tr><tr><td>Asani</td><td>Ama</td></tr><tr><td>Baako</td><td>Kwesi</td></tr><tr><td>Bisa</td><td>Kwesi</td></tr><tr><td>Kofi</td><td>Ama</td></tr><tr><td>Kunto</td><td>Yaw</td></tr><tr><td>Lumo</td><td>Yaw</td></tr><tr><td>Nana</td><td>Efua</td></tr><tr><td>Sisi</td><td>Ama</td></tr><tr><td>Zuri</td><td>NULL</td></tr></table>
+<pre><code>SELECT COUNT(*) FROM animals CROSS JOIN farmers;</code></pre>
+<p>You should see <strong>45</strong>: every animal with every farmer.</p></li>
+<li>Compare on paper. Write step 2's two results side by side. Circle the row that's only in the LEFT JOIN result, and write next to it why the inner join dropped it. Then write down who is missing from <em>both</em> results, and why. You'll use this in Session 3.</li>
+</ol>
+<div class="callout"><strong>If something goes wrong:</strong> a LEFT JOIN that gives the same rows as an inner join usually means a <code>WHERE</code> condition on the right-hand table is throwing the NULL rows away (Part D), or the tables are the wrong way round (Part B). A "find the missing ones" query that returns nothing usually means you wrote <code>= NULL</code> instead of <code>IS NULL</code>, or used <code>JOIN</code> instead of <code>LEFT JOIN</code>. "near RIGHT: syntax error" or "near FULL: syntax error" means the SQLite you're using is too old for those joins.</div>
+
+<h2 id="s3">Session 3: Submit for review</h2>
+<p>All of these use the three tables from Session 2 (<code>farmers</code>, <code>animals</code> and <code>vet_visits</code>). Work each query out in Sqlime, then paste just the query here, not the results. Your answers are saved on this device as you type.</p>
+
+<section class="submit-box" data-course="sql" data-lesson="7" data-title="SQL Lesson 7: Keeping unmatched rows with LEFT JOIN" data-lessons="../data/sql-lessons.json">
+  <h3>Submit your work</h3>
+  <p class="sb-intro">Four quick checks, six queries and two questions in your own words.</p>
+
+  <div class="sb-field">
+    <label for="sb-name">Your name</label>
+    <input id="sb-name" data-key="name" type="text" autocomplete="name">
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-c1">1a. In FROM animals AS a LEFT JOIN farmers AS f, which rows are always kept?</label>
+    <select id="sb-c1" data-key="c1"><option value="">Choose one</option><option>Only animals that have a farmer</option><option>Every animal, whether or not it has a farmer</option><option>Every farmer, whether or not they own an animal</option><option>Every animal and every farmer</option></select>
+  </div>
+  <div class="sb-field">
+    <label for="sb-c2">1b. In a LEFT JOIN, what goes in the right-hand table&#x27;s columns for a left row that has no match?</label>
+    <select id="sb-c2" data-key="c2"><option value="">Choose one</option><option>An empty piece of text</option><option>Zero</option><option>NULL</option><option>The values from the row above</option></select>
+  </div>
+  <div class="sb-field">
+    <label for="sb-c3">1c. FROM farmers AS f LEFT JOIN animals AS a ON a.farmer_id = f.id WHERE a.species = &#x27;cow&#x27; leaves Akosua out. Why?</label>
+    <select id="sb-c3" data-key="c3"><option value="">Choose one</option><option>LEFT JOIN never keeps farmers with no animals</option><option>WHERE runs after the NULL rows are added, and NULL = &#x27;cow&#x27; is not true</option><option>Akosua lives in Ada</option><option>SQLite needs RIGHT JOIN for this</option></select>
+  </div>
+  <div class="sb-field">
+    <label for="sb-c4">1d. Which join keeps the unmatched rows from both tables?</label>
+    <select id="sb-c4" data-key="c4"><option value="">Choose one</option><option>INNER JOIN</option><option>LEFT JOIN</option><option>CROSS JOIN</option><option>FULL OUTER JOIN</option></select>
+  </div>
+  <div class="sb-field">
+    <label for="sb-p1">2a. Show every farmer&#x27;s name next to the name of each animal they own, keeping farmers who own no animals, with the headings farmer and animal</label>
+    <textarea id="sb-p1" data-key="p1" class="code"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-p2">2b. Show the name of every farmer who owns no animals</label>
+    <textarea id="sb-p2" data-key="p2" class="code"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-p3">2c. Show the name and species of every animal that has never had a vet visit</label>
+    <textarea id="sb-p3" data-key="p3" class="code"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-p4">2d. Show every animal&#x27;s name and its farmer&#x27;s name, with the text no owner where an animal has no farmer, and the headings animal and owner</label>
+    <textarea id="sb-p4" data-key="p4" class="code"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-p5">2e. Show every farmer&#x27;s name and the name of any goat they own, keeping farmers who own no goats</label>
+    <textarea id="sb-p5" data-key="p5" class="code"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-p6">2f. Show how many vet visits the animal named Kunto has had, with the heading visits</label>
+    <textarea id="sb-p6" data-key="p6" class="code"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-w1">3a. Run animals JOIN farmers and then animals LEFT JOIN farmers on the Session 2 tables. Compare the two results: how many rows does each give, which row is different, and why?</label>
+    <textarea id="sb-w1" data-key="w1"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-w2">3b. In your own words, when would you choose a LEFT JOIN instead of an INNER JOIN? Give one example question about the farm that needs it.</label>
+    <textarea id="sb-w2" data-key="w2"></textarea>
+  </div>
+
+  <div class="sb-actions">
+    <button type="button" class="sb-btn" data-sb-submit>Submit for review</button>
+    <button type="button" class="sb-btn ghost" data-sb-copy>Copy my answers</button>
+    <span class="sb-status" data-sb-status></span>
+  </div>
+  <p class="sb-saved" data-sb-saved></p>
+  <p class="sb-note">How it's checked: multiple choice and queries are marked as soon as you submit. Queries are judged by what they return, so any query that gives the right result counts. Your own-words answers are reviewed separately, usually the next weekday morning. 70% is a pass. If something needs fixing, correct just that part and submit again. There's no limit on tries. <strong>Submitting this lesson opens the next one straight away</strong>, so you never have to wait for your score.</p>
+</section>
+
+<h2 id="words">Word list</h2>
+<table><tr><th>Word</th><th>What it means</th></tr>
+<tr><td>LEFT JOIN</td><td>A join that keeps every row of the table written before it, matched or not. Unmatched rows get NULL in the other table's columns.</td></tr>
+<tr><td>LEFT OUTER JOIN</td><td>Another way of writing LEFT JOIN. The word OUTER can be left out.</td></tr>
+<tr><td>Outer join</td><td>Any join that keeps rows with no match: LEFT, RIGHT and FULL.</td></tr>
+<tr><td>Left table, right table</td><td>The table written before the join words, and the one written after. In a LEFT JOIN the left table keeps all its rows.</td></tr>
+<tr><td>Unmatched row</td><td>A row for which no row on the other side passes the ON test, like Zuri or Akosua.</td></tr>
+<tr><td>RIGHT JOIN</td><td>The mirror of LEFT JOIN: keeps every row of the table written after it.</td></tr>
+<tr><td>FULL OUTER JOIN</td><td>Keeps unmatched rows from both tables. Also written FULL JOIN.</td></tr>
+<tr><td>CROSS JOIN</td><td>Pairs every row of one table with every row of the other, with no matching.</td></tr>
+<tr><td>COALESCE</td><td>A function that returns the first of its values that isn't NULL, like COALESCE(a.name, 'none').</td></tr>
+<tr><td>IFNULL</td><td>COALESCE with exactly two values.</td></tr></table>
+
+<h3>Sources</h3>
+<ul>
+<li>SQLite documentation: <a href="https://www.sqlite.org/lang_select.html">The SELECT statement</a> (LEFT JOIN adding an extra row with NULLs for each unmatched left-hand row, RIGHT and FULL joins, the join words that can be combined including OUTER, ON and WHERE being the same for inner joins but "very important" to tell apart for outer joins because NULL rows are added after ON and before WHERE, CROSS JOIN, and the advice to prefer LEFT JOIN).</li>
+<li>SQLite release notes: <a href="https://www.sqlite.org/releaselog/3_39_0.html">SQLite Release 3.39.0 On 2022-06-25</a> (added RIGHT and FULL OUTER JOIN).</li>
+<li>SQLite documentation: <a href="https://www.sqlite.org/lang_aggfunc.html">Built-in aggregate functions</a> (count(X) counts values that are not NULL, count(*) counts all rows).</li>
+<li>SQLite documentation: <a href="https://www.sqlite.org/lang_corefunc.html">Built-in scalar SQL functions</a> (coalesce and ifnull).</li>
+<li>Sqlime, the in-browser SQLite playground: <a href="https://sqlime.org">sqlime.org</a>. Which SQLite version it runs could not be checked for this page.</li>
+<li>Every result shown in Session 2 came from running that statement in SQLite 3.55.</li>
+</ul>
+<p><a href="../sql-lessons.html">&larr; All SQL lessons</a></p>
+
+<footer>SQL, part of the Databases subject on CODECRAFT. Finish the three sessions and submit above to open Lesson 8.</footer>
+</main>
+<script src="../assets/lesson.js" defer></script>
+<script src="../assets/supabase-config.js" defer></script>
+<script src="../assets/auth-guard.js" defer></script>
+<script src="../assets/results.js" defer></script>
+<script src="../assets/submit.js" defer></script>
+</body>
+</html>
