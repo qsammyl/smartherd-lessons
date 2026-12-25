@@ -1,7 +1,7 @@
 {
-  "updated": "24 December 2026",
+  "updated": "25 December 2026",
   "current": {
-    "title": "Lesson 7: Keeping unmatched rows with LEFT JOIN",
+    "title": "Lesson 8: Grouping with GROUP BY and HAVING",
     "status": "Open",
     "next": "Work through the lessons in order. Submitting one opens the next."
   },
@@ -81,6 +81,17 @@
       "summary": "How LEFT JOIN keeps every row of one table even without a match, which side is left, finding rows with no match using IS NULL, why ON and WHERE give different answers in an outer join, and a first look at RIGHT, FULL and CROSS joins.",
       "published": "24 December 2026",
       "file": "lessons/sql-lesson-07.html",
+      "status": "Open"
+    },
+    {
+      "id": "SQL08",
+      "lesson": 8,
+      "session": "1-3",
+      "label": "Week 8, Sessions 1 to 3",
+      "title": "Lesson 8: Grouping with GROUP BY and HAVING",
+      "summary": "One answer per group with GROUP BY, what you can safely show for a group, the order SQL works through a query, filtering groups with HAVING instead of WHERE, and grouping joined tables without double counting.",
+      "published": "25 December 2026",
+      "file": "lessons/sql-lesson-08.html",
       "status": "Open"
     }
   ],

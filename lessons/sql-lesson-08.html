@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Lesson 8: Grouping with GROUP BY and HAVING</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<script>document.documentElement.classList.add('auth-pending');setTimeout(function(){document.documentElement.classList.remove('auth-pending');},6000);</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="inner">
+<a class="brand" href="../index.html">CODECRAFT</a>
+<nav><a href="../sql-lessons.html">All SQL lessons</a><a href="../index.html">Hub</a><a href="../login.html" data-signout>Sign out</a></nav>
+</div></header>
+<main class="wrap">
+
+<p class="meta">SQL Lesson 8 &middot; Week 8 &middot; Sessions 1 to 3 &middot; Published 25 December 2026</p>
+<h1>One answer per group: GROUP BY and HAVING</h1>
+<p class="lead">In Lesson 4, <code>COUNT</code> and <code>SUM</code> squeezed a whole table into one number. That's handy, but most real questions want one number <em>for each</em> something: animals per species, money spent per farmer, visits per village. This week you'll learn <code>GROUP BY</code>, which does exactly that, and <code>HAVING</code>, which keeps only the groups you care about. By the end you can build a per-farmer summary across three tables and filter it down to just the big groups.</p>
+
+<p><strong>Time:</strong> about 3 to 4 hours over 3 sessions, or less if you've grouped data before. <strong>Cost:</strong> nothing. You only need a web browser, plus a pen and paper for one step.</p>
+<p><strong>How to use this page:</strong> look at each drawing first, then read the words under it. If you already use GROUP BY, read Part C (the order SQL works in) and Part E (the double-counting trap), then skip to Session 2 and test yourself.</p>
+
+<div class="toc"><strong>On this page</strong><ol>
+<li><a href="#a">Session 1, Part A: From one total to one total per group</a></li>
+<li><a href="#b">Part B: What you can show for a group</a></li>
+<li><a href="#c">Part C: The order SQL works through a query</a></li>
+<li><a href="#d">Part D: Filtering groups with HAVING</a></li>
+<li><a href="#e">Part E: Grouping a join, and the double-counting trap</a></li>
+<li><a href="#s2">Session 2: Run it yourself</a></li>
+<li><a href="#s3">Session 3: Submit for review</a></li>
+<li><a href="#words">Word list</a></li></ol></div>
+
+<p>This lesson uses exactly the same made-up farmers, animals and vet visits as Lessons 6 and 7. None of it is real.</p>
+
+<h2 id="a">Session 1, Part A: From one total to one total per group</h2>
+<figure><svg viewBox="0 0 760 420" role="img" aria-label="Nine animals are sorted into three species groups, and each group becomes one result row: cow 3, goat 4, sheep 2" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">GROUP BY sorts rows into piles, then each pile becomes one row</text>
+<text x="24" y="62" font-size="12.5" font-weight="600" style="fill:var(--quiet)">1. the animals table</text>
+<rect x="24" y="72" width="190" height="26" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="32" y="89" font-size="12" font-weight="700" style="fill:var(--ink)">name</text>
+<text x="120" y="89" font-size="12" font-weight="700" style="fill:var(--ink)">species</text>
+<rect x="24" y="98" width="190" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="32" y="115" font-size="12" style="fill:var(--ink)">Asani</text><text x="120" y="115" font-size="12" font-weight="600" style="fill:var(--accent)">cow</text>
+<rect x="24" y="124" width="190" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="32" y="141" font-size="12" style="fill:var(--ink)">Bisa</text><text x="120" y="141" font-size="12" font-weight="600" style="fill:var(--accent)">cow</text>
+<rect x="24" y="150" width="190" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="32" y="167" font-size="12" style="fill:var(--ink)">Kofi</text><text x="120" y="167" font-size="12" font-weight="600" style="fill:var(--good)">goat</text>
+<rect x="24" y="176" width="190" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="32" y="193" font-size="12" style="fill:var(--ink)">Lumo</text><text x="120" y="193" font-size="12" font-weight="600" style="fill:var(--good)">goat</text>
+<rect x="24" y="202" width="190" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="32" y="219" font-size="12" style="fill:var(--ink)">Nana</text><text x="120" y="219" font-size="12" font-weight="600" style="fill:var(--warn)">sheep</text>
+<rect x="24" y="228" width="190" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="32" y="245" font-size="12" style="fill:var(--ink)">Baako</text><text x="120" y="245" font-size="12" font-weight="600" style="fill:var(--good)">goat</text>
+<rect x="24" y="254" width="190" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="32" y="271" font-size="12" style="fill:var(--ink)">Sisi</text><text x="120" y="271" font-size="12" font-weight="600" style="fill:var(--accent)">cow</text>
+<rect x="24" y="280" width="190" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="32" y="297" font-size="12" style="fill:var(--ink)">Kunto</text><text x="120" y="297" font-size="12" font-weight="600" style="fill:var(--warn)">sheep</text>
+<rect x="24" y="306" width="190" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="32" y="323" font-size="12" style="fill:var(--ink)">Zuri</text><text x="120" y="323" font-size="12" font-weight="600" style="fill:var(--good)">goat</text>
+<path d="M226 200H262" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M260 194L270 200L260 206z" style="fill:var(--accent)"/>
+<text x="248" y="186" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">GROUP BY</text>
+<text x="280" y="62" font-size="12.5" font-weight="600" style="fill:var(--quiet)">2. one pile per species</text>
+<rect x="280" y="74" width="200" height="74" rx="8" style="fill:var(--accent);stroke:var(--accent)" fill-opacity="0.08" stroke-width="1.25"/>
+<text x="292" y="96" font-size="12.5" font-weight="700" style="fill:var(--accent)">cow</text>
+<text x="292" y="120" font-size="12" style="fill:var(--ink)">Asani, Bisa, Sisi</text>
+<text x="292" y="139" font-size="11.5" style="fill:var(--quiet)">3 rows</text>
+<rect x="280" y="164" width="200" height="74" rx="8" style="fill:var(--good);stroke:var(--good)" fill-opacity="0.08" stroke-width="1.25"/>
+<text x="292" y="186" font-size="12.5" font-weight="700" style="fill:var(--good)">goat</text>
+<text x="292" y="210" font-size="12" style="fill:var(--ink)">Kofi, Lumo, Baako, Zuri</text>
+<text x="292" y="229" font-size="11.5" style="fill:var(--quiet)">4 rows</text>
+<rect x="280" y="254" width="200" height="74" rx="8" style="fill:var(--warn);stroke:var(--warn)" fill-opacity="0.08" stroke-width="1.25"/>
+<text x="292" y="276" font-size="12.5" font-weight="700" style="fill:var(--warn)">sheep</text>
+<text x="292" y="300" font-size="12" style="fill:var(--ink)">Nana, Kunto</text>
+<text x="292" y="319" font-size="11.5" style="fill:var(--quiet)">2 rows</text>
+<path d="M492 200H528" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M526 194L536 200L526 206z" style="fill:var(--accent)"/>
+<text x="514" y="186" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">COUNT(*)</text>
+<text x="546" y="62" font-size="12.5" font-weight="600" style="fill:var(--quiet)">3. one row per pile</text>
+<rect x="546" y="160" width="190" height="26" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="554" y="177" font-size="12" font-weight="700" style="fill:var(--ink)">species</text>
+<text x="652" y="177" font-size="12" font-weight="700" style="fill:var(--ink)">animals</text>
+<rect x="546" y="186" width="190" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="554" y="203" font-size="12" style="fill:var(--ink)">cow</text><text x="652" y="203" font-size="12" style="fill:var(--ink)">3</text>
+<rect x="546" y="212" width="190" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="554" y="229" font-size="12" style="fill:var(--ink)">goat</text><text x="652" y="229" font-size="12" style="fill:var(--ink)">4</text>
+<rect x="546" y="238" width="190" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="554" y="255" font-size="12" style="fill:var(--ink)">sheep</text><text x="652" y="255" font-size="12" style="fill:var(--ink)">2</text>
+<text x="24" y="368" font-size="13" font-weight="700" style="fill:var(--ink)">9 rows in, 3 rows out.</text>
+<text x="24" y="392" font-size="12.5" style="fill:var(--quiet)">Without GROUP BY, COUNT(*) would treat the whole table as one pile and give a single 9.</text>
+</svg><figcaption>The query is SELECT species, COUNT(*) AS animals FROM animals GROUP BY species. The aggregate runs once for each pile, not once for the whole table.</figcaption></figure>
+<p>An <strong>aggregate</strong> is a function like <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code> or <code>MAX</code> that turns many rows into one value. You met them in Lesson 4. On their own, they treat the whole table as one big pile, so you get one row back.</p>
+<p><strong>GROUP BY</strong> changes the piles. You name a column, and SQLite puts every row with the same value in that column into the same <strong>group</strong>. Then the aggregate is worked out once per group, and each group gives one row of results:</p>
+<pre><code>SELECT species, COUNT(*) AS animals
+FROM   animals
+GROUP BY species;</code></pre>
+<p>SQLite's documentation puts it this way: rows where the GROUP BY values "are the same get assigned to the same group". There are three species in the table, so there are three groups and three rows in the answer. If a fourth species turned up tomorrow, you'd get four rows without changing the query. That's the point: you describe the grouping, and SQLite works out what the groups are.</p>
+<p>The <code>GROUP BY</code> line goes after <code>WHERE</code> (if there is one) and before <code>ORDER BY</code>. The groups don't come out in any promised order, so add <code>ORDER BY</code> when the order matters, just as you learned in Lesson 3.</p>
+<div class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/MXK83I9bTrU" title="SQL GROUP BY Explained for Beginners: Aggregate Functions &amp; Data Analysis" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p><strong>SQL GROUP BY Explained for Beginners: Aggregate Functions &amp; Data Analysis.</strong> GROUP BY with COUNT, SUM and AVG from the start. It may use a different database system from SQLite, so small details can differ. <a href="https://www.youtube.com/watch?v=MXK83I9bTrU">Open on YouTube</a></p></div>
+
+<h2 id="b">Part B: What you can show for a group</h2>
+<figure><svg viewBox="0 0 760 400" role="img" aria-label="Left: in the goat group, species and COUNT are safe but name is not. Right: grouping by farmer_id puts Zuri's NULL in a group of its own" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">Show what the whole group shares, or a summary of it</text>
+<text x="24" y="62" font-size="12.5" font-weight="600" style="fill:var(--quiet)">Inside the goat group</text>
+<rect x="24" y="72" width="170" height="26" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="32" y="89" font-size="12" font-weight="700" style="fill:var(--ink)">name</text>
+<text x="110" y="89" font-size="12" font-weight="700" style="fill:var(--ink)">species</text>
+<rect x="24" y="98" width="170" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="32" y="115" font-size="12" style="fill:var(--ink)">Kofi</text><text x="110" y="115" font-size="12" style="fill:var(--ink)">goat</text>
+<rect x="24" y="124" width="170" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="32" y="141" font-size="12" style="fill:var(--ink)">Lumo</text><text x="110" y="141" font-size="12" style="fill:var(--ink)">goat</text>
+<rect x="24" y="150" width="170" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="32" y="167" font-size="12" style="fill:var(--ink)">Baako</text><text x="110" y="167" font-size="12" style="fill:var(--ink)">goat</text>
+<rect x="24" y="176" width="170" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="32" y="193" font-size="12" style="fill:var(--ink)">Zuri</text><text x="110" y="193" font-size="12" style="fill:var(--ink)">goat</text>
+<text x="214" y="96" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--good)">species</text>
+<text x="214" y="114" font-size="11.5" style="fill:var(--quiet)">every row says goat: safe</text>
+<text x="214" y="146" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--good)">COUNT(*)</text>
+<text x="214" y="164" font-size="11.5" style="fill:var(--quiet)">one number for the group: safe</text>
+<text x="214" y="196" font-size="12" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--red)">name</text>
+<text x="214" y="214" font-size="11.5" style="fill:var(--quiet)">4 different names: which one?</text>
+<rect x="24" y="236" width="350" height="68" rx="8" style="fill:var(--red);stroke:var(--red)" fill-opacity="0.06" stroke-width="1"/>
+<text x="36" y="258" font-size="12" font-weight="600" style="fill:var(--red)">A "bare column" like name gets a value from</text>
+<text x="36" y="276" font-size="12" font-weight="600" style="fill:var(--red)">one row of the group, and you can't tell which.</text>
+<text x="36" y="294" font-size="11.5" style="fill:var(--quiet)">Most other databases refuse it with an error.</text>
+<line x1="392" y1="52" x2="392" y2="330" style="stroke:var(--edge)" stroke-dasharray="4 4"/>
+<text x="410" y="62" font-size="12.5" font-weight="600" style="fill:var(--quiet)">GROUP BY farmer_id</text>
+<rect x="410" y="72" width="150" height="26" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="418" y="89" font-size="12" font-weight="700" style="fill:var(--ink)">farmer_id</text>
+<text x="506" y="89" font-size="12" font-weight="700" style="fill:var(--ink)">animals</text>
+<rect x="410" y="98" width="150" height="26" style="fill:var(--card);stroke:var(--grid)"/>
+<rect x="410" y="98" width="150" height="26" style="fill:var(--warn);stroke:var(--grid)" fill-opacity="0.16"/>
+<text x="418" y="115" font-size="12" font-weight="700" style="fill:var(--warn)">NULL</text><text x="506" y="115" font-size="12" style="fill:var(--ink)">1</text>
+<rect x="410" y="124" width="150" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="418" y="141" font-size="12" style="fill:var(--ink)">1</text><text x="506" y="141" font-size="12" style="fill:var(--ink)">3</text>
+<rect x="410" y="150" width="150" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="418" y="167" font-size="12" style="fill:var(--ink)">2</text><text x="506" y="167" font-size="12" style="fill:var(--ink)">2</text>
+<rect x="410" y="176" width="150" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="418" y="193" font-size="12" style="fill:var(--ink)">3</text><text x="506" y="193" font-size="12" style="fill:var(--ink)">1</text>
+<rect x="410" y="202" width="150" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="418" y="219" font-size="12" style="fill:var(--ink)">4</text><text x="506" y="219" font-size="12" style="fill:var(--ink)">2</text>
+<path d="M576 111H600" fill="none" style="stroke:var(--warn)" stroke-width="2"/>
+<text x="606" y="108" font-size="12" font-weight="600" style="fill:var(--warn)">Zuri, the goat</text>
+<text x="606" y="124" font-size="12" font-weight="600" style="fill:var(--warn)">with no farmer</text>
+<text x="410" y="258" font-size="12" style="fill:var(--ink)">For grouping, NULLs count as equal,</text>
+<text x="410" y="276" font-size="12" style="fill:var(--ink)">so every NULL lands in one group.</text>
+<text x="24" y="360" font-size="13" font-weight="700" style="fill:var(--ink)">Safe in SELECT: the columns you grouped by, and aggregates.</text>
+<text x="24" y="384" font-size="12.5" style="fill:var(--quiet)">Anything else needs to be inside an aggregate, or added to GROUP BY.</text>
+</svg><figcaption>Left: each group becomes one row, so each column must have one clear value for the group. Right: the missing farmer_id isn't dropped; it forms a group of its own.</figcaption></figure>
+<p>Each group becomes a single row, so every column you put in <code>SELECT</code> needs one clear value for the whole group. Two kinds of thing are always safe:</p>
+<ul>
+<li><strong>The column you grouped by.</strong> Every row in the goat group has <code>species = 'goat'</code>, so there's no doubt what to show.</li>
+<li><strong>An aggregate.</strong> <code>COUNT(*)</code>, <code>SUM(cost)</code> and friends boil the group down to one value by design.</li>
+</ul>
+<p>What about <code>name</code>? The goat group has four different names. SQLite's documentation calls a column like this a <strong>bare column</strong>: it isn't grouped and isn't inside an aggregate. SQLite runs the query anyway and shows the name from one of the rows in the group, but "you usually do not know which input row is used". The documentation adds that "most other SQL database engines disallow bare columns", so a query that runs here may fail somewhere else. Treat a bare column as a mistake. If you want the names, add <code>name</code> to the <code>GROUP BY</code> too, or ask a different question.</p>
+<p><strong>Grouping by more than one column.</strong> You can list several columns, separated by commas. <code>GROUP BY village, species</code> makes one group for every village and species pair that actually exists, like "Ada goats" and "Dodowa cows". You'll try this in Session 2, step 6.</p>
+<p><strong>NULL gets its own group.</strong> Back in Lesson 2 you learned that NULL never equals anything, not even another NULL. Grouping is the one place that bends: SQLite's documentation says "for the purposes of grouping rows, NULL values are considered equal". So <code>GROUP BY farmer_id</code> puts Zuri (and any other ownerless animal) together in one NULL group, instead of throwing her away.</p>
+
+<h2 id="c">Part C: The order SQL works through a query</h2>
+<figure><svg viewBox="0 0 760 344" role="img" aria-label="Clauses are written SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT but worked through FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">You write SELECT first, but SQL works it out almost last</text>
+<text x="24" y="62" font-size="12.5" font-weight="600" style="fill:var(--quiet)">The order you write the clauses</text>
+<rect x="22" y="72" width="92" height="40" rx="6" style="fill:var(--warn);stroke:var(--warn)" fill-opacity="0.12" stroke-width="1.25"/><text x="68" y="97" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">SELECT</text>
+<rect x="126" y="72" width="92" height="40" rx="6" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/><text x="172" y="97" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">FROM</text>
+<rect x="230" y="72" width="92" height="40" rx="6" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/><text x="276" y="97" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">WHERE</text>
+<rect x="334" y="72" width="92" height="40" rx="6" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/><text x="380" y="97" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">GROUP BY</text>
+<rect x="438" y="72" width="92" height="40" rx="6" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/><text x="484" y="97" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">HAVING</text>
+<rect x="542" y="72" width="92" height="40" rx="6" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/><text x="588" y="97" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">ORDER BY</text>
+<rect x="646" y="72" width="92" height="40" rx="6" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/><text x="692" y="97" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">LIMIT</text>
+<text x="24" y="160" font-size="12.5" font-weight="600" style="fill:var(--quiet)">The order SQL works through them</text>
+<rect x="22" y="170" width="92" height="40" rx="6" style="fill:var(--card);stroke:var(--accent)" stroke-width="1.5"/><text x="68" y="195" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">1 FROM</text>
+<rect x="126" y="170" width="92" height="40" rx="6" style="fill:var(--card);stroke:var(--accent)" stroke-width="1.5"/><text x="172" y="195" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">2 WHERE</text>
+<rect x="230" y="170" width="92" height="40" rx="6" style="fill:var(--card);stroke:var(--accent)" stroke-width="1.5"/><text x="276" y="195" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">3 GROUP BY</text>
+<rect x="334" y="170" width="92" height="40" rx="6" style="fill:var(--card);stroke:var(--accent)" stroke-width="1.5"/><text x="380" y="195" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">4 HAVING</text>
+<rect x="438" y="170" width="92" height="40" rx="6" style="fill:var(--warn);stroke:var(--warn)" fill-opacity="0.12" stroke-width="1.5"/><text x="484" y="195" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">5 SELECT</text>
+<rect x="542" y="170" width="92" height="40" rx="6" style="fill:var(--card);stroke:var(--accent)" stroke-width="1.5"/><text x="588" y="195" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">6 ORDER BY</text>
+<rect x="646" y="170" width="92" height="40" rx="6" style="fill:var(--card);stroke:var(--accent)" stroke-width="1.5"/><text x="692" y="195" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--ink)">7 LIMIT</text>
+<path d="M114 190H126M218 190H230M322 190H334M426 190H438M530 190H542M634 190H646" fill="none" style="stroke:var(--accent)" stroke-width="2"/>
+<text x="68" y="232" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">pick and</text><text x="68" y="248" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">join tables</text>
+<text x="172" y="232" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">keep some</text><text x="172" y="248" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">single rows</text>
+<text x="276" y="232" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">sort rows</text><text x="276" y="248" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">into groups</text>
+<text x="380" y="232" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">keep some</text><text x="380" y="248" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">whole groups</text>
+<text x="484" y="232" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">work out the</text><text x="484" y="248" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">columns shown</text>
+<text x="588" y="232" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">sort the</text><text x="588" y="248" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">result</text>
+<text x="692" y="232" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">keep the</text><text x="692" y="248" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">first few</text>
+<rect x="22" y="272" width="716" height="56" rx="8" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="36" y="295" font-size="12.5" font-weight="600" style="fill:var(--ink)">So WHERE can't test COUNT(*): when WHERE runs, there are no groups yet to count.</text>
+<text x="36" y="315" font-size="12" style="fill:var(--quiet)">This is a way of thinking about it. Inside, SQLite may take shortcuts, but the answer is always as if it went in this order.</text>
+</svg><figcaption>Top: the order the words appear in your query. Bottom: the order to think through when you work out what a query will return.</figcaption></figure>
+<p>You always <em>write</em> a query in the same order: <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>ORDER BY</code>, <code>LIMIT</code>. But to understand what it does, read it in a different order, the one in the bottom row:</p>
+<ol>
+<li><strong>FROM</strong> (and any joins) gathers the rows to work with.</li>
+<li><strong>WHERE</strong> looks at those rows one at a time and throws away the ones that fail its test.</li>
+<li><strong>GROUP BY</strong> sorts what's left into groups.</li>
+<li><strong>HAVING</strong> looks at each group and throws away the groups that fail its test.</li>
+<li><strong>SELECT</strong> works out the columns you asked for, including the aggregates, once per group.</li>
+<li><strong>ORDER BY</strong> sorts the finished rows.</li>
+<li><strong>LIMIT</strong> keeps only the first few.</li>
+</ol>
+<p>SQLite's documentation describes the first steps the same way: rows from <code>FROM</code> are filtered by <code>WHERE</code>, and only then are they grouped. It also says its description is "purely illustrative": SQLite is allowed to take clever shortcuts inside, as long as the answer comes out the same. So this order is a thinking tool, not a promise about what the computer literally does first.</p>
+<p>The order explains several things that otherwise look like random rules:</p>
+<ul>
+<li><strong>WHERE can't use an aggregate.</strong> <code>WHERE COUNT(*) &gt;= 2</code> fails with "misuse of aggregate: COUNT()", because at step 2 the groups don't exist yet. Lesson 4 promised you the fix. It's Part D.</li>
+<li><strong>ORDER BY can sort by a total.</strong> By step 6 every group's total has been worked out, so <code>ORDER BY total DESC</code> works fine.</li>
+<li><strong>LIMIT comes last.</strong> "The top farmer" means: group, total, sort, then keep 1. Lesson 3's LIMIT now works on groups as well as rows.</li>
+</ul>
+<div class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/Fij4MbNdnBs" title="SQL Order of Execution Explained" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p><strong>SQL Order of Execution Explained.</strong> A very short clip that walks through the same order: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT. <a href="https://www.youtube.com/watch?v=Fij4MbNdnBs">Open on YouTube</a></p></div>
+
+<h2 id="d">Part D: Filtering groups with HAVING</h2>
+<figure><svg viewBox="0 0 760 392" role="img" aria-label="11 vet visits, WHERE removes vaccinations leaving 6, GROUP BY animal makes 4 groups, HAVING COUNT at least 2 keeps Asani and Nana" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">WHERE throws out rows before grouping; HAVING throws out groups after</text>
+<rect x="22" y="56" width="160" height="232" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="102" y="80" font-size="12.5" font-weight="700" text-anchor="middle" style="fill:var(--ink)">vet_visits</text>
+<text x="102" y="116" font-size="28" font-weight="700" text-anchor="middle" style="fill:var(--ink)">11</text>
+<text x="102" y="136" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">rows</text>
+<text x="38" y="172" font-size="11.5" style="fill:var(--quiet)">5 vaccinations</text>
+<text x="38" y="192" font-size="11.5" style="fill:var(--quiet)">4 check-ups</text>
+<text x="38" y="212" font-size="11.5" style="fill:var(--quiet)">1 limping</text>
+<text x="38" y="232" font-size="11.5" style="fill:var(--quiet)">1 cough</text>
+<path d="M186 170H214" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M212 164L222 170L212 176z" style="fill:var(--accent)"/>
+<rect x="226" y="56" width="160" height="232" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="306" y="80" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">WHERE reason</text>
+<text x="306" y="96" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">&lt;&gt; 'vaccination'</text>
+<text x="306" y="128" font-size="28" font-weight="700" text-anchor="middle" style="fill:var(--ink)">6</text>
+<text x="306" y="148" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">rows left</text>
+<text x="242" y="180" font-size="11.5" style="fill:var(--quiet)">tests one row</text>
+<text x="242" y="198" font-size="11.5" style="fill:var(--quiet)">at a time;</text>
+<text x="242" y="216" font-size="11.5" style="fill:var(--quiet)">no groups yet</text>
+<path d="M390 170H418" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M416 164L426 170L416 176z" style="fill:var(--accent)"/>
+<rect x="430" y="56" width="150" height="232" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="505" y="80" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">GROUP BY animal</text>
+<rect x="442" y="98" width="126" height="34" rx="6" style="fill:var(--good);stroke:var(--edge)" fill-opacity="0.14"/><text x="452" y="120" font-size="12" style="fill:var(--ink)">Asani</text><text x="556" y="120" font-size="12" font-weight="700" text-anchor="end" style="fill:var(--ink)">2</text>
+<rect x="442" y="140" width="126" height="34" rx="6" style="fill:var(--card);stroke:var(--edge)" stroke-dasharray="5 4"/><text x="452" y="162" font-size="12" style="fill:var(--quiet)">Bisa</text><text x="556" y="162" font-size="12" font-weight="700" text-anchor="end" style="fill:var(--quiet)">1</text>
+<rect x="442" y="182" width="126" height="34" rx="6" style="fill:var(--good);stroke:var(--edge)" fill-opacity="0.14"/><text x="452" y="204" font-size="12" style="fill:var(--ink)">Nana</text><text x="556" y="204" font-size="12" font-weight="700" text-anchor="end" style="fill:var(--ink)">2</text>
+<rect x="442" y="224" width="126" height="34" rx="6" style="fill:var(--card);stroke:var(--edge)" stroke-dasharray="5 4"/><text x="452" y="246" font-size="12" style="fill:var(--quiet)">Zuri</text><text x="556" y="246" font-size="12" font-weight="700" text-anchor="end" style="fill:var(--quiet)">1</text>
+<path d="M584 170H612" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/><path d="M610 164L620 170L610 176z" style="fill:var(--accent)"/>
+<rect x="624" y="56" width="114" height="232" rx="8" style="fill:var(--card);stroke:var(--edge)" stroke-width="1.25"/>
+<text x="681" y="80" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">HAVING</text>
+<text x="681" y="96" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--accent)">COUNT(*) &gt;= 2</text>
+<rect x="636" y="118" width="90" height="30" rx="6" style="fill:var(--good);stroke:var(--edge)" fill-opacity="0.14"/><text x="646" y="138" font-size="12" style="fill:var(--ink)">Asani</text><text x="716" y="138" font-size="12" font-weight="700" text-anchor="end" style="fill:var(--ink)">2</text>
+<rect x="636" y="156" width="90" height="30" rx="6" style="fill:var(--good);stroke:var(--edge)" fill-opacity="0.14"/><text x="646" y="176" font-size="12" style="fill:var(--ink)">Nana</text><text x="716" y="176" font-size="12" font-weight="700" text-anchor="end" style="fill:var(--ink)">2</text>
+<text x="681" y="218" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">tests each</text>
+<text x="681" y="236" font-size="11.5" text-anchor="middle" style="fill:var(--quiet)">whole group</text>
+<text x="24" y="324" font-size="12.5" font-weight="600" style="fill:var(--ink)">Question: which animals have been to the vet at least twice for something other than a vaccination?</text>
+<text x="24" y="348" font-size="12" style="fill:var(--quiet)">Dashed groups (Bisa, Zuri) only had 1 such visit, so HAVING drops them.</text>
+<text x="24" y="372" font-size="12" style="fill:var(--quiet)">Both filters in one query, each doing the job only it can do.</text>
+</svg><figcaption>WHERE works on rows on the way in. HAVING works on groups on the way out. You can use either, both or neither.</figcaption></figure>
+<p><strong>HAVING</strong> is <code>WHERE</code> for groups. It goes straight after <code>GROUP BY</code>, and its test is checked once for each group. SQLite's documentation says that if the HAVING test is false, "the group is discarded". Because groups already exist at that point, the test can use an aggregate:</p>
+<pre><code>SELECT reason, COUNT(*) AS visits
+FROM   vet_visits
+GROUP BY reason
+HAVING COUNT(*) &gt;= 2;     -- keep only reasons with 2 or more visits</code></pre>
+<p>Here's how to choose between the two filters. Ask: "is my test about <strong>one row</strong>, or about <strong>a whole group</strong>?"</p>
+<ul>
+<li>"Only vaccination visits", "only animals in Ada", "only costs over 50" are about single rows. Use <code>WHERE</code>.</li>
+<li>"Only species with 3 or more animals", "only farmers who've spent over 100" are about a group's count or total. Use <code>HAVING</code>.</li>
+</ul>
+<p>You can use both in one query, like the drawing. The <code>WHERE</code> runs first and decides which rows go into the groups at all, and the <code>HAVING</code> runs after and decides which groups make it to the answer:</p>
+<pre><code>SELECT a.name AS animal, COUNT(*) AS visits
+FROM   vet_visits AS v
+JOIN   animals AS a ON v.animal_id = a.id
+WHERE  v.reason &lt;&gt; 'vaccination'    -- rows: drop vaccinations
+GROUP BY a.id
+HAVING COUNT(*) &gt;= 2;               -- groups: keep animals with 2+</code></pre>
+<p>The documentation also says the HAVING test "may refer to values, even aggregate functions, that are not in the result". So you can keep only farmers who spent over 100 without showing the spending at all.</p>
+<div class="callout"><strong>A habit worth having.</strong> SQLite also lets you write <code>HAVING visits &gt;= 2</code>, using the nickname you gave the count with <code>AS</code>. Many other database systems don't allow that, because by the order in Part C, the nickname isn't made until the SELECT step. Writing the aggregate out again, <code>HAVING COUNT(*) &gt;= 2</code>, works everywhere.</div>
+<div class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/5QdnwL6I4y0" title="SQL HAVING Clause: Filter Grouped Data Like a Pro! (Beginner-Friendly)" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p><strong>SQL HAVING Clause: Filter Grouped Data Like a Pro! (Beginner-Friendly).</strong> HAVING on grouped data and how it differs from WHERE. It may use a different database system from SQLite, so small details can differ. <a href="https://www.youtube.com/watch?v=5QdnwL6I4y0">Open on YouTube</a></p></div>
+
+<h2 id="e">Part E: Grouping a join, and the double-counting trap</h2>
+<figure><svg viewBox="0 0 760 368" role="img" aria-label="Ama's three animals become five joined rows because Asani had three visits; COUNT of animal id says 5, COUNT DISTINCT says 3, SUM of cost says 410" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<text x="24" y="28" font-size="15" font-weight="600" style="fill:var(--ink)">After a join, one animal can appear on many rows, so count it with DISTINCT</text>
+<text x="24" y="62" font-size="12.5" font-weight="600" style="fill:var(--quiet)">Ama's group, after farmers → animals → vet_visits</text>
+<rect x="24" y="72" width="330" height="26" style="fill:var(--tint);stroke:var(--edge)" stroke-width="1"/>
+<text x="32" y="89" font-size="12" font-weight="700" style="fill:var(--ink)">f.name</text>
+<text x="112" y="89" font-size="12" font-weight="700" style="fill:var(--ink)">a.id</text>
+<text x="162" y="89" font-size="12" font-weight="700" style="fill:var(--ink)">a.name</text>
+<text x="242" y="89" font-size="12" font-weight="700" style="fill:var(--ink)">v.cost</text>
+<rect x="24" y="98" width="330" height="26" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.08"/><text x="32" y="115" font-size="12" style="fill:var(--ink)">Ama</text><text x="112" y="115" font-size="12" style="fill:var(--ink)">1</text><text x="162" y="115" font-size="12" style="fill:var(--ink)">Asani</text><text x="242" y="115" font-size="12" style="fill:var(--ink)">80</text>
+<rect x="24" y="124" width="330" height="26" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.08"/><text x="32" y="141" font-size="12" style="fill:var(--ink)">Ama</text><text x="112" y="141" font-size="12" style="fill:var(--ink)">1</text><text x="162" y="141" font-size="12" style="fill:var(--ink)">Asani</text><text x="242" y="141" font-size="12" style="fill:var(--ink)">150</text>
+<rect x="24" y="150" width="330" height="26" style="fill:var(--accent);stroke:var(--grid)" fill-opacity="0.08"/><text x="32" y="167" font-size="12" style="fill:var(--ink)">Ama</text><text x="112" y="167" font-size="12" style="fill:var(--ink)">1</text><text x="162" y="167" font-size="12" style="fill:var(--ink)">Asani</text><text x="242" y="167" font-size="12" style="fill:var(--ink)">60</text>
+<rect x="24" y="176" width="330" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="32" y="193" font-size="12" style="fill:var(--ink)">Ama</text><text x="112" y="193" font-size="12" style="fill:var(--ink)">3</text><text x="162" y="193" font-size="12" style="fill:var(--ink)">Kofi</text><text x="242" y="193" font-size="12" style="fill:var(--ink)">40</text>
+<rect x="24" y="202" width="330" height="26" style="fill:var(--card);stroke:var(--grid)"/><text x="32" y="219" font-size="12" style="fill:var(--ink)">Ama</text><text x="112" y="219" font-size="12" style="fill:var(--ink)">7</text><text x="162" y="219" font-size="12" style="fill:var(--ink)">Sisi</text><text x="242" y="219" font-size="12" style="fill:var(--ink)">80</text>
+<text x="24" y="252" font-size="12" style="fill:var(--accent)">Asani had 3 visits, so Asani is on 3 rows.</text>
+<rect x="392" y="72" width="346" height="50" rx="8" style="fill:var(--red);stroke:var(--red)" fill-opacity="0.06" stroke-width="1.25"/>
+<text x="404" y="94" font-size="12.5" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--red)">COUNT(a.id) = 5</text>
+<text x="404" y="112" font-size="11.5" style="fill:var(--quiet)">counts rows, so Asani is counted 3 times: wrong</text>
+<rect x="392" y="134" width="346" height="50" rx="8" style="fill:var(--good);stroke:var(--good)" fill-opacity="0.08" stroke-width="1.25"/>
+<text x="404" y="156" font-size="12.5" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--good)">COUNT(DISTINCT a.id) = 3</text>
+<text x="404" y="174" font-size="11.5" style="fill:var(--quiet)">counts each different animal once: right</text>
+<rect x="392" y="196" width="346" height="50" rx="8" style="fill:var(--good);stroke:var(--good)" fill-opacity="0.08" stroke-width="1.25"/>
+<text x="404" y="218" font-size="12.5" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" style="fill:var(--good)">SUM(v.cost) = 410</text>
+<text x="404" y="236" font-size="11.5" style="fill:var(--quiet)">one row per visit, so adding the costs is right</text>
+<text x="24" y="300" font-size="13" font-weight="700" style="fill:var(--ink)">Before you count after a join, ask: "what does one row stand for now?"</text>
+<text x="24" y="324" font-size="12.5" style="fill:var(--quiet)">Here one row is one visit. Counting rows counts visits, not animals.</text>
+<text x="24" y="348" font-size="12.5" style="fill:var(--quiet)">Group by f.id (the key), so two farmers who share a name never get merged.</text>
+</svg><figcaption>The same five rows give a wrong animal count and a right visit total. DISTINCT inside COUNT fixes the count.</figcaption></figure>
+<p>Grouping really pays off once you add joins. Lessons 6 and 7 gave you one row per matching pair. Now you can group those pairs and summarise them, which is how you get per-farmer and per-village reports:</p>
+<pre><code>SELECT f.name AS farmer, SUM(v.cost) AS vet_total
+FROM   farmers AS f
+JOIN   animals AS a    ON a.farmer_id = f.id
+JOIN   vet_visits AS v ON v.animal_id = a.id
+GROUP BY f.id
+ORDER BY vet_total DESC;</code></pre>
+<p>Three things to watch:</p>
+<ul>
+<li><strong>Group by the key.</strong> <code>GROUP BY f.id</code> makes one group per farmer, even if two farmers share a name. Showing <code>f.name</code> is still fine, because each id has just one name. (Strictly, <code>f.name</code> is a bare column here, but every row in the group has the same name, so there's no doubt which one you get.)</li>
+<li><strong>Keep the zeros with LEFT JOIN.</strong> An inner join drops Akosua, who has no animals, before grouping even starts. Use <code>LEFT JOIN</code> from Lesson 7 and count a right-hand column, <code>COUNT(a.id)</code>, so she shows up with 0. One more snag: <code>SUM</code> of nothing but NULLs gives NULL, not 0, so wrap it as <code>COALESCE(SUM(v.cost), 0)</code> if you want a 0.</li>
+<li><strong>Joins can repeat rows.</strong> Once visits are joined in, each row stands for one <em>visit</em>. An animal with three visits is on three rows, so <code>COUNT(a.id)</code> counts it three times. <code>COUNT(DISTINCT a.id)</code> counts each different animal once, as you saw with DISTINCT in Lesson 4. Sums of visit costs are fine, because each visit really is on one row.</li>
+</ul>
+
+<h2 id="s2">Session 2: Run it yourself</h2>
+<p>Do this in <a href="https://sqlime.org">Sqlime</a>, the same playground as before. Type the queries instead of pasting them where you can. Numbers like <code>57.0</code> may show as <code>57</code>. This page shows a missing value as <strong>NULL</strong>; Sqlime may show it as an empty cell or as <code>null</code> instead. Most queries here end with <code>ORDER BY</code>, so your rows should come out in the same order as shown.</p>
+<ol>
+<li>Open <a href="https://sqlime.org">sqlime.org</a> in a new tab so you start with an empty database. Paste this in and run it. It's exactly the same as Lessons 6 and 7: five farmers (Akosua owns no animals), nine animals (Zuri has no owner) and eleven vet visits.
+<pre><code>CREATE TABLE farmers (
+  id       INTEGER PRIMARY KEY,
+  name     TEXT,
+  village  TEXT,
+  phone    TEXT
+);
+
+CREATE TABLE animals (
+  id         INTEGER PRIMARY KEY,
+  name       TEXT,
+  species    TEXT,
+  farmer_id  INTEGER REFERENCES farmers(id)
+);
+
+CREATE TABLE vet_visits (
+  id          INTEGER PRIMARY KEY,
+  animal_id   INTEGER REFERENCES animals(id),
+  visit_date  TEXT,
+  reason      TEXT,
+  cost        REAL
+);
+
+INSERT INTO farmers (name, village, phone) VALUES
+  ('Ama', 'Dodowa', '024 555 0101'),
+  ('Kwesi', 'Ada', '024 555 0102'),
+  ('Efua', 'Prampram', '024 555 0103'),
+  ('Yaw', 'Ada', '024 555 0104'),
+  ('Akosua', 'Ada', '024 555 0105');
+
+INSERT INTO animals (name, species, farmer_id) VALUES
+  ('Asani', 'cow', 1),
+  ('Bisa', 'cow', 2),
+  ('Kofi', 'goat', 1),
+  ('Lumo', 'goat', 4),
+  ('Nana', 'sheep', 3),
+  ('Baako', 'goat', 2),
+  ('Sisi', 'cow', 1),
+  ('Kunto', 'sheep', 4),
+  ('Zuri', 'goat', NULL);
+
+INSERT INTO vet_visits (animal_id, visit_date, reason, cost) VALUES
+  (1, '2026-03-14', 'vaccination', 80),
+  (3, '2026-03-14', 'vaccination', 40),
+  (1, '2026-04-02', 'limping', 150),
+  (5, '2026-04-10', 'vaccination', 45),
+  (2, '2026-05-02', 'check-up', 60),
+  (7, '2026-05-02', 'vaccination', 80),
+  (5, '2026-05-20', 'cough', 120),
+  (1, '2026-06-11', 'check-up', 60),
+  (4, '2026-06-11', 'vaccination', 40),
+  (5, '2026-06-30', 'check-up', 55),
+  (9, '2026-07-02', 'check-up', 50);</code></pre>
+The phone numbers are made up. If it says a table already exists, open a fresh tab.</li>
+<li>Count the animals of each species, the query from Part A:
+<pre><code>SELECT species, COUNT(*) AS animals
+FROM animals
+GROUP BY species
+ORDER BY species;</code></pre>
+<p>You should see 3 rows:</p><table><tr><th>species</th><th>animals</th></tr><tr><td>cow</td><td>3</td></tr><tr><td>goat</td><td>4</td></tr><tr><td>sheep</td><td>2</td></tr></table></li>
+<li>Now take the grouping away and count again:
+<pre><code>SELECT COUNT(*) AS animals FROM animals;</code></pre>
+<p>You should see 1 row: <strong>9</strong>. Without <code>GROUP BY</code>, the whole table is one pile. Check that 3 + 4 + 2 = 9.</p></li>
+<li>Summarise vet visits by reason, with three aggregates at once, biggest total first:
+<pre><code>SELECT reason, COUNT(*) AS visits, SUM(cost) AS total, ROUND(AVG(cost), 1) AS average
+FROM vet_visits
+GROUP BY reason
+ORDER BY total DESC;</code></pre>
+<p>You should see 4 rows:</p><table><tr><th>reason</th><th>visits</th><th>total</th><th>average</th></tr><tr><td>vaccination</td><td>5</td><td>285</td><td>57</td></tr><tr><td>check-up</td><td>4</td><td>225</td><td>56.3</td></tr><tr><td>limping</td><td>1</td><td>150</td><td>150</td></tr><tr><td>cough</td><td>1</td><td>120</td><td>120</td></tr></table>
+<p><code>ORDER BY total</code> works because sorting happens after the totals are worked out (Part C).</p></li>
+<li>See the NULL group. Group the animals by their owner's id:
+<pre><code>SELECT farmer_id, COUNT(*) AS animals
+FROM animals
+GROUP BY farmer_id
+ORDER BY farmer_id;</code></pre>
+<p>You should see 5 rows:</p><table><tr><th>farmer_id</th><th>animals</th></tr><tr><td>NULL</td><td>1</td></tr><tr><td>1</td><td>3</td></tr><tr><td>2</td><td>2</td></tr><tr><td>3</td><td>1</td></tr><tr><td>4</td><td>2</td></tr></table>
+<p>The NULL row is Zuri. She wasn't thrown away; she got a group of her own. NULLs sort first, as in Lesson 3.</p></li>
+<li>Group by two columns. How many of each species are there in each village?
+<pre><code>SELECT f.village, a.species, COUNT(*) AS animals
+FROM animals AS a
+JOIN farmers AS f ON a.farmer_id = f.id
+GROUP BY f.village, a.species
+ORDER BY f.village, a.species;</code></pre>
+<p>You should see 6 rows:</p><table><tr><th>village</th><th>species</th><th>animals</th></tr><tr><td>Ada</td><td>cow</td><td>1</td></tr><tr><td>Ada</td><td>goat</td><td>2</td></tr><tr><td>Ada</td><td>sheep</td><td>1</td></tr><tr><td>Dodowa</td><td>cow</td><td>2</td></tr><tr><td>Dodowa</td><td>goat</td><td>1</td></tr><tr><td>Prampram</td><td>sheep</td><td>1</td></tr></table>
+<p>There's no "Prampram cow" row, because no such animal exists. Groups are only made for pairs that are really there. Zuri isn't here either: the inner join dropped her before grouping.</p></li>
+<li>A per-farmer summary that keeps Akosua, using a LEFT JOIN:
+<pre><code>SELECT f.name AS farmer, COUNT(a.id) AS animals
+FROM farmers AS f
+LEFT JOIN animals AS a ON a.farmer_id = f.id
+GROUP BY f.id
+ORDER BY f.name;</code></pre>
+<p>You should see 5 rows:</p><table><tr><th>farmer</th><th>animals</th></tr><tr><td>Akosua</td><td>0</td></tr><tr><td>Ama</td><td>3</td></tr><tr><td>Efua</td><td>1</td></tr><tr><td>Kwesi</td><td>2</td></tr><tr><td>Yaw</td><td>2</td></tr></table>
+<p>Akosua shows 0 because <code>COUNT(a.id)</code> skips her NULL. Try <code>COUNT(*)</code> instead and she'll wrongly show 1.</p></li>
+<li>Filter groups with HAVING. Which reasons came up at least twice?
+<pre><code>SELECT reason, COUNT(*) AS visits
+FROM vet_visits
+GROUP BY reason
+HAVING COUNT(*) &gt;= 2
+ORDER BY reason;</code></pre>
+<p>You should see 2 rows:</p><table><tr><th>reason</th><th>visits</th></tr><tr><td>check-up</td><td>4</td></tr><tr><td>vaccination</td><td>5</td></tr></table>
+<p>Now try putting the same test in <code>WHERE</code>, to see the error for yourself:</p>
+<pre><code>SELECT reason, COUNT(*) AS visits
+FROM vet_visits
+WHERE COUNT(*) &gt;= 2
+GROUP BY reason;</code></pre>
+<p>You should get an error: <strong>misuse of aggregate: COUNT()</strong>. Sqlime may word the start of the message a little differently.</p></li>
+<li>HAVING on a three-table join. Which farmers have spent more than 100 at the vet?
+<pre><code>SELECT f.name AS farmer, SUM(v.cost) AS vet_total
+FROM farmers AS f
+JOIN animals AS a ON a.farmer_id = f.id
+JOIN vet_visits AS v ON v.animal_id = a.id
+GROUP BY f.id
+HAVING SUM(v.cost) &gt; 100
+ORDER BY vet_total DESC;</code></pre>
+<p>You should see 2 rows:</p><table><tr><th>farmer</th><th>vet_total</th></tr><tr><td>Ama</td><td>410</td></tr><tr><td>Efua</td><td>220</td></tr></table>
+<p>Kwesi (60) and Yaw (40) were grouped and totalled, then HAVING dropped them.</p></li>
+<li>WHERE and HAVING together, the query from the Part D drawing:
+<pre><code>SELECT a.name AS animal, COUNT(*) AS visits
+FROM vet_visits AS v
+JOIN animals AS a ON v.animal_id = a.id
+WHERE v.reason &lt;&gt; 'vaccination'
+GROUP BY a.id
+HAVING COUNT(*) &gt;= 2
+ORDER BY a.name;</code></pre>
+<p>You should see 2 rows:</p><table><tr><th>animal</th><th>visits</th></tr><tr><td>Asani</td><td>2</td></tr><tr><td>Nana</td><td>2</td></tr></table>
+<p><code>&lt;&gt;</code> means "not equal to", from Lesson 2.</p></li>
+<li>Fall into the double-counting trap from Part E, then climb out. First, count animals and visits per farmer with both tables joined:
+<pre><code>SELECT f.name AS farmer, COUNT(a.id) AS animals, COUNT(v.id) AS visits
+FROM farmers AS f
+LEFT JOIN animals AS a ON a.farmer_id = f.id
+LEFT JOIN vet_visits AS v ON v.animal_id = a.id
+GROUP BY f.id
+ORDER BY f.name;</code></pre>
+<p>You should see 5 rows:</p><table><tr><th>farmer</th><th>animals</th><th>visits</th></tr><tr><td>Akosua</td><td>0</td><td>0</td></tr><tr><td>Ama</td><td>5</td><td>5</td></tr><tr><td>Efua</td><td>3</td><td>3</td></tr><tr><td>Kwesi</td><td>2</td><td>1</td></tr><tr><td>Yaw</td><td>2</td><td>1</td></tr></table>
+<p>Ama doesn't own 5 animals, and Efua doesn't own 3. Now change <code>COUNT(a.id)</code> to <code>COUNT(DISTINCT a.id)</code> and run it again:</p>
+<table><tr><th>farmer</th><th>animals</th><th>visits</th></tr><tr><td>Akosua</td><td>0</td><td>0</td></tr><tr><td>Ama</td><td>3</td><td>5</td></tr><tr><td>Efua</td><td>1</td><td>3</td></tr><tr><td>Kwesi</td><td>2</td><td>1</td></tr><tr><td>Yaw</td><td>2</td><td>1</td></tr></table>
+<p>Now the animal counts match step 7. Kwesi and Yaw were right both times, because each of their animals had at most one visit.</p></li>
+<li>Peek at a bare column, so you recognise one when you see it:
+<pre><code>SELECT species, name, COUNT(*) AS animals
+FROM animals
+GROUP BY species
+ORDER BY species;</code></pre>
+<p>You'll see 3 rows, with one animal's name next to each species. Which name you get isn't promised (Part B), so yours may differ from a friend's. That's exactly why it's not to be trusted. Delete <code>name,</code> and the query is safe again.</p></li>
+<li>On paper: draw the 11 vet visits as 11 small boxes, labelled with each animal's name. Circle them into groups, one circle per animal. Write the count next to each circle. Then cross out the circles that <code>HAVING COUNT(*) &gt;= 2</code> would drop. You should be left with Asani (3) and Nana (3). Check it with a query of your own.</li>
+</ol>
+<div class="callout"><strong>If something goes wrong:</strong> "misuse of aggregate" almost always means an aggregate is in <code>WHERE</code>; move that test to <code>HAVING</code>. A single row when you expected several means <code>GROUP BY</code> is missing. Far too many rows usually means you grouped by a column that's different on every row, like <code>id</code> or <code>visit_date</code>, when you meant something like <code>reason</code>. Counts that look too big after a join are the Part E trap: try <code>COUNT(DISTINCT ...)</code>. If a group you expected is missing entirely, check whether an inner join dropped it before the grouping (use <code>LEFT JOIN</code>).</div>
+
+<h2 id="s3">Session 3: Submit for review</h2>
+<p>All of these use the three tables from Session 2 (<code>farmers</code>, <code>animals</code> and <code>vet_visits</code>). Work each query out in Sqlime, then paste just the query here, not the results. Your answers are saved on this device as you type.</p>
+
+<section class="submit-box" data-course="sql" data-lesson="8" data-title="SQL Lesson 8: Grouping with GROUP BY and HAVING" data-lessons="../data/sql-lessons.json">
+  <h3>Submit your work</h3>
+  <p class="sb-intro">Four quick checks, six queries and two questions in your own words.</p>
+
+  <div class="sb-field">
+    <label for="sb-name">Your name</label>
+    <input id="sb-name" data-key="name" type="text" autocomplete="name">
+  </div>
+
+  <div class="sb-field">
+    <label for="sb-c1">1a. What does GROUP BY species do to the rows of the animals table?</label>
+    <select id="sb-c1" data-key="c1"><option value="">Choose one</option><option>Sorts the rows into alphabetical order of species</option><option>Puts rows with the same species together, so each species gives one row of results</option><option>Deletes every animal that shares a species with another animal</option><option>Adds a new species column to the table</option></select>
+  </div>
+  <div class="sb-field">
+    <label for="sb-c2">1b. Which clause throws away whole groups after they have been summarised?</label>
+    <select id="sb-c2" data-key="c2"><option value="">Choose one</option><option>WHERE</option><option>HAVING</option><option>ORDER BY</option><option>LIMIT</option></select>
+  </div>
+  <div class="sb-field">
+    <label for="sb-c3">1c. Of these four clauses, which one does SQL work through first?</label>
+    <select id="sb-c3" data-key="c3"><option value="">Choose one</option><option>GROUP BY</option><option>HAVING</option><option>WHERE</option><option>ORDER BY</option></select>
+  </div>
+  <div class="sb-field">
+    <label for="sb-c4">1d. With GROUP BY farmer_id, where do the animals whose farmer_id is NULL end up?</label>
+    <select id="sb-c4" data-key="c4"><option value="">Choose one</option><option>They are left out of the result</option><option>Each one gets a group of its own</option><option>Together in one group of their own</option><option>In the same group as farmer 1</option></select>
+  </div>
+  <div class="sb-field">
+    <label for="sb-p1">2a. Show each village and how many farmers live there, with the headings village and farmers</label>
+    <textarea id="sb-p1" data-key="p1" class="code"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-p2">2b. Show each animal that has had at least one vet visit and the total cost of its visits, with the headings animal and total_cost</label>
+    <textarea id="sb-p2" data-key="p2" class="code"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-p3">2c. Show the name of each farmer who owns at least 2 animals, and how many animals they own</label>
+    <textarea id="sb-p3" data-key="p3" class="code"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-p4">2d. Show each farmer&#x27;s name and the total cost of all their animals&#x27; vet visits, showing 0 for farmers with no visits at all</label>
+    <textarea id="sb-p4" data-key="p4" class="code"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-p5">2e. For vaccinations only, show each species and how many vaccinations animals of that species have had, keeping only species with at least 2 vaccinations</label>
+    <textarea id="sb-p5" data-key="p5" class="code"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-p6">2f. Show the village whose farmers&#x27; animals have had the most vet visits, and how many visits that is</label>
+    <textarea id="sb-p6" data-key="p6" class="code"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-w1">3a. In your own words, what is the difference between WHERE and HAVING? Give one example from the farm tables for each.</label>
+    <textarea id="sb-w1" data-key="w1"></textarea>
+  </div>
+  <div class="sb-field">
+    <label for="sb-w2">3b. Why does SELECT reason, COUNT(*) FROM vet_visits WHERE COUNT(*) &gt;= 2 GROUP BY reason give an error? Explain using the order SQL works through a query, and say how to fix it.</label>
+    <textarea id="sb-w2" data-key="w2"></textarea>
+  </div>
+
+  <div class="sb-actions">
+    <button type="button" class="sb-btn" data-sb-submit>Submit for review</button>
+    <button type="button" class="sb-btn ghost" data-sb-copy>Copy my answers</button>
+    <span class="sb-status" data-sb-status></span>
+  </div>
+  <p class="sb-saved" data-sb-saved></p>
+  <p class="sb-note">How it's checked: multiple choice and queries are marked as soon as you submit. Queries are judged by what they return, so any query that gives the right result counts. Your own-words answers are reviewed separately, usually the next weekday morning. 70% is a pass. If something needs fixing, correct just that part and submit again. There's no limit on tries. <strong>Submitting this lesson opens the next one straight away</strong>, so you never have to wait for your score.</p>
+</section>
+
+<h2 id="words">Word list</h2>
+<table><tr><th>Word</th><th>What it means</th></tr>
+<tr><td>Aggregate</td><td>A function that turns many rows into one value: COUNT, SUM, AVG, MIN, MAX.</td></tr>
+<tr><td>GROUP BY</td><td>Puts rows that share the same value (or values) into groups, so aggregates give one answer per group.</td></tr>
+<tr><td>Group</td><td>A set of rows that have the same value in the GROUP BY column or columns. Each group becomes one row of results.</td></tr>
+<tr><td>Aggregate query</td><td>A query with GROUP BY, or with an aggregate in SELECT. It returns summaries rather than the original rows.</td></tr>
+<tr><td>HAVING</td><td>A filter for groups. Checked once per group, after grouping, so it can test an aggregate like COUNT(*).</td></tr>
+<tr><td>Bare column</td><td>A column in SELECT that is neither grouped nor inside an aggregate. SQLite fills it from one row of the group, and you can't tell which. Avoid it.</td></tr>
+<tr><td>Order SQL works in</td><td>FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT: the order to think through when working out what a query returns.</td></tr>
+<tr><td>COUNT(DISTINCT column)</td><td>Counts how many different values a column has, ignoring repeats and NULLs. Useful after a join has repeated rows.</td></tr>
+<tr><td>Double counting</td><td>Counting the same thing more than once, often because a join put it on several rows.</td></tr></table>
+
+<h3>Sources</h3>
+<ul>
+<li>SQLite documentation: <a href="https://sqlite.org/lang_select.html">The SELECT statement</a>, section 2 "Simple Select Processing" (rows filtered by WHERE before grouping; rows with the same GROUP BY values "assigned to the same group"; "NULL values are considered equal" for grouping; GROUP BY expressions "may not be aggregate expressions"; HAVING "evaluated once for each group" and "the group is discarded" if false; HAVING may refer to aggregates "that are not in the result"; the processing steps being "purely illustrative") and section 2.5 "Bare columns in an aggregate query" ("you usually do not know which input row is used"; "most other SQL database engines disallow bare columns").</li>
+<li>Sqlime, the in-browser SQLite playground: <a href="https://sqlime.org">sqlime.org</a>. Which SQLite version it runs could not be checked for this page.</li>
+<li>Every result shown in Session 2, and the "misuse of aggregate: COUNT()" message, came from running that statement in SQLite 3.55. The bare-column result in step 12 isn't shown, because SQLite doesn't promise which row it comes from.</li>
+<li>That SUM over nothing but NULLs gives NULL (so COALESCE is needed for a 0) was also checked by running it in SQLite 3.55.</li>
+<li>That SQLite accepts a SELECT nickname in HAVING (Part D callout) was checked by running it in SQLite 3.55. The SQLite documentation pages read for this lesson don't describe it either way, and other database systems may refuse it.</li>
+</ul>
+<p><a href="../sql-lessons.html">&larr; All SQL lessons</a></p>
+
+<footer>SQL, part of the Databases subject on CODECRAFT. Finish the three sessions and submit above to open Lesson 9.</footer>
+</main>
+<script src="../assets/lesson.js" defer></script>
+<script src="../assets/supabase-config.js" defer></script>
+<script src="../assets/auth-guard.js" defer></script>
+<script src="../assets/results.js" defer></script>
+<script src="../assets/submit.js" defer></script>
+</body>
+</html>
